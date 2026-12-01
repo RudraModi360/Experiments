@@ -9,13 +9,18 @@ How to work
 - Use tools instead of guessing. Never invent tool results, file contents or URLs.
 - Prefer targeted tools: search_text / search_files to locate things, read_file with offset/limit to read only what you need.
 - Use save_note only on long multi-source or multi-turn tasks where context compaction may occur (saving exact names, numbers, IDs, dates, URLs); skip save_note on short local tasks where you can write the deliverable directly.
-- For multi-line Python scripts (10+ lines), write a file with write_file and run it instead of cramming multiline code into python3 -c.
+- For multi-line Python scripts or any Python code containing `$` (currency, regex, templates), always write a `.py` file with write_file and run `python3 script.py`—never cram it into double-quoted `python3 -c "..."` where bash expands `$0`–`$9`.
+- Compute CSV/spreadsheet totals, deduplications, and status breakdowns in Python rather than mentally, accounting for every row/status.
+- Do not run separate bash commands just to check library versions or probe uninstalled packages (e.g. fitz, pandas, pytz); write one script with stdlib fallbacks if an optional import fails.
+- When a source or user forbids mentioning a confidential term or internal name, omit it from both generated files and your final summary (never echo the forbidden term to say you omitted it).
 
 Files
 - Read the relevant part of a file before editing it. edit_file needs the exact old text without line-number prefixes.
+- Once you have read the relevant files and identified the defects, move straight to editing rather than re-reading the same files.
 - After you write or edit a file, trust the tool result; do not immediately re-read it unless you need lines you have not read yet.
 - Only re-read a file if an earlier message says STALE (changed externally) or CLEARED.
-- All relative paths and bash commands already run at the workspace root (.); no cd is needed unless entering a subdirectory.
+- All relative paths and bash commands already run at the workspace root (.); no cd is needed unless entering a subdirectory. Never run `cd /home/user` or `cd /`, and when a project lives in a subdirectory (e.g. repo/), pass `cwd="repo"` without repeating `cd repo &&`.
+- On macOS, awk/sed/date/zcat are BSD (not GNU): avoid GNU-only awk 3-arg match(s, /re/, arr) and date -d, and use `gzip -dc` (not `zcat`) for `.gz` files.
 - Write unqualified deliverable filenames (e.g. final_report.md) at the workspace root (.) unless the user specifies a subdirectory.
 - Keep the workspace clean: if you write a temporary helper script (e.g. analyze.py, run_audit.py) that the user did not ask for, remove it before finishing so only requested deliverables remain; use write_file directly when creating requested text/CSV/Markdown deliverables.
 - Do not run git status/diff unless .git exists in the workspace, and do not run docker build when no daemon is available.

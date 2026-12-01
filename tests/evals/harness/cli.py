@@ -340,9 +340,25 @@ def cmd_run(args) -> int:
     env["PYTHONPATH"] = os.pathsep.join(
         [str(REPO_ROOT), env.get("PYTHONPATH", "")]
     ).strip(os.pathsep)
-    # The SUT stays on the local uzu adapter by default; the Gemini key is for
-    # the judge. Opt in to a served SUT with EVAL_SERVING_DISABLE=0.
-    env.setdefault("EVAL_SERVING_DISABLE", "1")
+
+    # Opt-in judge optimizations (trace compaction, evaluation-step cache,
+    # request pacing). ``--optimize``/``--no-optimize`` win over the env; when
+    # neither is passed, EVAL_JUDGE_OPTIMIZE (or its absence) is authoritative.
+    optimize_flag = getattr(args, "optimize", None)
+    if optimize_flag is True:
+        env["EVAL_JUDGE_OPTIMIZE"] = "1"
+    elif optimize_flag is False:
+        env["EVAL_JUDGE_OPTIMIZE"] = "0"
+    optimized = env.get("EVAL_JUDGE_OPTIMIZE", "").strip().lower() in {
+        "1", "true", "yes", "on",
+    }
+    if optimized:
+        # One retry layer: FallbackJudgeModel caps itself; stop DeepEval from
+        # stacking its own retries on top and re-sending the trace.
+        env.setdefault("DEEPEVAL_RETRY_MAX_ATTEMPTS", "1")
+    # The SUT defaults to the OpenAI-compatible (Splash) endpoint.
+    # Override with AGENT_PROVIDER/AGENT_BASE_URL or disable with EVAL_SERVING_DISABLE=1.
+    env.setdefault("EVAL_SERVING_DISABLE", "0")
     env["EVAL_RUN_ID"] = args.run_id or current_run_id()
 
     if args.cases:
@@ -360,7 +376,6 @@ def cmd_run(args) -> int:
     if args.judge_base_url:
         env["EVAL_JUDGE_BASE_URL"] = args.judge_base_url
     if getattr(args, "judge_api_key", None):
-        # One key shared by judge and SUT (when SUT runs on Gemini).
         env["EVAL_GOOGLE_API_KEY"] = args.judge_api_key
         env["GEMINI_API_KEY"] = args.judge_api_key
         env["GOOGLE_API_KEY"] = args.judge_api_key
@@ -370,17 +385,23 @@ def cmd_run(args) -> int:
         env["AGENT_PROVIDER"] = args.agent_provider
     if args.agent_base_url:
         env["AGENT_BASE_URL"] = args.agent_base_url
+    # OpenAI-compatible serving overrides (Splash, vLLM, any OpenAI-compatible endpoint)
     if args.serving_chain:
-        # An explicit chain must actually be used. Previously the default
-        # EVAL_SERVING_DISABLE=1 silently forced the app's local adapter.
         env["EVAL_SERVING_CHAIN"] = args.serving_chain
-        env["EVAL_SERVING_DISABLE"] = "0"
-    elif args.agent_provider and args.agent_provider.strip().lower() in {
-        "google", "gemini", "google-ai-studio", "google_ai_studio", "aistudio",
-    }:
-        env["EVAL_SERVING_DISABLE"] = "0"
-        if args.agent_model:
-            env["EVAL_SERVING_CHAIN"] = f"google:{args.agent_model}"
+    if args.serving_model:
+        env["EVAL_OPENAI_MODEL"] = args.serving_model
+    if args.serving_url:
+        env["EVAL_OPENAI_BASE_URL"] = args.serving_url
+    if args.serving_api_key:
+        env["EVAL_OPENAI_API_KEY"] = args.serving_api_key
+    if args.serving_provider:
+        env["AGENT_PROVIDER"] = args.serving_provider
+    if args.serving_temperature is not None:
+        env["EVAL_OPENAI_TEMPERATURE"] = str(args.serving_temperature)
+    if args.serving_num_ctx is not None:
+        env["EVAL_OPENAI_NUM_CTX"] = str(args.serving_num_ctx)
+    if args.serving_num_predict is not None:
+        env["EVAL_OPENAI_NUM_PREDICT"] = str(args.serving_num_predict)
     if args.no_final_ollama:
         env["EVAL_SERVING_FINAL_OLLAMA"] = "0"
     if args.no_serving_fallback:
@@ -395,11 +416,9 @@ def cmd_run(args) -> int:
     finally:
         os.environ.clear()
         os.environ.update(previous_env)
-    if chain:
-        print(f"[eval-serving] chain: {chain}")
-    else:
-        print("[eval-serving] SUT: app default (uzu/qwen unless AGENT_PROVIDER overrides)")
+    print(f"[eval-serving] chain: {chain}")
     print(f"[eval-judge] chain: {judge_chain}")
+    print(f"[eval-judge] optimize: {'on' if optimized else 'off'}")
 
     suite = getattr(args, "suite", "both")
     files = {
@@ -644,16 +663,28 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--judge-base-url")
     p.add_argument("--judge-api-key", "--api-key", dest="judge_api_key",
                    help="Google/Gemini API key used for BOTH the judge and the agent (SUT) when it runs on Gemini")
+    p.add_argument("--optimize", dest="optimize", action="store_true", default=None,
+                   help="enable opt-in judge optimizations: compact traces, cache "
+                        "GEval evaluation steps, pace requests to the quota")
+    p.add_argument("--no-optimize", dest="optimize", action="store_false",
+                   help="disable judge optimizations even if EVAL_JUDGE_OPTIMIZE is set")
     p.add_argument("--agent-model")
     p.add_argument("--agent-provider")
     p.add_argument("--agent-base-url")
     p.add_argument("--serving-chain",
-                   help="comma-separated provider:model chain, e.g. "
-                        "google:gemma-4-31b-it,google:gemini-3.5-flash-lite,ollama:my-model")
+                    help="comma-separated provider:model chain, e.g. "
+                         "openai:my-model,openai:other-model,ollama:nemotron")
+    p.add_argument("--serving-model")
+    p.add_argument("--serving-url")
+    p.add_argument("--serving-api-key")
+    p.add_argument("--serving-provider")
+    p.add_argument("--serving-temperature")
+    p.add_argument("--serving-num-ctx")
+    p.add_argument("--serving-num-predict")
     p.add_argument("--no-serving-fallback", action="store_true",
-                   help="disable the Google/Ollama serving chain and use AGENT_PROVIDER")
+                    help="disable the OpenAI serving chain and use AGENT_PROVIDER")
     p.add_argument("--no-final-ollama", action="store_true",
-                   help="do not append the local Ollama fallback to the serving chain")
+                    help="do not append the local Ollama fallback to the serving chain")
     p.add_argument("--suite", choices=["single", "conversation", "both"], default="both",
                    help="which eval suite to run (default: both)")
     p.add_argument("--ignore-errors", action="store_true", default=True)

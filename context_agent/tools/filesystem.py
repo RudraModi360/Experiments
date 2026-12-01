@@ -27,14 +27,15 @@ class FileSystemTools:
     def read_core(self, p: str, offset: int, limit: int, start_char: int, budget: int) -> Dict[str, Any]:
         if not os.path.exists(p):
             raise self.ctx.missing(p)
+        disp = self.ctx.short_path(p)
         if os.path.isdir(p):
-            raise ToolError(f"'{p}' is a directory; use list_files")
+            raise ToolError(f"'{disp}' is a directory; use list_files")
         size = os.path.getsize(p)
         if size > MAX_READ_BYTES:
             raise ToolError(f"file is {fmt_size(size)}; too large to page. Use search_text.")
         with open(p, "rb") as handle:
             if b"\x00" in handle.read(8192):
-                raise ToolError(f"'{p}' looks binary ({fmt_size(size)}); cannot read as text")
+                raise ToolError(f"'{disp}' looks binary ({fmt_size(size)}); cannot read as text")
         version = file_version(p) or ""
         offset, limit, start_char = max(1, offset), max(1, min(limit, 2000)), max(0, start_char)
         out: List[str] = []

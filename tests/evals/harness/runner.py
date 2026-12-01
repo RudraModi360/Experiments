@@ -13,23 +13,28 @@ from typing import Any
 from context_agent.config import Config
 from deepeval.dataset import Golden
 from deepeval.test_case import ConversationalTestCase, ToolCall, Turn
-from deepeval.tracing import observe, update_current_trace
+from deepeval.tracing import observe, update_current_span, update_current_trace
 
+from . import optimize
 from .case import Case
+from .deliverables import collect_deliverables
 from .recorder import EvalAgent, Recorder, ToolCallRecord, build_policy
+from .report import case_run_dir, current_run_id
 from .serving import build_serving_llm
+from .views import build_evidence, task_details_from_agent
 from .workspace import (
     Workspace,
     diff_manifests,
-    diff_summary,
     snapshot_manifest,
 )
 
-# The agent under test defaults to the local uzu Qwen model (32k window). The
-# judge is configured separately in harness/judge.py. Both are env-overridable.
-DEFAULT_AGENT_MODEL = "trymirai/Qwen3.5-9B-M"
-DEFAULT_AGENT_PROVIDER = "uzu"
+# The agent under test defaults to the OpenAI-compatible (Splash) endpoint.
+# The judge is configured separately in harness/judge.py. Both are env-overridable.
+DEFAULT_AGENT_MODEL = "unsloth/flint-GGUF:UD-IQ2_XXS"
+DEFAULT_AGENT_PROVIDER = "openai"
+DEFAULT_AGENT_BASE_URL = "http://127.0.0.1:8000/v1"
 DEFAULT_AGENT_NUM_CTX = 32768
+DEFAULT_AGENT_TEMPERATURE = 0.0
 TRUNCATION_MARKERS = (
     "Stopped early:",
     "step limit reached",
@@ -61,6 +66,11 @@ class RunResult:
     model_chain: list[str] = field(default_factory=list)
     fallbacks: list[dict[str, str]] = field(default_factory=list)
     setup_results: list[dict[str, Any]] = field(default_factory=list)
+    deliverable_snapshots: list[str] = field(default_factory=list)
+    deliverable_previews: list[dict[str, Any]] = field(default_factory=list)
+    # Harvested from the agent's own WorkingState after the run (plan, notes,
+    # summary, saved outputs). Zero inference cost; used by the evaluation view.
+    task_details: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -80,6 +90,8 @@ class RunResult:
             "provider": self.provider,
             "model_chain": self.model_chain,
             "fallbacks": self.fallbacks,
+            "deliverable_previews": self.deliverable_previews,
+            "task_details": self.task_details,
         }
 
 
@@ -122,18 +134,34 @@ class _TimeLimit:
 def _agent_config(case: Case, workspace: Workspace) -> Config:
     model = os.getenv("AGENT_MODEL", DEFAULT_AGENT_MODEL).strip()
     provider = os.getenv("AGENT_PROVIDER", DEFAULT_AGENT_PROVIDER).strip()
-    base_url = os.getenv("AGENT_BASE_URL", "").strip() or None
     host = os.getenv("AGENT_HOST", "").strip() or None
-    num_ctx = int(os.getenv("AGENT_NUM_CTX", str(DEFAULT_AGENT_NUM_CTX)))
     max_steps = case.workspace.max_steps or 25
     timeout = max(30.0, float(case.workspace.timeout_seconds or 300.0))
+
+    # OpenAI-compatible endpoint: EVAL_OPENAI_* env vars swap provider,
+    # URL, key, model, temperature and context size.
+    if provider == "openai":
+        base_url = (
+            os.getenv("EVAL_OPENAI_BASE_URL")
+            or os.getenv("AGENT_BASE_URL")
+            or DEFAULT_AGENT_BASE_URL
+        ).strip() or None
+        num_ctx = int(os.getenv("EVAL_OPENAI_NUM_CTX", str(DEFAULT_AGENT_NUM_CTX)))
+        temperature = float(
+            os.getenv("EVAL_OPENAI_TEMPERATURE", str(DEFAULT_AGENT_TEMPERATURE))
+        )
+    else:
+        base_url = (os.getenv("AGENT_BASE_URL") or "").strip() or None
+        num_ctx = int(os.getenv("AGENT_NUM_CTX", str(DEFAULT_AGENT_NUM_CTX)))
+        temperature = float(case.workspace.temperature)
+
     return Config(
         model=model,
         provider=provider,
         base_url=base_url,
         host=host,
         num_ctx=num_ctx,
-        temperature=float(case.workspace.temperature),
+        temperature=temperature,
         max_steps_per_turn=int(max_steps),
         home=str(workspace.agent_home),
         verbose=False,
@@ -161,35 +189,12 @@ def _trace_expected_tools(case: Case) -> list[ToolCall]:
 
 
 def _diff_context(case: Case, result: RunResult, checks: Any = None) -> list[str]:
-    context: list[str] = []
-    if result.diff:
-        context.append("Workspace changes after the agent run:\n" + diff_summary(result.diff))
-    if checks is not None:
-        rows = []
-        for command in getattr(checks, "command_results", []) or []:
-            stdout = (command.get("stdout") or "").strip()
-            stderr = (command.get("stderr") or "").strip()
-            combined = stdout + (("\n" + stderr) if stderr else "")
-            rows.append(
-                f"$ {command.get('command')} (exit {command.get('exit_code')})\n"
-                f"{combined[:2000]}"
-            )
-        if rows:
-            context.append("Verification commands:\n" + "\n\n".join(rows))
-        # Deterministic observations are EVIDENCE for the judge, not a gate.
-        evidence = []
-        for item in getattr(checks, "results", []) or []:
-            if getattr(item, "kind", "") == "infra":
-                continue
-            mark = "ok" if getattr(item, "passed", False) else "ISSUE"
-            detail = (getattr(item, "detail", "") or "")[:300]
-            evidence.append(f"[{mark}] {getattr(item, 'name', '')}: {detail}")
-        if evidence:
-            context.append(
-                "Deterministic evidence (for the judge to weigh, not an automatic gate):\n"
-                + "\n".join(evidence[:40])
-            )
-    return context
+    """Deterministic workspace evidence for the GEval ``context``.
+
+    The builder lives in ``views.build_evidence`` so the evaluation view and the
+    Golden context cannot drift apart; the output is unchanged.
+    """
+    return build_evidence(case, result, checks)
 
 
 def make_golden(case: Case, result: RunResult, checks: Any = None) -> Golden:
@@ -299,8 +304,14 @@ def run_traced_case(
 
     duration = time.monotonic() - started
     history = recorder.capture_history()
+    task_details = task_details_from_agent(agent)
     after = snapshot_manifest(workspace.root)
     diff = diff_manifests(workspace.before, after)
+    collected = collect_deliverables(
+        workspace.root,
+        diff,
+        preview_dir=case_run_dir(current_run_id(), case.id) / "previews",
+    )
 
     if timed_out:
         error = error or f"agent run exceeded {case.workspace.timeout_seconds:.0f}s"
@@ -352,6 +363,9 @@ def run_traced_case(
         model_chain=model_chain,
         fallbacks=fallbacks,
         setup_results=list(workspace.setup_results),
+        deliverable_snapshots=collected["snapshots"],
+        deliverable_previews=collected["previews"],
+        task_details=task_details,
     )
 
     update_current_trace(
@@ -369,6 +383,16 @@ def run_traced_case(
             "fallbacks": len(result.fallbacks),
         },
     )
+    if optimize.trace_compaction_enabled():
+        # ``finish()`` only auto-fills ``span.input``/``span.output`` when they
+        # are still None, so this replaces the serialized case (which leaks
+        # expected_output and workspace specs) and the full RunResult
+        # (history + tool_calls + manifests) that the trace metrics would
+        # otherwise serialize three times.
+        update_current_span(
+            input=case.input,
+            output=optimize.compact_trace_output(result),
+        )
     return result
 
 
@@ -456,6 +480,7 @@ def run_traced_conversation(
 
     duration = time.monotonic() - started
     history = recorder.capture_history()
+    task_details = task_details_from_agent(agent)
     after = snapshot_manifest(workspace.root)
     diff = diff_manifests(workspace.before, after)
     if timed_out:
@@ -501,6 +526,7 @@ def run_traced_conversation(
         model_chain=model_chain,
         fallbacks=fallbacks,
         setup_results=list(workspace.setup_results),
+        task_details=task_details,
     )
 
     test_case = ConversationalTestCase(
@@ -517,4 +543,12 @@ def run_traced_conversation(
         metadata={"steps": result.steps, "turns": len(turns), "duration": round(duration, 3),
                   "truncated": truncated, "timed_out": timed_out, "model": model},
     )
+    if optimize.trace_compaction_enabled():
+        first_input = (
+            str(case.turns[0].get("content", "")) if case.turns else case.input
+        )
+        update_current_span(
+            input=first_input,
+            output=optimize.compact_conversation_output(result, turns),
+        )
     return test_case, result

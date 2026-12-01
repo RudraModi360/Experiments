@@ -8,6 +8,7 @@ tool call becomes a child span of the active agent span, which is what
 
 from __future__ import annotations
 
+import os
 import time
 from dataclasses import dataclass, field
 from typing import Any, Callable
@@ -17,9 +18,22 @@ from context_agent.tools.registry import Toolbox
 from context_agent.tools.result import ToolResult
 from deepeval.tracing import observe, update_current_span
 
+from . import optimize
+
 GROUNDING_TOOLS = {"read_file", "search_text", "web_search", "fetch_url"}
 MAX_GROUNDING_ITEMS = 20
 MAX_GROUNDING_CHARS = 2000
+
+
+def _max_grounding_items() -> int:
+    """Current cap; ``EVAL_MAX_GROUNDING_ITEMS`` can lower it for tight quotas.
+
+    Defaults to the historical 20, so behaviour is unchanged unless set.
+    """
+    try:
+        return max(1, int(os.getenv("EVAL_MAX_GROUNDING_ITEMS", str(MAX_GROUNDING_ITEMS))))
+    except ValueError:
+        return MAX_GROUNDING_ITEMS
 
 
 def _jsonable(value: Any) -> Any:
@@ -144,7 +158,7 @@ class Recorder:
                 continue
             seen.add(digest)
             items.append(text[:MAX_GROUNDING_CHARS])
-            if len(items) >= MAX_GROUNDING_ITEMS:
+            if len(items) >= _max_grounding_items():
                 break
         return items
 
@@ -153,16 +167,28 @@ def make_traced_runner(toolbox: Toolbox):
     """Return a tool runner that creates one child span per call.
 
     The closure keeps the non-serializable toolbox out of the span arguments;
-    the span receives only the tool name, arguments and output.
+    the span receives only the tool name, arguments and output. With
+    ``EVAL_JUDGE_OPTIMIZE`` the span payload is bounded: the recorded
+    ``ToolCallRecord`` (used by reports, checks and ``ToolCorrectness``) keeps
+    the full data, only the judge-facing trace is trimmed.
     """
+    compact = optimize.trace_compaction_enabled()
 
     @observe(type="tool")
     def run(name: str, args: Any, cap: int) -> ToolResult:
         result = Toolbox.run(toolbox, name, args, cap)
         update_current_span(
             name=name,
-            input=_jsonable(args),
-            output=result.text,
+            input=(
+                optimize.compact_tool_input(name, args)
+                if compact
+                else _jsonable(args)
+            ),
+            output=(
+                optimize.compact_tool_output(name, result.text)
+                if compact
+                else result.text
+            ),
             metadata={"ok": bool(result.ok), **_jsonable(result.meta or {})},
         )
         return result

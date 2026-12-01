@@ -1,6 +1,6 @@
 """LLM-judge configuration with a sticky fallback chain.
 
-The judge is Gemini (single target, no fallback chain): gemini-3.5-flash-lite.
+The judge is Gemini (single target, no fallback chain): gemini-3.1-flash-lite.
 It is deliberately separate from the agent under test. Authentication errors
 are fatal so a bad key is visible instead of silently scoring another model.
 
@@ -21,6 +21,7 @@ from typing import Any, Optional
 
 from deepeval.models import DeepEvalBaseLLM
 
+from . import optimize
 from .serving import (
     FALLBACK_KINDS,
     RETRYABLE_KINDS,
@@ -33,11 +34,11 @@ RETRY_PREFIX = "[eval-judge-retry]"
 _LOGGED_CHAINS: set[str] = set()
 
 DEFAULT_JUDGE_CHAIN = (
-    "google:gemini-3.5-flash-lite",
+    "google:gemini-3.1-flash-lite",
 )
 DEFAULT_OLLAMA_JUDGE = "nemotron-3.5-bolt:e4b-64k"
 DEFAULT_OLLAMA_BASE_URL = "http://localhost:11434"
-DEFAULT_GOOGLE_JUDGE = "gemini-3.5-flash-lite"
+DEFAULT_GOOGLE_JUDGE = "gemini-3.1-flash-lite"
 
 
 def _log(message: str) -> None:
@@ -194,10 +195,15 @@ class FallbackJudgeModel(DeepEvalBaseLLM):
 
     @property
     def max_retries(self) -> int:
+        # Optimized runs keep one retry layer (DeepEval's is capped separately)
+        # so a rate-limit storm cannot turn one logical call into dozens of
+        # full-trace requests. Default behaviour is unchanged when the flag is
+        # off; an explicit EVAL_JUDGE_RETRIES always wins.
+        default = "3" if optimize.optimizations_enabled() else "20"
         try:
-            return max(0, int(_env("EVAL_JUDGE_RETRIES", "4")))
+            return max(0, int(_env("EVAL_JUDGE_RETRIES", default)))
         except ValueError:
-            return 4
+            return 3 if optimize.optimizations_enabled() else 20
 
     @property
     def retry_delay(self) -> float:
@@ -258,7 +264,9 @@ class FallbackJudgeModel(DeepEvalBaseLLM):
 
     def generate(self, prompt: str, schema: Any = None, **kwargs):
         attempt = 0
+        estimate = optimize.budget().estimate(prompt)
         while True:
+            optimize.budget().acquire(estimate)
             try:
                 return self._active().generate_with_schema(prompt, schema=schema, **kwargs)
             except Exception as exc:
@@ -275,7 +283,9 @@ class FallbackJudgeModel(DeepEvalBaseLLM):
 
     async def a_generate(self, prompt: str, schema: Any = None, **kwargs):
         attempt = 0
+        estimate = optimize.budget().estimate(prompt)
         while True:
+            await optimize.budget().aacquire(estimate)
             try:
                 return await self._active().a_generate_with_schema(prompt, schema=schema, **kwargs)
             except Exception as exc:

@@ -120,7 +120,7 @@ emitted, so logs still record every case. Disable the pinned line with
 
 | Role | Default | Config |
 |---|---|---|
-| SUT | `trymirai/Qwen3.5-9B-M` via uzu (`AGENT_PROVIDER=uzu`, 32k ctx) | `AGENT_MODEL`, `AGENT_PROVIDER`, `AGENT_BASE_URL`, `AGENT_NUM_CTX` |
+| SUT | `unsloth/flint-GGUF:UD-IQ2_XXS` via uzu (`AGENT_PROVIDER=uzu`, 32k ctx) | `AGENT_MODEL`, `AGENT_PROVIDER`, `AGENT_BASE_URL`, `AGENT_NUM_CTX` |
 | SUT (served) | off by default; optional Google AI Studio chain | `EVAL_SERVING_CHAIN=google:gemini-3.5-flash-lite`, `EVAL_SERVING_DISABLE=0` |
 | Judge | Gemini `gemini-3.5-flash-lite` (single, no fallback) | `--judge-api-key`, `GEMINI_API_KEY`, or `EVAL_JUDGE_CHAIN` |
 | Environment | uv (Python 3.12); `uzu` runtime dep, `deepeval==4.3.4` dev dep | `uv sync`, `uv run ...` |
@@ -131,6 +131,39 @@ Google target fails. Authentication errors are fatal, not silently hidden.
 The SUT's own Google serving chain is **disabled by default**
 (`EVAL_SERVING_DISABLE=1`). Pass `--serving-chain google:<model>` (or set
 `EVAL_SERVING_DISABLE=0`) to serve the SUT from Google AI Studio instead.
+
+## Opt-in judge optimizations
+
+The judge is deterministic structured output, so its request and token cost is
+predictable. The default behaviour is unchanged; opt in with
+``EVAL_JUDGE_OPTIMIZE=1`` (or ``--optimize`` on the CLI) when you want to spend
+the free quota more efficiently:
+
+- **Evaluation views** — the two trace-based metrics
+  (``TaskCompletion``/``StepEfficiency``) read an allowlisted, bounded view
+  built from the recorded run instead of the live ``@observe`` trace. One
+  ordered step per action is kept (repeats, failures and blocked calls
+  included); the judge trace carries only the task, the final output and those
+  steps. This removes the captured call arguments — including the leaked
+  ``expected_output`` — and cuts the trace payload by roughly 90% on docs cases.
+  The full ``RunResult`` and the live trace are untouched; the view is also
+  written to ``views.json`` for offline re-judging.
+- **Compact traces** — the agent span output (the full ``RunResult``) and the
+  duplicated tool payloads are replaced with a bounded, decision-relevant
+  summary. Kept as a fallback for anything that still reads the span.
+- **Cached GEval steps** — ``evaluation_steps`` are derived from the criteria
+  once and reused across cases and runs (``.deepeval/eval_steps_cache.json``).
+- **Request pacing** — a rolling 60-second limiter keeps calls inside
+  ``EVAL_JUDGE_RPM`` (default 14) and ``EVAL_JUDGE_TPM`` (default 240000).
+- **Single retry layer** — DeepEval's own retries are disabled and
+  ``EVAL_JUDGE_RETRIES`` defaults to 3 instead of 20.
+
+Individual levers can be turned off with ``EVAL_JUDGE_VIEWS=0``,
+``EVAL_JUDGE_TRACE_COMPACT=0``, ``EVAL_JUDGE_STEPS_CACHE=0`` and
+``EVAL_JUDGE_PACE=0``. The grounding-item cap
+can be lowered with ``EVAL_MAX_GROUNDING_ITEMS``. Quality is validated by an
+A/B against the baseline; the rubric, thresholds and deterministic evidence are
+untouched.
 
 ## The 12 cases
 

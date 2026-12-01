@@ -232,7 +232,7 @@ class LlamaCppLLM:
 
     _RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
     _RETRY_DELAYS = (3.0, 5.0, 7.0, 10.0)  # rolling backoff, capped at 10s
-    _MAX_RETRIES = 10
+    _MAX_RETRIES = 20
 
     def _retry_delay(self, attempt: int) -> float:
         if attempt < len(self._RETRY_DELAYS):

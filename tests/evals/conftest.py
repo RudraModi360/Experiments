@@ -33,7 +33,13 @@ collect_ignore = [str(p) for p in (Path(__file__).parent / "cases").glob("*/arti
 os.environ.setdefault("DEEPEVAL_TELEMETRY_OPT_OUT", "1")
 os.environ.setdefault("CONFIDENT_API_KEY", "")
 
-# The system under test is the local uzu Qwen model by default. An explicit
+# Opt-in judge optimizations: keep one retry layer, not two. DeepEval rebuilds
+# its settings singleton when the environment fingerprint changes, so setting
+# this here also covers a direct `deepeval test run`.
+if os.environ.get("EVAL_JUDGE_OPTIMIZE", "").strip().lower() in {"1", "true", "yes", "on"}:
+    os.environ.setdefault("DEEPEVAL_RETRY_MAX_ATTEMPTS", "1")
+
+# The system under test is the local uzu model by default. An explicit
 # serving chain (EVAL_SERVING_CHAIN) turns the served SUT on automatically;
 # otherwise opt in with EVAL_SERVING_DISABLE=0.
 if os.environ.get("EVAL_SERVING_CHAIN", "").strip():

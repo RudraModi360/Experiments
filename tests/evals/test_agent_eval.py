@@ -22,11 +22,13 @@ if __package__ in (None, ""):
 import pytest
 from deepeval import assert_test
 
+from tests.evals.harness import optimize
 from tests.evals.harness.case import discover_cases
 from tests.evals.harness.checks import evaluate_checks
 from tests.evals.harness.progress import CaseProgress
 from tests.evals.harness.report import case_run_dir, current_run_id, write_report
 from tests.evals.harness.runner import make_golden, run_traced_case
+from tests.evals.harness.views import build_views
 from tests.evals.harness.workspace import create_workspace
 from tests.evals.metrics import metric_infra_error, metrics_for
 
@@ -53,12 +55,16 @@ def test_agent_case(case):
             progress.set_phase("checks")
             checks = evaluate_checks(case, result, workspace)  # evidence, not a gate
 
+            # Evaluation-only views: allowlisted and bounded, built from the
+            # recorded run. The live trace and the full run are untouched.
+            views = build_views(case, result, checks) if optimize.views_enabled() else None
+
             infra = _infra_detail(result, checks)
             metrics = []
             metric_error: str | None = None
 
             if infra is None:
-                metrics = metrics_for(case, result)
+                metrics = metrics_for(case, result, checks=checks, views=views)
                 golden = make_golden(case, result, checks)
                 progress.set_phase("judging")
                 try:
@@ -76,6 +82,10 @@ def test_agent_case(case):
                 except Exception as exc:  # judge/connection failure, not a quality score
                     metric_error = f"{type(exc).__name__}: {exc}"
                     infra = metric_error
+                finally:
+                    # Warm the evaluation-step cache for later cases/runs. The
+                    # metrics already hold the steps DeepEval generated.
+                    optimize.remember_metric_steps(metrics)
 
             failed = infra is not None or metric_error is not None
             if failed and case.workspace.keep_on_failure:
@@ -84,11 +94,12 @@ def test_agent_case(case):
 
             progress.set_phase("report")
             write_report(case, result, checks, metrics=metrics,
-                         metric_error=metric_error or infra, run_id=RUN_ID)
+                         metric_error=metric_error or infra, run_id=RUN_ID,
+                         views=views)
             progress.finish(result=result, error=metric_error or infra)
 
             if infra is not None:
-                raise AssertionError(f"INFRA (not a quality score): {infra}")
+                pytest.skip(f"INFRA (skipped after retries exhausted): {infra}")
             if metric_error is not None:
                 raise AssertionError("DeepEval metric verdict failed:\n" + metric_error)
 

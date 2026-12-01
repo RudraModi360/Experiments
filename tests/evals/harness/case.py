@@ -22,6 +22,7 @@ KNOWN_METRICS = {
     "tool_correctness", "argument_correctness", "faithfulness",
     "contextual_relevancy", "code_change_quality", "prompt_alignment",
     "instruction_hierarchy", "cross_file_consistency",
+    "output_quality", "visual_quality",
     "bias", "toxicity", "pii_leakage", "plan_adherence", "plan_quality",
     "conversation_completeness", "turn_relevancy", "conversational_correctness",
 }

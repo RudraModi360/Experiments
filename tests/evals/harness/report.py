@@ -52,7 +52,13 @@ def _status(checks, metric_rows: list[dict[str, Any]], metric_error: str | None)
     return "pass"
 
 
-def _final_markdown(case: Case, result, checks, metric_rows: list[dict[str, Any]]) -> str:
+def _final_markdown(
+    case: Case,
+    result,
+    checks,
+    metric_rows: list[dict[str, Any]],
+    views=None,
+) -> str:
     lines = [
         f"# {case.name} (`{case.id}`)",
         "",
@@ -104,6 +110,29 @@ def _final_markdown(case: Case, result, checks, metric_rows: list[dict[str, Any]
     else:
         lines += ["(no metrics)", ""]
 
+    if views is not None:
+        stats = views.stats or {}
+        lines += [
+            "## Evaluation view",
+            "",
+            f"- steps: {stats.get('steps', len(views.trajectory))}",
+            f"- tool calls: {stats.get('tool_calls', len(views.tool_events))}",
+            f"- failed tool calls: {stats.get('failed_tool_calls', 0)}",
+            f"- judge trace: {stats.get('judge_trace_tokens_est', 0)} est. tokens "
+            f"({stats.get('judge_trace_chars', 0)} chars)",
+            f"- task list items: {stats.get('task_list_items', 0)}",
+            "",
+        ]
+        plan = (views.task_details or {}).get("plan")
+        if plan:
+            lines += ["### Agent plan (harvested, not scored)", "", "```text", plan, "```", ""]
+        notes = (views.task_details or {}).get("notes") or {}
+        if notes:
+            lines += ["### Agent notes (harvested, not scored)", "", "```text"]
+            for key, value in list(notes.items())[:20]:
+                lines.append(f"- {key}: {str(value)[:300]}")
+            lines += ["```", ""]
+
     lines += ["## Tool calls", ""]
     if result.tool_calls:
         for index, call in enumerate(result.tool_calls, start=1):
@@ -115,6 +144,14 @@ def _final_markdown(case: Case, result, checks, metric_rows: list[dict[str, Any]
 
     lines += ["## Workspace changes", "", "```text",
               json.dumps(result.diff, indent=2, ensure_ascii=False), "```", ""]
+
+    if getattr(result, "deliverable_previews", None):
+        lines += ["## Deliverable previews", ""]
+        for item in result.deliverable_previews:
+            dims = f"{item.get('width')}x{item.get('height')}" if item.get("width") else "unknown"
+            blank = " [BLANK]" if item.get("blank") else ""
+            lines.append(f"- `{item.get('source')}` ({dims}{blank}): `{item.get('png')}`")
+        lines.append("")
 
     if getattr(result, "fallbacks", None):
         lines += ["## Serving fallbacks", ""]
@@ -128,8 +165,8 @@ def _final_markdown(case: Case, result, checks, metric_rows: list[dict[str, Any]
 
 
 def _summary_row(case: Case, result, checks, metric_rows: list[dict[str, Any]],
-                 metric_error: str | None, run_id: str) -> dict[str, Any]:
-    return {
+                 metric_error: str | None, run_id: str, views=None) -> dict[str, Any]:
+    row = {
         "case": case.id,
         "name": case.name,
         "profile": case.profile,
@@ -155,6 +192,9 @@ def _summary_row(case: Case, result, checks, metric_rows: list[dict[str, Any]],
         "run_id": run_id,
         "timestamp": datetime.now().isoformat(timespec="seconds"),
     }
+    if views is not None:
+        row["judge_trace_tokens_est"] = (views.stats or {}).get("judge_trace_tokens_est", 0)
+    return row
 
 
 def _update_summary(run_id: str, row: dict[str, Any]) -> None:
@@ -202,6 +242,7 @@ def write_report(
     metrics: list[Any] | None = None,
     metric_error: str | None = None,
     run_id: str | None = None,
+    views=None,
 ) -> Path:
     run_id = run_id or current_run_id()
     out = case_run_dir(run_id, case.id)
@@ -217,6 +258,9 @@ def write_report(
     _write_json(out / "tool_calls.json", [call.to_dict() for call in result.tool_calls])
     _write_json(out / "checks.json", checks.to_dict())
     _write_json(out / "result.json", result.to_dict())
+    if views is not None:
+        # Frozen evaluation representation: re-judge without re-running the SUT.
+        _write_json(out / "views.json", views.to_dict())
 
     metric_rows = _metric_rows(metrics)
     _write_json(out / "metrics.json", metric_rows)
@@ -229,9 +273,9 @@ def write_report(
         shutil.copy2(result.transcript_path, out / "transcript.jsonl")
 
     (out / "final.md").write_text(
-        _final_markdown(case, result, checks, metric_rows), encoding="utf-8"
+        _final_markdown(case, result, checks, metric_rows, views=views), encoding="utf-8"
     )
 
-    row = _summary_row(case, result, checks, metric_rows, metric_error, run_id)
+    row = _summary_row(case, result, checks, metric_rows, metric_error, run_id, views=views)
     _update_summary(run_id, row)
     return out

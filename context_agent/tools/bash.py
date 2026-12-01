@@ -19,6 +19,7 @@ class BashTool:
     _HOST_SCAN_RE = re.compile(
         r"(?:^|[;&|]\s*)(?:find|ls)\b[^|;&\n]*?(?:\s/(?:\s|$|[|;&])|\s/(?:System|usr|Library|Users|private|var|etc|opt|Volumes)\b)"
     )
+    _BAD_CD_RE = re.compile(r"^\s*cd\s+(?:/home/user\b|/(?:\s|$|[;&|]))")
     _EARLY_PIPE_RE = re.compile(r"\|\s*(?:head|sed\s+-n|grep\s+-[^\s]*m)\b")
 
     def __init__(self, ctx: ToolExecutionContext):
@@ -30,9 +31,19 @@ class BashTool:
             raise ToolError("bash needs a non-empty command")
         if self._HOST_SCAN_RE.search(command):
             raise ToolError("Searching outside the workspace (e.g. 'find /' or host system directories) is not allowed; stay inside the current workspace ('.').")
+        if self._BAD_CD_RE.search(command):
+            raise ToolError("Never cd to '/home/user' or '/'; bash already runs in the workspace root ('.'). Run your command directly with relative paths.")
         workdir = self.ctx.resolve(cwd)
         if not os.path.isdir(workdir):
             raise ToolError(f"'{self.ctx.short_path(workdir)}' is not a directory")
+        # Strip redundant leading `cd <cwd> &&` when cwd is already that relative subdirectory
+        rel_cwd = os.path.normpath((cwd or ".").strip())
+        if rel_cwd not in ("", "."):
+            command = re.sub(
+                rf"^\s*cd\s+(?:\./)?{re.escape(rel_cwd)}/?\s*&&\s*",
+                "",
+                command,
+            )
         seconds = self.ctx.cfg.bash_timeout if timeout is None else int(timeout)
         seconds = max(1, min(seconds, self.ctx.cfg.bash_timeout_max))
         limit = max(1024, int(self.ctx.cfg.bash_max_output_bytes))

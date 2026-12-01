@@ -48,9 +48,12 @@ DEFAULT_GOOGLE_MODELS = (
 )
 DEFAULT_GOOGLE_NUM_CTX = 16384
 DEFAULT_OLLAMA_MODEL = "nemotron-3.5-bolt:e4b-64k"
+DEFAULT_OPENAI_BASE_URL = "http://127.0.0.1:8000/v1"
+DEFAULT_OPENAI_MODEL = "unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q2_K_XL"
 
 GOOGLE_PROVIDERS = {"google", "gemini", "google-ai-studio", "google_ai_studio", "aistudio"}
-LOCAL_PROVIDERS = {"local", "openai", "openai-compatible", "openai_compatible", "llama-cpp"}
+OPENAI_PROVIDERS = {"openai", "openai-compatible", "openai_compatible"}
+LOCAL_PROVIDERS = {"local", "openai-compatible", "openai_compatible", "llama-cpp"}
 FALLBACK_KINDS = {"rate_limit", "unavailable", "unsupported_tools", "invalid_model"}
 # Kinds worth retrying on the same target before moving on. Google AI Studio
 # answers 503 "overloaded" in bursts; with a single-target chain that used to
@@ -672,9 +675,9 @@ class FallbackLLM:
     @property
     def max_retries(self) -> int:
         try:
-            return max(0, int(_env("EVAL_SERVING_RETRIES", "4")))
+            return max(0, int(_env("EVAL_SERVING_RETRIES", "20")))
         except ValueError:
-            return 4
+            return 20
 
     def _retry_delay(self, attempt: int) -> float:
         if attempt < len(self._RETRY_DELAYS):
@@ -811,20 +814,19 @@ def _chain_specs() -> List[tuple[str, str]]:
             if not item:
                 continue
             provider, separator, model = item.partition(":")
-            if separator and provider.strip().lower() in GOOGLE_PROVIDERS | LOCAL_PROVIDERS | {"ollama"}:
-                specs.append((provider.strip().lower(), model.strip()))
-            else:
-                specs.append(("", item))
+            specs.append((provider.strip().lower(), model.strip()))
         return specs
 
-    specs = []
-    key = google_api_key()
-    if key:
-        specs.extend(("google", model) for model in google_models())
-    specs.append((
-        "ollama",
-        _env("EVAL_OLLAMA_FALLBACK_MODEL", _env("AGENT_MODEL", DEFAULT_OLLAMA_MODEL)),
-    ))
+    # Default: single OpenAI-compatible target (Splash at http://127.0.0.1:8000/v1).
+    # EVAL_OPENAI_* env vars swap the endpoint, key, model, temperature and context size.
+    specs = [
+        ("openai", _env("EVAL_OPENAI_MODEL", DEFAULT_OPENAI_MODEL)),
+    ]
+    if _env_flag("EVAL_SERVING_FINAL_OLLAMA", False):
+        specs.append((
+            "ollama",
+            _env("EVAL_OLLAMA_FALLBACK_MODEL", _env("AGENT_MODEL", DEFAULT_OLLAMA_MODEL)),
+        ))
     return specs
 
 
@@ -832,6 +834,8 @@ def _normalize_provider(provider: str) -> str:
     value = (provider or "").strip().lower()
     if value in GOOGLE_PROVIDERS:
         return "google"
+    if value in OPENAI_PROVIDERS:
+        return "openai"
     if value in LOCAL_PROVIDERS:
         return "local"
     if value == "ollama":
@@ -848,20 +852,13 @@ def describe_chain() -> Optional[str]:
     """Return a human-readable chain without constructing clients, or ``None``."""
     if _env_flag("EVAL_SERVING_DISABLE"):
         return None
-    explicit_provider = _normalize_provider(_env("AGENT_PROVIDER"))
-    chain = _env("EVAL_SERVING_CHAIN")
-    key = google_api_key()
-    if not chain and explicit_provider and explicit_provider != "google":
-        return None
-    if not chain and not key:
-        return None
     specs = _chain_specs()
     labels = []
     for provider, model in specs:
         if not provider:
-            provider = "google" if key else "ollama"
+            provider = "openai"
         labels.append(_spec_label(provider, model))
-    if _env_flag("EVAL_SERVING_FINAL_OLLAMA", True) and labels and not labels[-1].startswith("ollama/"):
+    if _env_flag("EVAL_SERVING_FINAL_OLLAMA", False) and labels and not labels[-1].startswith("ollama/"):
         labels.append(_spec_label(
             "ollama",
             _env("EVAL_OLLAMA_FALLBACK_MODEL", _env("AGENT_MODEL", DEFAULT_OLLAMA_MODEL)),
@@ -918,6 +915,43 @@ def _local_target(cfg: Config, model: str) -> ServingTarget:
     )
 
 
+def _openai_target(cfg: Config) -> ServingTarget:
+    """Build a ServingTarget for any OpenAI-compatible endpoint (Splash, vLLM, etc.).
+
+    Reads EVAL_OPENAI_BASE_URL, EVAL_OPENAI_MODEL, EVAL_OPENAI_API_KEY to
+    configure the endpoint.  Falls back to EVAL_SERVING_BASE_URL /
+    EVAL_SERVING_API_KEY / AGENT_BASE_URL / AGENT_API_KEY for legacy setups.
+    """
+    model = _env("EVAL_OPENAI_MODEL", DEFAULT_OPENAI_MODEL)
+    base_url = (
+        _env("EVAL_OPENAI_BASE_URL")
+        or _env("EVAL_SERVING_BASE_URL")
+        or _env("AGENT_BASE_URL")
+        or DEFAULT_OPENAI_BASE_URL
+    )
+    api_key = (
+        _env("EVAL_OPENAI_API_KEY")
+        or _env("EVAL_SERVING_API_KEY")
+        or _env("AGENT_API_KEY")
+        or "openai"
+    )
+    if not base_url:
+        raise LLMError(
+            "EVAL_SERVING_CHAIN uses an openai target but no base URL is set; "
+            "use EVAL_OPENAI_BASE_URL, EVAL_SERVING_BASE_URL, or AGENT_BASE_URL"
+        )
+    openai_cfg = replace(cfg, provider="openai", model=model, base_url=base_url, api_key=api_key)
+    return ServingTarget(
+        label=_spec_label("openai", model),
+        provider="openai",
+        model=model,
+        llm=ChatCompletionsLLM(
+            openai_cfg, model=model, base_url=base_url, api_key=api_key,
+            label=_spec_label("openai", model),
+        ),
+    )
+
+
 def build_serving_targets(cfg: Config) -> List[ServingTarget]:
     key = google_api_key()
     base_url = google_base_url()
@@ -946,6 +980,8 @@ def build_serving_targets(cfg: Config) -> List[ServingTarget]:
                     require_tool_signatures=True,
                 ),
             ))
+        elif provider == "openai":
+            targets.append(_openai_target(cfg))
         elif provider == "ollama":
             targets.append(_ollama_target(cfg))
         elif provider == "local":
@@ -953,31 +989,20 @@ def build_serving_targets(cfg: Config) -> List[ServingTarget]:
         else:
             raise LLMError(f"unknown serving provider {provider!r} in EVAL_SERVING_CHAIN")
 
-    if _env_flag("EVAL_SERVING_FINAL_OLLAMA", True) and targets:
+    if _env_flag("EVAL_SERVING_FINAL_OLLAMA", False) and targets:
         if targets[-1].provider != "ollama":
             targets.append(_ollama_target(cfg))
     return targets
 
 
 def build_serving_llm(cfg: Config) -> Optional[FallbackLLM]:
-    """Build the configured fallback chain, or ``None`` to use the app default."""
+    """Build the OpenAI-compatible serving chain, or ``None`` to use the app default.
+
+    Defaults to the Splash endpoint (http://127.0.0.1:8000/v1).  Swap providers
+    via EVAL_OPENAI_* env vars or EVAL_SERVING_CHAIN for a full override.
+    """
     if _env_flag("EVAL_SERVING_DISABLE"):
         return None
-
-    explicit_provider = _normalize_provider(_env("AGENT_PROVIDER"))
-    chain = _env("EVAL_SERVING_CHAIN")
-    key = google_api_key()
-
-    if not chain:
-        # An explicit non-Google provider means "use the app's own adapter".
-        if explicit_provider and explicit_provider != "google":
-            return None
-        if not key:
-            if explicit_provider == "google":
-                raise LLMError(
-                    "AGENT_PROVIDER=google requires GEMINI_API_KEY or GOOGLE_API_KEY"
-                )
-            return None
 
     targets = build_serving_targets(cfg)
     if not targets:

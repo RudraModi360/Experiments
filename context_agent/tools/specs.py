@@ -15,7 +15,7 @@ def _spec(name: str, desc: str, props: Dict[str, Tuple[str, str]],
 
 
 TOOL_SPECS = [
-    _spec("read_file", "Read a text file in pages, with line numbers. Use offset/limit to page; never needed for whole files.",
+    _spec("read_file", "Read a plain-text file in pages, with line numbers (for binary files like .docx/.xlsx/.pdf/.db/.gz, inspect via bash instead). Use offset/limit to page; never needed for whole files.",
           {"path": ("string", "File path"), "offset": ("integer", "First line (1-based), default 1"),
            "limit": ("integer", "Max lines, default 200"),
            "start_char": ("integer", "For very long lines: column to start from, default 0")}, ("path",)),
@@ -30,7 +30,7 @@ TOOL_SPECS = [
           {"pattern": ("string", "Regex (falls back to literal)"), "path": ("string", "File or directory, default ."),
            "max_results": ("integer", "Default 30"), "context_lines": ("integer", "0-3 lines around each match"),
            "ignore_case": ("boolean", "Default true")}, ("pattern",)),
-    _spec("search_files", "Find files whose NAME matches a regex.",
+    _spec("search_files", "Find files whose NAME matches a regex (required: pattern; use list_files to browse a directory).",
           {"pattern": ("string", "Regex on file name"), "directory": ("string", "Default ."),
            "max_results": ("integer", "Default 50")}, ("pattern",)),
     _spec("list_files", "List a directory (depth-limited, skips junk folders).",

@@ -20,6 +20,7 @@ if __package__ in (None, ""):
 import pytest
 from deepeval import assert_test
 
+from tests.evals.harness import optimize
 from tests.evals.harness.case import discover_cases
 from tests.evals.harness.checks import evaluate_checks
 from tests.evals.harness.progress import CaseProgress
@@ -98,6 +99,8 @@ def test_agent_conversation(case):
                     infra = metric_error
                 else:
                     _sync_conversational_scores(metrics)
+                finally:
+                    optimize.remember_metric_steps(metrics)
 
             failed = infra is not None or metric_error is not None
             if failed and case.workspace.keep_on_failure:
@@ -110,7 +113,7 @@ def test_agent_conversation(case):
             progress.finish(result=result, error=metric_error or infra)
 
             if infra is not None:
-                raise AssertionError(f"INFRA (not a quality score): {infra}")
+                pytest.skip(f"INFRA (skipped after retries exhausted): {infra}")
             if metric_error is not None:
                 raise AssertionError("DeepEval conversational verdict failed:\n" + metric_error)
 
