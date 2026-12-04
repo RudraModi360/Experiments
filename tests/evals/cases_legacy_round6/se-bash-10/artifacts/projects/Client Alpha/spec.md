@@ -1,2 +1,0 @@
-# Client Alpha Spec
-Ready.

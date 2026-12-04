@@ -1,1 +1,0 @@
-0 2 * * * /wrong/path/cleanup.sh /var/tmp/app

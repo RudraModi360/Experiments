@@ -1,1 +1,0 @@
-"""Vendor credit decision agent."""

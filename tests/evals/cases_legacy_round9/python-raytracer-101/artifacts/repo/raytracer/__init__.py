@@ -1,1 +1,0 @@
-"""Minimal ray tracer."""
