@@ -1,0 +1,4 @@
+data/*.json
+runs/
+__pycache__/
+*.pyc

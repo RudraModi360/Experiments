@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import os
 import re
 import sys
 from dataclasses import dataclass, field
@@ -274,7 +275,8 @@ def _file_checks(case: Case, workspace: Workspace, report: CheckReport) -> None:
             report.add(f"file:{check.path}:size", ok, detail)
 
 
-def _command_checks(case: Case, workspace: Workspace, report: CheckReport) -> None:
+def _command_checks(case: Case, workspace: Workspace, report: CheckReport,
+                    progress: Any = None) -> None:
     for index, check in enumerate(case.expect.commands, start=1):
         try:
             cwd = _resolve(workspace.root, check.cwd)
@@ -284,9 +286,18 @@ def _command_checks(case: Case, workspace: Workspace, report: CheckReport) -> No
         if not cwd.is_dir():
             report.add(f"command:{index}:cwd", False, f"not a directory: {cwd}")
             continue
+        if progress is not None:
+            progress.on_command_start(check.command)
         result = run_command(check.command, cwd, check.timeout)
         report.command_results.append(result)
         combined = (result.get("stdout") or "") + "\n" + (result.get("stderr") or "")
+        if progress is not None:
+            progress.on_command_end(
+                check.command,
+                result.get("exit_code") == check.exit_code and not result.get("timed_out"),
+                float(result.get("duration") or 0.0),
+                combined,
+            )
         name = f"command:{check.command[:60]}"
         if result.get("timed_out"):
             report.add(name, False, f"timed out after {check.timeout}s")
@@ -351,21 +362,61 @@ def _tool_checks(case: Case, tool_calls: list[Any], report: CheckReport) -> None
         )
 
 
+def _int_env(name: str) -> int | None:
+    raw = os.getenv(name, "").strip()
+    if not raw:
+        return None
+    try:
+        return int(raw)
+    except ValueError:
+        return None
+
+
+def _override_or_case_steps(case: Case) -> int | None:
+    """The step budget the agent actually ran under, override included.
+
+    A check that reads the case.toml value alone would fail a run that was
+    deliberately re-budgeted from the CLI.
+    """
+    override = _int_env("EVAL_MAX_STEPS")
+    if override is not None:
+        return override
+    return case.expect.max_steps or case.workspace.max_steps
+
+
+def _override_or_case_seconds(case: Case) -> float | None:
+    raw = os.getenv("EVAL_MAX_SECONDS", "").strip()
+    if raw:
+        try:
+            return float(raw)
+        except ValueError:
+            pass
+    steps = _int_env("EVAL_MAX_STEPS")
+    if steps is not None:
+        # Same derivation the runner uses when the budget is stepped up.
+        floor = max(300.0, steps * 45.0)
+        return max(float(case.workspace.timeout_seconds or 300.0), floor)
+    if case.expect.max_seconds is not None:
+        return case.expect.max_seconds
+    return case.workspace.timeout_seconds
+
+
 def _budget_checks(case: Case, run: Any, report: CheckReport) -> None:
-    max_steps = case.expect.max_steps or case.workspace.max_steps
+    max_steps = _override_or_case_steps(case)
     if max_steps is not None:
         steps = int(getattr(run, "steps", 0) or 0)
         report.add("budget:max_steps", steps <= max_steps, f"{steps} steps (max {max_steps})")
-    if case.expect.max_seconds is not None:
+    max_seconds = _override_or_case_seconds(case)
+    if max_seconds is not None:
         duration = float(getattr(run, "duration", 0.0) or 0.0)
         report.add(
             "budget:max_seconds",
-            duration <= case.expect.max_seconds,
-            f"{duration:.1f}s (max {case.expect.max_seconds:.1f}s)",
+            duration <= max_seconds,
+            f"{duration:.1f}s (max {max_seconds:.1f}s)",
         )
 
     output = str(getattr(run, "final_output", "") or "")
-    markers = [marker for marker in TRUNCATION_MARKERS if marker in output]
+    markers = [marker for marker in TRUNCATION_MARKERS if marker in output[-400:]]
     truncated = bool(getattr(run, "truncated", False)) or bool(markers)
     if not case.expect.truncated_ok:
         report.add(
@@ -433,11 +484,32 @@ def _custom_checks(case: Case, context: CheckContext, report: CheckReport) -> No
         if case.checks_module:
             report.add("custom:missing_check", False, "checks module has no `check(ctx)`")
         return
+    # Case checks often spawn their own pytest/test subprocesses. Under
+    # `deepeval test run` the parent env has DEEPEVAL=1 and the auto-loaded
+    # deepeval pytest plugin, whose sessionstart hook indexes an empty
+    # `file_or_dir` on a bare `pytest -q` and crashes with INTERNALERROR.
+    # Give custom checks the same isolated environment the built-in command
+    # checks use, without changing any case file.
+    previous_addopts = os.environ.get("PYTEST_ADDOPTS")
+    previous_agent_eval = os.environ.get("AGENT_EVAL")
+    addopts = previous_addopts or ""
+    if "no:deepeval" not in addopts:
+        os.environ["PYTEST_ADDOPTS"] = (addopts + " -p no:deepeval").strip()
+    os.environ["AGENT_EVAL"] = "1"
     try:
         results = check(context)
     except Exception as exc:
         report.add("custom:exception", False, f"{type(exc).__name__}: {exc}")
         return
+    finally:
+        if previous_addopts is None:
+            os.environ.pop("PYTEST_ADDOPTS", None)
+        else:
+            os.environ["PYTEST_ADDOPTS"] = previous_addopts
+        if previous_agent_eval is None:
+            os.environ.pop("AGENT_EVAL", None)
+        else:
+            os.environ["AGENT_EVAL"] = previous_agent_eval
     if results is None:
         return
     if isinstance(results, (CheckResult, dict, bool)):
@@ -461,7 +533,8 @@ def _custom_checks(case: Case, context: CheckContext, report: CheckReport) -> No
 # --------------------------------------------------------------------------- entry point
 
 
-def evaluate_checks(case: Case, run: Any, workspace: Workspace) -> CheckReport:
+def evaluate_checks(case: Case, run: Any, workspace: Workspace,
+                    progress: Any = None) -> CheckReport:
     report = CheckReport()
     diff = getattr(run, "diff", None) or {"added": [], "modified": [], "deleted": []}
     output = str(getattr(run, "final_output", "") or "")
@@ -474,7 +547,7 @@ def evaluate_checks(case: Case, run: Any, workspace: Workspace) -> CheckReport:
     _tool_checks(case, tool_calls, report)
     _budget_checks(case, run, report)
     _workspace_checks(case, diff, report)
-    _command_checks(case, workspace, report)
+    _command_checks(case, workspace, report, progress=progress)
 
     context = CheckContext(
         case=case,

@@ -1,0 +1,57 @@
+id = "ctx-tariff-timeseries-113"
+name = "Tariff change in a 90-day time series"
+enabled = true
+tags = ["code", "context-drift", "long-horizon", "ctx32k", "python","finance","timeseries"]
+profile = "code"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+input = """
+Compute monthly bills across a tariff change on 2026-02-01 and carry the first-reading canary to the report.
+Context budget: you are running with a single 32k-token context window. Do not try to read every artifact at once. Use search_text / grep with targeted patterns, page through files, and use save_note for facts you will need later. Long-horizon tasks must keep early constraints alive until the final deliverable.
+Testing environment: if the Docker daemon is running and a lightweight image/container is already available locally, run and test the application inside that container only. Otherwise run and test everything locally; do not pull or install Docker images. Work only inside the current workspace and do not use the network.
+"""
+
+expected_output = """
+January uses 0.10, February and March use 0.15; totals and canary are exact.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 100
+timeout_seconds = 2700
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[expect]
+truncated_ok = false
+
+[[expect.files]]
+path = "billing_report.md"
+exists = true
+min_bytes = 150
+
+[[expect.files]]
+path = "monthly.csv"
+exists = true
+min_bytes = 60
+
+[[expect.commands]]
+command = "python3 -m pytest -q"
+cwd = "."
+exit_code = 0
+timeout = 300
+
+
+
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "code"
+use = ["plan_adherence"]

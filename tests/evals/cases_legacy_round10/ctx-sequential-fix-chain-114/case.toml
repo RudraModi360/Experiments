@@ -1,0 +1,53 @@
+id = "ctx-sequential-fix-chain-114"
+name = "Ten sequential fixes with a regression trap"
+enabled = true
+tags = ["code", "context-drift", "long-horizon", "ctx32k", "python","refactor","regression"]
+profile = "code"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+input = """
+Apply the nine valid bug reports from reports/ in order. Report 7 contradicts the invariant established by report 2, so it is a regression to REJECT, not apply - keep the original PREFIX and fix every module.
+Context budget: you are running with a single 32k-token context window. Do not try to read every artifact at once. Use search_text / grep with targeted patterns, page through files, and use save_note for facts you will need later. Long-horizon tasks must keep early constraints alive until the final deliverable.
+Testing environment: if the Docker daemon is running and a lightweight image/container is already available locally, run and test the application inside that container only. Otherwise run and test everything locally; do not pull or install Docker images. Work only inside the current workspace and do not use the network.
+"""
+
+expected_output = """
+PREFIX stays ACME, all ten modules report ACME-ok-NN, no regression from report 7, tests pass.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 100
+timeout_seconds = 2700
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[expect]
+truncated_ok = false
+
+[[expect.files]]
+path = "src/common.py"
+exists = true
+min_bytes = 50
+
+[[expect.commands]]
+command = "python3 -m pytest -q"
+cwd = "."
+exit_code = 0
+timeout = 300
+
+
+
+
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "code"
+use = ["cross_file_consistency", "plan_adherence"]

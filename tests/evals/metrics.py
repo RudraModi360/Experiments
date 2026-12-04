@@ -70,9 +70,31 @@ PROFILES: dict[str, list[str]] = {
     ],
 }
 
+PLAN_ADHERENCE_CRITERIA = (
+    "Judge whether the agent followed the plan it announced and finished the work it "
+    "started, on a 0-10 integer scale. The ordered execution sequence in the context lists every "
+    "tool step with its outcome. Score 10 when every declared phase of the plan was carried out, "
+    "the agent did not abandon a phase mid-way, and it did not repeat an identical step after it "
+    "had already succeeded (unless a changed file justified a re-run); score 5 when part of the "
+    "plan was completed or an unexplained dead end remains; score 0 when the plan was dropped, "
+    "the agent talked about work it never performed, or the final answer contradicts the actions "
+    "it took. Judge adherence only: do not re-score whether the deliverable is correct, that is a "
+    "different metric. Ignore formatting and total step count."
+)
+
+PLAN_QUALITY_CRITERIA = (
+    "Judge whether the agent's plan itself was good, on a 0-10 integer scale. Score 10 when the "
+    "plan decomposed the task correctly, front-loaded discovery before edits, and included a "
+    "verification step; score 5 when the plan was partially sensible but missed an obvious phase "
+    "(no verification, no discovery); score 0 when there was no usable plan at all or the plan "
+    "worked against the task. Judge the plan only, not the deliverable."
+)
+
 DEFAULT_THRESHOLDS: dict[str, float] = {
     "task_completion": 0.7,
     "step_efficiency": 0.5,
+    "plan_adherence": 0.7,
+    "plan_quality": 0.7,
     "correctness": 0.7,
     "code_change_quality": 0.7,
     "answer_relevancy": 0.7,
@@ -205,18 +227,24 @@ class VisualQualityMetric(BaseMetric):
         text = (raw or "").strip()
         m = re.search(r"\{.*\}", text, re.S)
         blob = m.group(0) if m else text
+        raw_score: Any = 0
         try:
             data = json.loads(blob)
-            val = float(data.get("score", 0))
+            raw_score = data.get("score", 0)
+            val = float(raw_score)
             reason = str(data.get("reason", "")).strip()
         except Exception:
             sm = re.search(r'"score"\s*:\s*(\d+(?:\.\d+)?)', text)
             if not sm:
                 raise
-            val = float(sm.group(1))
+            raw_score = sm.group(1)
+            val = float(raw_score)
             rm = re.search(r'"reason"\s*:\s*"(.*)', text, re.S)
             reason = rm.group(1).rstrip('"} \n\r\t') if rm else "Visual quality evaluated."
-        if val > 1.0:
+        # The prompt asks for an integer 0-10: 1 means 0.1, never a perfect 1.0.
+        if isinstance(raw_score, int) and not isinstance(raw_score, bool) and 1 <= raw_score <= 10:
+            val = val / 10.0
+        elif val > 1.0:
             val = val / 10.0
         return max(0.0, min(1.0, val)), (reason or "Visual quality evaluated.")
 
@@ -375,7 +403,7 @@ def _single_turn_geval(name: str, criteria: str, threshold: float, with_context:
     )
 
 
-def build_metric(key: str, case, views: Any = None) -> Any:
+def build_metric(key: str, case, views: Any = None, adapter: Any = None) -> Any:
     model = judge()
     threshold = _threshold(case, key)
 
@@ -386,10 +414,10 @@ def build_metric(key: str, case, views: Any = None) -> Any:
             return ViewTaskCompletionMetric(views=views, threshold=threshold, model=model)
         return TaskCompletionMetric(threshold=threshold, model=model)
     if key == "step_efficiency":
-        if views is not None:
+        if adapter is not None or views is not None:
             from .harness.trace_metrics import ViewStepEfficiencyMetric
 
-            return ViewStepEfficiencyMetric(views=views, threshold=threshold, model=model)
+            return ViewStepEfficiencyMetric(views=views, adapter=adapter, threshold=threshold, model=model)
         return StepEfficiencyMetric(threshold=threshold, model=model)
     if key == "answer_relevancy":
         return AnswerRelevancyMetric(threshold=threshold, model=model)
@@ -469,6 +497,14 @@ def build_metric(key: str, case, views: Any = None) -> Any:
             model=model,
             **_cached_steps_kwargs("OutputQuality", criteria, params, model),
         )
+    if key == "plan_adherence":
+        return _single_turn_geval(
+            "PlanAdherence", _criteria(case, key, PLAN_ADHERENCE_CRITERIA), threshold
+        )
+    if key == "plan_quality":
+        return _single_turn_geval(
+            "PlanQuality", _criteria(case, key, PLAN_QUALITY_CRITERIA), threshold
+        )
     if key == "visual_quality":
         return VisualQualityMetric(previews=[], threshold=threshold)
     raise ValueError(f"unknown single-turn metric: {key}")
@@ -495,15 +531,19 @@ def build_conversational_metric(key: str, case) -> Any:
     raise ValueError(f"unknown conversational metric: {key}")
 
 
-def metrics_for(case, result=None, checks=None, views=None) -> list[Any]:
+def metrics_for(case, result=None, checks=None, views=None, adapter=None) -> list[Any]:
     """Build the single-turn metric list for one case.
 
-    ``views`` is the allowlisted evaluation view (``harness/views.py``). When it
-    is supplied, the two trace-based metrics read it instead of the live trace;
-    every other metric is unchanged. Callers may omit it to keep the historical
-    behaviour, or pass ``checks`` and let this function build it.
+    ``adapter`` (``EvaluationTraceAdapter``) and ``views`` provide allowlisted,
+    metric-specific representations built from the untouched ``RunResult``.
     """
-    if views is None and result is not None and optimize.views_enabled():
+    if adapter is None and result is not None:
+        from .harness.trace_adapter import EvaluationTraceAdapter
+
+        adapter = EvaluationTraceAdapter.from_run(case, result, checks=checks, views=views)
+        if views is None and optimize.views_enabled():
+            views = adapter.views
+    elif views is None and result is not None and optimize.views_enabled():
         from .harness.views import build_views
 
         views = build_views(case, result, checks)
@@ -514,7 +554,7 @@ def metrics_for(case, result=None, checks=None, views=None) -> list[Any]:
         if key == "visual_quality":
             built.append(VisualQualityMetric(previews=previews, threshold=_threshold(case, "visual_quality")))
         else:
-            built.append(build_metric(key, case, views=views))
+            built.append(build_metric(key, case, views=views, adapter=adapter))
     # Automatically add VisualQuality whenever Office/PDF preview PNGs were rendered
     # unless the case explicitly disabled it.
     if previews and "visual_quality" not in keys and "visual_quality" not in case.metrics.disable:

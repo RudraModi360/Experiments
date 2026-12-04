@@ -26,6 +26,7 @@ from tests.evals.harness.checks import evaluate_checks
 from tests.evals.harness.progress import CaseProgress
 from tests.evals.harness.report import case_run_dir, current_run_id, write_report
 from tests.evals.harness.runner import run_traced_conversation
+from tests.evals.harness.tui import quiet_stdout
 from tests.evals.harness.workspace import create_workspace
 from tests.evals.metrics import conversational_metrics_for, metric_infra_error
 
@@ -68,10 +69,11 @@ def _sync_conversational_scores(metrics: list) -> None:
 @pytest.mark.parametrize("case", CASES, ids=[case.id for case in CASES])
 def test_agent_conversation(case):
     with CaseProgress(case, CASE_NUMBER[case.id], len(CASES), suite="conversation") as progress:
-        with create_workspace(case) as workspace:
+        with create_workspace(case, progress=progress) as workspace:
             test_case, result = run_traced_conversation(case, workspace, progress=progress)
             progress.set_phase("checks")
-            checks = evaluate_checks(case, result, workspace)  # evidence, not a gate
+            # evidence, not a gate; commands report through the live status
+            checks = evaluate_checks(case, result, workspace, progress=progress)
 
             infra = result.error or (
                 "; ".join(f"{r.name}: {r.detail}" for r in checks.infra_failures)
@@ -83,8 +85,14 @@ def test_agent_conversation(case):
             if infra is None:
                 metrics = conversational_metrics_for(case)
                 progress.set_phase("judging")
+                progress.note("judging: " + ", ".join(
+                    str(getattr(m, "__name__", "") or type(m).__name__) for m in metrics
+                ))
                 try:
-                    assert_test(test_case=test_case, metrics=metrics)
+                    # DeepEval draws its own progress bars onto the terminal
+                    # (pytest runs with -s); the live UI is the only renderer.
+                    with quiet_stdout():
+                        assert_test(test_case=test_case, metrics=metrics)
                 except AssertionError as exc:
                     _sync_conversational_scores(metrics)
                     judge_error = metric_infra_error(metrics)

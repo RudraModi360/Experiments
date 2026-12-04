@@ -25,6 +25,7 @@ import os
 import re
 import sys
 import time
+import urllib.parse
 from dataclasses import dataclass, replace
 from typing import Any, Dict, Iterable, List, Optional
 
@@ -33,8 +34,10 @@ import requests
 from context_agent.config import Config
 from context_agent.llm.errors import LLMError
 from context_agent.llm.ollama import OllamaLLM
-from context_agent.llm.reply import LLMReply
+from context_agent.llm.reply import LLMReply, completion_reasoning_tokens, message_reasoning
 from context_agent.llm.streaming import TokenCallback
+
+from .tui import note as tui_note
 
 SERVING_PREFIX = "[eval-serving]"
 FALLBACK_PREFIX = "[eval-fallback]"
@@ -50,6 +53,13 @@ DEFAULT_GOOGLE_NUM_CTX = 16384
 DEFAULT_OLLAMA_MODEL = "nemotron-3.5-bolt:e4b-64k"
 DEFAULT_OPENAI_BASE_URL = "http://127.0.0.1:8000/v1"
 DEFAULT_OPENAI_MODEL = "unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q2_K_XL"
+DEFAULT_OPENAI_API_KEY = "openai"
+# The local OpenAI-compatible endpoint serves a reasoning model with a much
+# larger window than Google's free tier. Matching the agent's own default keeps
+# the runner from silently clamping ``num_ctx`` (and with it ``num_predict``) to
+# 16k, which in turn used to leave only ~4096 output tokens for a model that
+# spends them all inside its thinking block.
+DEFAULT_OPENAI_NUM_CTX = 32768
 
 GOOGLE_PROVIDERS = {"google", "gemini", "google-ai-studio", "google_ai_studio", "aistudio"}
 OPENAI_PROVIDERS = {"openai", "openai-compatible", "openai_compatible"}
@@ -113,6 +123,10 @@ _THOUGHT_CLOSE_RE = re.compile(r"</(?:thought|thinking)>", re.I)
 
 def _log(message: str) -> None:
     """Print a harness log line even when pytest captures stdout."""
+    # A live eval UI owns the terminal: hand the line to it, it renders it as a
+    # block and keeps the captured log in sync.
+    if tui_note(message):
+        return
     # Write to the controlling terminal first so transient-error retries are
     # visible live instead of being swallowed by pytest's capture.
     try:
@@ -136,6 +150,25 @@ def _env_flag(name: str, default: bool = False) -> bool:
 
 def _env(name: str, default: str = "") -> str:
     return (os.getenv(name) or default).strip()
+
+
+def nvidia_api_key() -> Optional[str]:
+    """API key for NVIDIA NIM / build.nvidia.com (same env vars as the judge)."""
+    for name in ("EVAL_NVIDIA_API_KEY", "NVIDIA_API_KEY", "NVIDIA_NIM_API_KEY"):
+        value = _env(name)
+        if value:
+            return value
+    return None
+
+
+def is_nvidia_url(base_url: str) -> bool:
+    """Whether an OpenAI-compatible base URL points at NVIDIA's NIM gateway."""
+    try:
+        host = urllib.parse.urlparse(base_url).hostname or ""
+    except ValueError:
+        return False
+    host = host.lower()
+    return host == "integrate.api.nvidia.com" or host.endswith(".nvidia.com")
 
 
 def google_api_key() -> Optional[str]:
@@ -175,10 +208,23 @@ def google_models() -> List[str]:
 
 
 def serving_num_ctx() -> int:
-    try:
-        return int(_env("EVAL_SERVING_NUM_CTX", str(DEFAULT_GOOGLE_NUM_CTX)))
-    except ValueError:
+    # Honour the SUT window configured for OpenAI-compatible endpoints too;
+    # otherwise --serving-num-ctx is lost when the runner clamps to this value.
+    for name in ("EVAL_SERVING_NUM_CTX", "EVAL_OPENAI_NUM_CTX"):
+        raw = _env(name)
+        if raw:
+            try:
+                return int(raw)
+            except ValueError:
+                _log(f"{SERVING_PREFIX} ignoring non-numeric {name}={raw!r}")
+                break
+    # Nothing explicit: use the default that matches the active target, or the
+    # runner's clamp would force a smaller window than the model supports.
+    if _env("EVAL_SERVING_DISABLE"):
         return DEFAULT_GOOGLE_NUM_CTX
+    if any(_normalize_provider(p) == "openai" for p, _ in _chain_specs()):
+        return DEFAULT_OPENAI_NUM_CTX
+    return DEFAULT_GOOGLE_NUM_CTX
 
 
 class ServingError(LLMError):
@@ -324,6 +370,10 @@ class ChatCompletionsLLM:
             message = copy.deepcopy(original or {})
             role = message.get("role")
             message.pop("_meta", None)
+            # The agent stores its reasoning internally as ``reasoning``; echo it
+            # back to reasoning-aware servers under the field they document.
+            if role == "assistant" and message.get("reasoning") and not message.get("reasoning_content"):
+                message["reasoning_content"] = message.pop("reasoning")
             if role != "tool":
                 flatten_tools = False
 
@@ -413,7 +463,8 @@ class ChatCompletionsLLM:
     # ---------------------------------------------------------------- request
     def _payload(self, messages: List[Dict[str, Any]], tools: Optional[List[Dict[str, Any]]],
                  stream: bool, temperature: Optional[float],
-                 num_predict: Optional[int]) -> Dict[str, Any]:
+                 num_predict: Optional[int] = None,
+                 reasoning: Optional[str] = None) -> Dict[str, Any]:
         payload: Dict[str, Any] = {
             "model": self.model,
             "messages": self._prepare_messages(messages),
@@ -424,6 +475,10 @@ class ChatCompletionsLLM:
         if tools:
             payload["tools"] = tools
             payload["tool_choice"] = "auto"
+        # Reasoning models: cap the thinking budget after a truncated reply so
+        # the retry spends its tokens on an answer, not a longer chain of thought.
+        if reasoning:
+            payload["reasoning_effort"] = reasoning
         return payload
 
     def _request(self, payload: Dict[str, Any], stream: bool) -> requests.Response:
@@ -509,18 +564,22 @@ class ChatCompletionsLLM:
             },
             usage.get("prompt_tokens"),
             usage.get("completion_tokens"),
+            reasoning=message_reasoning(message),
+            finish_reason=choice.get("finish_reason"),
+            reasoning_tokens=completion_reasoning_tokens(usage),
         )
 
     def chat(self, messages: List[Dict[str, Any]], tools: Optional[List[Dict[str, Any]]] = None, *,
              temperature: Optional[float] = None,
-             num_predict: Optional[int] = None) -> LLMReply:
-        payload = self._payload(messages, tools, False, temperature, num_predict)
+             num_predict: Optional[int] = None,
+             reasoning: Optional[str] = None) -> LLMReply:
+        payload = self._payload(messages, tools, False, temperature, num_predict, reasoning)
         try:
             response = self._request(payload, False)
         except ServingError as exc:
             if not self._retry_without_signatures(exc):
                 raise
-            payload = self._payload(messages, tools, False, temperature, num_predict)
+            payload = self._payload(messages, tools, False, temperature, num_predict, reasoning)
             response = self._request(payload, False)
         try:
             data = response.json()
@@ -546,18 +605,21 @@ class ChatCompletionsLLM:
                     tools: Optional[List[Dict[str, Any]]] = None, *,
                     on_token: TokenCallback,
                     temperature: Optional[float] = None,
-                    num_predict: Optional[int] = None) -> LLMReply:
-        payload = self._payload(messages, tools, True, temperature, num_predict)
+                    num_predict: Optional[int] = None,
+                    reasoning: Optional[str] = None) -> LLMReply:
+        payload = self._payload(messages, tools, True, temperature, num_predict, reasoning)
         try:
             response = self._request(payload, True)
         except ServingError as exc:
             if not self._retry_without_signatures(exc):
                 raise
-            payload = self._payload(messages, tools, True, temperature, num_predict)
+            payload = self._payload(messages, tools, True, temperature, num_predict, reasoning)
             response = self._request(payload, True)
         parts: List[str] = []
+        reasoning_parts: List[str] = []
         call_parts: Dict[int, Dict[str, Any]] = {}
-        prompt_tokens = output_tokens = None
+        prompt_tokens = output_tokens = reasoning_tokens = None
+        finish_reason: Optional[str] = None
 
         try:
             for line in self._stream_lines(response):
@@ -574,12 +636,18 @@ class ChatCompletionsLLM:
                 if usage:
                     prompt_tokens = usage.get("prompt_tokens") or prompt_tokens
                     output_tokens = usage.get("completion_tokens") or output_tokens
+                    reasoning_tokens = completion_reasoning_tokens(usage) or reasoning_tokens
                 choice = (chunk.get("choices") or [{}])[0]
+                if choice.get("finish_reason"):
+                    finish_reason = choice["finish_reason"]
                 delta = choice.get("delta") or {}
                 content = delta.get("content")
                 if content:
                     parts.append(content)
                     on_token(content)
+                thinking = delta.get("reasoning_content") or delta.get("reasoning")
+                if thinking:
+                    reasoning_parts.append(thinking)
                 for call in delta.get("tool_calls") or []:
                     index = int(call.get("index", 0))
                     current = call_parts.setdefault(
@@ -624,7 +692,14 @@ class ChatCompletionsLLM:
             "content": _clean_content("".join(parts)),
             "tool_calls": self._normalize_calls(calls),
         }
-        return LLMReply(message, prompt_tokens, output_tokens)
+        return LLMReply(
+            message,
+            prompt_tokens,
+            output_tokens,
+            reasoning="".join(reasoning_parts) or None,
+            finish_reason=finish_reason,
+            reasoning_tokens=reasoning_tokens,
+        )
 
 
 @dataclass
@@ -747,14 +822,16 @@ class FallbackLLM:
     def chat(self, messages: List[Dict[str, Any]],
              tools: Optional[List[Dict[str, Any]]] = None, *,
              temperature: Optional[float] = None,
-             num_predict: Optional[int] = None) -> LLMReply:
+             num_predict: Optional[int] = None,
+             reasoning: Optional[str] = None) -> LLMReply:
         self._announce()
         attempt = 0
         while True:
             target = self.active
             try:
                 return target.llm.chat(
-                    messages, tools, temperature=temperature, num_predict=num_predict
+                    messages, tools, temperature=temperature, num_predict=num_predict,
+                    reasoning=reasoning,
                 )
             except Exception as exc:
                 if self._should_retry_same(exc, attempt):
@@ -771,7 +848,8 @@ class FallbackLLM:
                     tools: Optional[List[Dict[str, Any]]] = None, *,
                     on_token: TokenCallback,
                     temperature: Optional[float] = None,
-                    num_predict: Optional[int] = None) -> LLMReply:
+                    num_predict: Optional[int] = None,
+                    reasoning: Optional[str] = None) -> LLMReply:
         self._announce()
         attempt = 0
         while True:
@@ -787,6 +865,7 @@ class FallbackLLM:
                 return target.llm.chat_stream(
                     messages, tools, on_token=wrapped,
                     temperature=temperature, num_predict=num_predict,
+                    reasoning=reasoning,
                 )
             except Exception as exc:
                 # Never replay a partially streamed answer: that would duplicate
@@ -817,11 +896,13 @@ def _chain_specs() -> List[tuple[str, str]]:
             specs.append((provider.strip().lower(), model.strip()))
         return specs
 
-    # Default: single OpenAI-compatible target (Splash at http://127.0.0.1:8000/v1).
-    # EVAL_OPENAI_* env vars swap the endpoint, key, model, temperature and context size.
-    specs = [
-        ("openai", _env("EVAL_OPENAI_MODEL", DEFAULT_OPENAI_MODEL)),
-    ]
+    # Default: one or more OpenAI-compatible targets (Splash at
+    # http://127.0.0.1:8000/v1, or a hosted gateway like NVIDIA NIM).
+    # --serving-model a,b builds a two-model chain on the same endpoint/key;
+    # each target is tried in order on retryable failures only.
+    models = [m.strip() for m in _env("EVAL_OPENAI_MODEL", DEFAULT_OPENAI_MODEL).split(",")
+              if m.strip()]
+    specs = [("openai", model) for model in models]
     if _env_flag("EVAL_SERVING_FINAL_OLLAMA", False):
         specs.append((
             "ollama",
@@ -915,31 +996,58 @@ def _local_target(cfg: Config, model: str) -> ServingTarget:
     )
 
 
-def _openai_target(cfg: Config) -> ServingTarget:
-    """Build a ServingTarget for any OpenAI-compatible endpoint (Splash, vLLM, etc.).
+def resolve_openai_api_key(base_url: str) -> str:
+    """The key for an OpenAI-compatible serving target, or a clear error.
 
-    Reads EVAL_OPENAI_BASE_URL, EVAL_OPENAI_MODEL, EVAL_OPENAI_API_KEY to
-    configure the endpoint.  Falls back to EVAL_SERVING_BASE_URL /
-    EVAL_SERVING_API_KEY / AGENT_BASE_URL / AGENT_API_KEY for legacy setups.
+    There is no universal placeholder: sending a bogus bearer token to a hosted
+    gateway gets a 401 per case ("Invalid JWT serialization" from NVIDIA),
+    which the harness then classifies as an infra failure and skips every case.
+    Local endpoints are the only ones where a dummy key is harmless.
+
+    For NVIDIA NIM the judge key is reused when no SUT-specific key is set: in
+    practice people export one NVIDIA_API_KEY for both models.
     """
-    model = _env("EVAL_OPENAI_MODEL", DEFAULT_OPENAI_MODEL)
+    for name in ("EVAL_OPENAI_API_KEY", "EVAL_SERVING_API_KEY", "AGENT_API_KEY"):
+        value = _env(name)
+        if value:
+            return value
+    if is_nvidia_url(base_url):
+        value = nvidia_api_key()
+        if value:
+            return value
+        raise LLMError(
+            "The eval serving target points at NVIDIA NIM but no API key was found. "
+            "Set NVIDIA_API_KEY (or EVAL_NVIDIA_API_KEY / --serving-api-key) before "
+            "running; the judge already uses NVIDIA_API_KEY, so one export covers both."
+        )
+    if base_url.startswith(("http://127.0.0.1", "http://localhost")):
+        return "openai"  # local llama.cpp / Splash / vLLM: key is not checked
+    raise LLMError(
+        "The eval serving target is a remote OpenAI-compatible endpoint but no "
+        "API key was found. Set EVAL_OPENAI_API_KEY (or --serving-api-key); "
+        "for NVIDIA NIM, NVIDIA_API_KEY also works. Refusing to send a dummy key."
+    )
+
+
+def _openai_target(cfg: Config, model: Optional[str] = None) -> ServingTarget:
+    """Build a ServingTarget for any OpenAI-compatible endpoint (Splash, vLLM, NIM).
+
+    Reads EVAL_OPENAI_BASE_URL / EVAL_OPENAI_MODEL / EVAL_OPENAI_API_KEY, with
+    legacy fallbacks. ``model`` comes from the chain spec when one is given.
+    """
+    model = model or _env("EVAL_OPENAI_MODEL", DEFAULT_OPENAI_MODEL)
     base_url = (
         _env("EVAL_OPENAI_BASE_URL")
         or _env("EVAL_SERVING_BASE_URL")
         or _env("AGENT_BASE_URL")
         or DEFAULT_OPENAI_BASE_URL
     )
-    api_key = (
-        _env("EVAL_OPENAI_API_KEY")
-        or _env("EVAL_SERVING_API_KEY")
-        or _env("AGENT_API_KEY")
-        or "openai"
-    )
     if not base_url:
         raise LLMError(
             "EVAL_SERVING_CHAIN uses an openai target but no base URL is set; "
             "use EVAL_OPENAI_BASE_URL, EVAL_SERVING_BASE_URL, or AGENT_BASE_URL"
         )
+    api_key = resolve_openai_api_key(base_url)
     openai_cfg = replace(cfg, provider="openai", model=model, base_url=base_url, api_key=api_key)
     return ServingTarget(
         label=_spec_label("openai", model),
@@ -981,7 +1089,7 @@ def build_serving_targets(cfg: Config) -> List[ServingTarget]:
                 ),
             ))
         elif provider == "openai":
-            targets.append(_openai_target(cfg))
+            targets.append(_openai_target(cfg, model))
         elif provider == "ollama":
             targets.append(_ollama_target(cfg))
         elif provider == "local":
@@ -993,6 +1101,32 @@ def build_serving_targets(cfg: Config) -> List[ServingTarget]:
         if targets[-1].provider != "ollama":
             targets.append(_ollama_target(cfg))
     return targets
+
+
+def serving_preflight() -> None:
+    """Validate the SUT chain's configuration before any case runs.
+
+    A missing key otherwise becomes an HTTP 401 on every model call, ten
+    skipped cases and a report that looks like a model-quality result. Calling
+    this from the CLI turns it into one clear error in under a second.
+    """
+    if _env_flag("EVAL_SERVING_DISABLE"):
+        return
+    specs = _chain_specs()
+    if not specs:
+        raise LLMError("the eval serving chain resolved to no targets")
+    for spec in specs:
+        provider = _normalize_provider(spec[0])
+        if provider in ("openai", "local"):
+            base_url = (
+                _env("EVAL_OPENAI_BASE_URL")
+                or _env("EVAL_SERVING_BASE_URL")
+                or _env("AGENT_BASE_URL")
+                or DEFAULT_OPENAI_BASE_URL
+            )
+            resolve_openai_api_key(base_url)
+        elif provider == "google" and not google_api_key():
+            raise LLMError("Google AI Studio serving target needs GEMINI_API_KEY")
 
 
 def build_serving_llm(cfg: Config) -> Optional[FallbackLLM]:

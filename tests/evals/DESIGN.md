@@ -205,7 +205,10 @@ retrieval_context = ["..."]         # optional; static docs excerpts
 # Optional convenience: copy this tree to the workspace root before artifacts.
 root = "artifacts/repo"
 timeout_seconds = 300               # wall-clock cap for the agent run
-max_steps = 20                      # overrides Config.max_steps_per_turn
+max_steps = 20                      # overrides Config.max_steps_per_turn; see
+                                    # tests/evals/README.md "Agent budgets" for
+                                    # the whole-run --max-steps override and why
+                                    # the wall clock must move with it
 temperature = 0.0                   # default 0.0 for evals
 network = false                     # hides web_search/fetch_url when false
 bash = true                         # false removes the bash tool

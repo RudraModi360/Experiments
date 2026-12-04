@@ -389,6 +389,8 @@ class Workspace:
     before: dict[str, dict[str, Any]] = field(default_factory=dict)
     keep: bool = False
     keep_dir: Path | None = None
+    # Optional live-status object; setup commands report through it.
+    progress: Any = None
 
     def __enter__(self) -> "Workspace":
         self.root.mkdir(parents=True, exist_ok=True)
@@ -503,8 +505,20 @@ class Workspace:
             cwd = _safe_target(self.root, setup.cwd)
             if not cwd.is_dir():
                 raise WorkspaceError(f"setup cwd is not a directory: {cwd}")
+            if self.progress is not None:
+                self.progress.on_command_start(setup.command)
             result = run_command(setup.command, cwd, setup.timeout)
             self.setup_results.append(result)
+            if self.progress is not None:
+                combined = (result.get("stdout") or "") + (
+                    "\n" + result["stderr"] if result.get("stderr") else ""
+                )
+                self.progress.on_command_end(
+                    setup.command,
+                    result.get("exit_code") == 0 and not result.get("timed_out"),
+                    float(result.get("duration") or 0.0),
+                    combined,
+                )
             if result["timed_out"] or result["exit_code"] != 0:
                 if setup.optional:
                     continue
@@ -514,11 +528,12 @@ class Workspace:
                 )
 
 
-def create_workspace(case: Case) -> Workspace:
+def create_workspace(case: Case, progress: Any = None) -> Workspace:
     base = Path(tempfile.mkdtemp(prefix=f"agenteval-{case.id}-"))
     return Workspace(
         case=case,
         base=base,
         root=base / "workspace",
         agent_home=base / "agent_home",
+        progress=progress,
     )

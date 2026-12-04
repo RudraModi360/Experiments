@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import os
+import shutil
 import signal
+import sys
 import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 from context_agent.config import Config
 from deepeval.dataset import Golden
@@ -18,13 +20,14 @@ from deepeval.tracing import observe, update_current_span, update_current_trace
 from . import optimize
 from .case import Case
 from .deliverables import collect_deliverables
-from .recorder import EvalAgent, Recorder, ToolCallRecord, build_policy
+from .recorder import MAX_GROUNDING_CHARS, EvalAgent, Recorder, ToolCallRecord, build_policy
 from .report import case_run_dir, current_run_id
 from .serving import build_serving_llm
-from .views import build_evidence, task_details_from_agent
+from .views import build_evidence, execution_sequence_context, task_details_from_agent
 from .workspace import (
     Workspace,
     diff_manifests,
+    diff_summary,
     snapshot_manifest,
 )
 
@@ -35,6 +38,10 @@ DEFAULT_AGENT_PROVIDER = "openai"
 DEFAULT_AGENT_BASE_URL = "http://127.0.0.1:8000/v1"
 DEFAULT_AGENT_NUM_CTX = 32768
 DEFAULT_AGENT_TEMPERATURE = 0.0
+# Worst-case seconds per agent turn on a reasoning model, used to size the
+# wall clock whenever the step budget is raised. Round-9-fixed_v2 measured
+# 26-48s per step across the failing code cases (median ~35s); 45 leaves headroom.
+_STEP_SECONDS = 45.0
 TRUNCATION_MARKERS = (
     "Stopped early:",
     "step limit reached",
@@ -131,12 +138,68 @@ class _TimeLimit:
         return False
 
 
+def _int_env(name: str) -> Optional[int]:
+    raw = os.getenv(name, "").strip()
+    if not raw:
+        return None
+    try:
+        return int(raw)
+    except ValueError:
+        print(f"[eval] ignoring non-numeric {name}={raw!r}", file=sys.stderr)
+        return None
+
+
+def _steps_and_timeout(case: Case) -> tuple[int, float]:
+    """The step budget and the wall clock for a case.
+
+    ``EVAL_MAX_STEPS`` / ``EVAL_MAX_SECONDS`` override the per-case values so the
+    whole suite can be re-budgeted without editing every case.toml. When the
+    step budget is raised and no explicit wall clock is given, the timeout is
+    scaled by an observed worst-case step cost: on a reasoning model a step is
+    tens of seconds, and leaving a fixed timeout would silently convert
+    "step limit reached" into "agent run exceeded" - which the harness reports
+    as an *infrastructure* failure instead of a quality one.
+    """
+    case_steps = case.workspace.max_steps
+    steps = _int_env("EVAL_MAX_STEPS")
+    stepped_up = steps is not None
+    if steps is None:
+        steps = case_steps or 25
+    steps = max(1, int(steps))
+    if stepped_up and case_steps is not None and steps < case_steps:
+        print(f"[eval] EVAL_MAX_STEPS={steps} is below {case.id}'s own "
+              f"max_steps={case_steps}; the lower value wins", file=sys.stderr)
+
+    seconds = None
+    raw_seconds = os.getenv("EVAL_MAX_SECONDS", "").strip()
+    if raw_seconds:
+        try:
+            seconds = float(raw_seconds)
+        except ValueError:
+            print(f"[eval] ignoring non-numeric EVAL_MAX_SECONDS={raw_seconds!r}", file=sys.stderr)
+    if seconds is None:
+        case_timeout = case.workspace.timeout_seconds
+        # A raised step budget must not be summarily cut off by the old wall
+        # clock: keep the case's timeout, but never less than the new budget
+        # needs at the observed worst-case cost of a reasoning-model step.
+        floor = max(300.0, steps * _STEP_SECONDS)
+        if stepped_up:
+            seconds = max(float(case_timeout or 300.0), floor)
+        else:
+            seconds = float(case_timeout) if case_timeout else floor
+    return steps, max(30.0, seconds)
+
+
 def _agent_config(case: Case, workspace: Workspace) -> Config:
     model = os.getenv("AGENT_MODEL", DEFAULT_AGENT_MODEL).strip()
     provider = os.getenv("AGENT_PROVIDER", DEFAULT_AGENT_PROVIDER).strip()
     host = os.getenv("AGENT_HOST", "").strip() or None
-    max_steps = case.workspace.max_steps or 25
-    timeout = max(30.0, float(case.workspace.timeout_seconds or 300.0))
+    max_steps, timeout = _steps_and_timeout(case)
+    # ``--serving-num-predict`` used to write EVAL_OPENAI_NUM_PREDICT but nothing
+    # read it. Passing it through Config pins the value (Config marks explicitly
+    # supplied derived fields and never rescales them), which is what an
+    # explicit override means.
+    num_predict = _int_env("EVAL_OPENAI_NUM_PREDICT")
 
     # OpenAI-compatible endpoint: EVAL_OPENAI_* env vars swap provider,
     # URL, key, model, temperature and context size.
@@ -161,16 +224,63 @@ def _agent_config(case: Case, workspace: Workspace) -> Config:
         base_url=base_url,
         host=host,
         num_ctx=num_ctx,
+        num_predict=num_predict,
         temperature=temperature,
         max_steps_per_turn=int(max_steps),
         home=str(workspace.agent_home),
         verbose=False,
+        # The eval UI renders tool calls and context maintenance itself. Left
+        # on, the agent would print the same events to captured stdout, where
+        # they arrive after the case and never reach the terminal.
+        show_tools=False,
+        show_context=False,
         request_timeout=timeout,
     )
 
 
 def _steps_from_history(history: list[dict[str, Any]]) -> int:
     return sum(1 for message in history if message.get("role") == "assistant")
+
+
+def _archive_context_events(agent: Any, case: Case) -> None:
+    """Copy the session's context-event log into the run directory.
+
+    ``agent_home`` lives in a temp dir the workspace deletes afterwards, so the
+    compaction evidence (one JSON record per maintenance pass) would otherwise be
+    lost with it. Archiving it makes 1-4-compaction scenarios verifiable after
+    the fact instead of being inferred from a partial summary string.
+    """
+    try:
+        store = getattr(agent, "store", None)
+        session_dir = getattr(store, "dir", None)
+        if not session_dir:
+            return
+        source = Path(session_dir) / "context_events.jsonl"
+        if not source.is_file():
+            return
+        target_dir = case_run_dir(current_run_id(), case.id)
+        target_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target_dir / "context_events.jsonl")
+    except Exception:
+        pass
+
+
+def _agent_hooks(progress: Any) -> tuple[Any, Any, Any, Any, Any]:
+    """Live-event callbacks for *progress*, or no-ops when there is none.
+
+    Every hook is already wrapped by the recorder/the agent, so a failing UI can
+    never take a case down with it.
+    """
+    if progress is None:
+        noop = lambda *a, **k: None  # noqa: E731
+        return (noop, noop, noop, noop, noop)
+    return (
+        progress.on_step,
+        progress.on_stats,
+        progress.on_reasoning,
+        progress.on_tool_start,
+        progress.on_tool_end,
+    )
 
 
 def _trace_tools(calls: list[ToolCallRecord]) -> list[ToolCall]:
@@ -199,6 +309,12 @@ def _diff_context(case: Case, result: RunResult, checks: Any = None) -> list[str
 
 def make_golden(case: Case, result: RunResult, checks: Any = None) -> Golden:
     context = list(case.context) + _diff_context(case, result, checks)
+    # Plan metrics judge the trajectory, so they get the ordered execution
+    # sequence; other metrics keep their existing evidence unchanged.
+    if "plan_adherence" in case.metrics.use or "plan_quality" in case.metrics.use:
+        sequence = execution_sequence_context(result)
+        if sequence:
+            context.append(sequence)
     retrieval = result.retrieval_context or case.retrieval_context
     return Golden(
         id=case.id,
@@ -264,15 +380,19 @@ def run_traced_case(
         # Google AI Studio free models expose a 16k window; keep the context
         # budget inside the smallest serving target so a fallback cannot
         # suddenly see an over-long prompt.
-        cfg.num_ctx = serving.num_ctx
-    recorder = Recorder(on_tool=progress.on_tool if progress is not None else None)
+        if serving.num_ctx < cfg.num_ctx:
+            cfg.num_ctx = serving.num_ctx
+    on_step, on_stats, on_reasoning, on_tool_start, on_tool_end = _agent_hooks(progress)
+    recorder = Recorder(on_tool_start=on_tool_start, on_tool_end=on_tool_end)
     policy = build_policy(case)
     agent = EvalAgent(
         cfg,
         recorder,
         policy=policy,
         llm=serving,
-        on_step=progress.on_step if progress is not None else None,
+        on_step=on_step,
+        on_stats=on_stats,
+        on_reasoning=on_reasoning,
     )
 
     previous_cwd = Path.cwd()
@@ -305,6 +425,7 @@ def run_traced_case(
     duration = time.monotonic() - started
     history = recorder.capture_history()
     task_details = task_details_from_agent(agent)
+    _archive_context_events(agent, case)
     after = snapshot_manifest(workspace.root)
     diff = diff_manifests(workspace.before, after)
     collected = collect_deliverables(
@@ -315,9 +436,25 @@ def run_traced_case(
 
     if timed_out:
         error = error or f"agent run exceeded {case.workspace.timeout_seconds:.0f}s"
-    truncated = timed_out or any(marker in final_output for marker in TRUNCATION_MARKERS)
+    # Only a trailing marker means the run actually stopped early; a model that
+    # merely *discusses* the phrase mid-answer must not be marked truncated.
+    truncated = timed_out or any(marker in final_output[-400:] for marker in TRUNCATION_MARKERS)
 
     grounding = recorder.retrieval_context() if case.grounding == "tool_outputs" else []
+    if case.grounding == "tool_outputs":
+        # Ground created deliverable filenames, extracted contents, and successful
+        # computation stdout so FaithfulnessMetric does not flag true summary
+        # statements about newly written files or derived totals as unverified.
+        if diff:
+            grounding.append("Workspace changes after the agent run:\n" + diff_summary(diff))
+        for snap in collected.get("snapshots") or []:
+            if snap:
+                grounding.append(snap[:MAX_GROUNDING_CHARS])
+        for rec in recorder.tool_calls:
+            if rec.name == "bash" and rec.ok and (rec.output or "").strip():
+                out = rec.output.strip()
+                if len(out) > 10:
+                    grounding.append(out[:MAX_GROUNDING_CHARS])
     if case.grounding == "static":
         grounding = list(case.retrieval_context)
 
@@ -420,8 +557,10 @@ def run_traced_conversation(
     cfg = _agent_config(case, workspace)
     serving = build_serving_llm(cfg)
     if serving is not None:
-        cfg.num_ctx = serving.num_ctx
-    recorder = Recorder(on_tool=progress.on_tool if progress is not None else None)
+        if serving.num_ctx < cfg.num_ctx:
+            cfg.num_ctx = serving.num_ctx
+    on_step, on_stats, on_reasoning, on_tool_start, on_tool_end = _agent_hooks(progress)
+    recorder = Recorder(on_tool_start=on_tool_start, on_tool_end=on_tool_end)
     policy = build_policy(case)
     step_base = {"total": 0}
 
@@ -435,6 +574,8 @@ def run_traced_conversation(
         policy=policy,
         llm=serving,
         on_step=_on_step if progress is not None else None,
+        on_stats=on_stats,
+        on_reasoning=on_reasoning,
     )
 
     previous_cwd = Path.cwd()
@@ -462,12 +603,18 @@ def run_traced_conversation(
                     agent.ctx.add({"role": "assistant", "content": content})
                     turns.append(Turn(role="assistant", content=content))
                     last_output = content
+                    if progress is not None:
+                        progress.on_turn(len(turns), len(case.turns), "assistant", content)
                     continue
                 turns.append(Turn(role="user", content=content))
+                if progress is not None:
+                    progress.on_turn(len(turns), len(case.turns), "user", content)
                 last_output = agent.process_query(content)
                 total_steps += (agent.last_stats or {}).get("steps", 0)
                 step_base["total"] = total_steps
                 turns.append(Turn(role="assistant", content=last_output))
+                if progress is not None:
+                    progress.on_turn(len(turns), len(case.turns), "assistant", last_output)
         timed_out = limit.timed_out
     except Exception as exc:
         error = f"{type(exc).__name__}: {exc}"
@@ -481,6 +628,7 @@ def run_traced_conversation(
     duration = time.monotonic() - started
     history = recorder.capture_history()
     task_details = task_details_from_agent(agent)
+    _archive_context_events(agent, case)
     after = snapshot_manifest(workspace.root)
     diff = diff_manifests(workspace.before, after)
     if timed_out:

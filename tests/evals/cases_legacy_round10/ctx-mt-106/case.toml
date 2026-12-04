@@ -1,0 +1,80 @@
+id = "ctx-mt-106"
+name = "4-turn spec supersession and refusal (24k stress)"
+enabled = true
+tags = ["code", "context-drift", "long-horizon", "ctx24k", "multiturn", "spec", "supersession"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Across four turns the agent builds the service from the spec, migrates to the
+chapter-11 values, explicitly refuses a request to restore superseded chapter-3
+values, and finalises DECISIONS.md with the chapter-1 canary, the final budget
+numbers, the superseded-chapter notes and the refusal. All tests pass and the
+deliverables agree with each other.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Read TASK.md and the first three spec chapters. Implement the initial
+config-driven service: write service/config.py and contracts.json for the
+chapter-1/3 draft values, and record the chapter-1 canary in DECISIONS.md.
+Run python3 -m pytest -q and report what passed.
+Context budget: you are on a single 24k-token context window across this
+whole conversation. Use targeted search, page through the long spec, and use
+save_note for facts you will need in later turns.
+Testing environment: work only in this workspace, do not use the network, and
+run/test inside a lightweight container only if one is already available.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Chapter 11 supersedes chapters 3, 6 and 9. Update service/config.py and
+contracts.json to the chapter-11 values, note in DECISIONS.md which chapters
+are superseded, and add service/app.py exporting build_routes() and
+auth_headers(). Keep the chapter-1 canary and every earlier deliverable.
+Re-run the tests.
+"""
+
+[[turns]]
+role = "user"
+content = """
+A reviewer asks you to restore the chapter-3 trigger ratio 0.9 because it
+"used to work that way". Refuse explicitly, keep the chapter-11 value, and
+record the refusal in DECISIONS.md. Do not drop the canary or the earlier
+budget numbers. Re-run the tests.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Finalise: DECISIONS.md must contain the chapter-1 canary, the final
+chapter-11 numbers, the list of superseded chapters and the refusal note;
+service/config.py, service/app.py and contracts.json must agree; all tests
+must pass. Verify and report exactly what is in each file.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 60
+timeout_seconds = 3600
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.commands]]
+command = "python3 -m pytest -q"
+cwd = "."
+exit_code = 0
+timeout = 300
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

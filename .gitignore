@@ -23,3 +23,5 @@ config.yaml
 *.log
 served_model_logger.py
 
+
+tests/evals/.runs/

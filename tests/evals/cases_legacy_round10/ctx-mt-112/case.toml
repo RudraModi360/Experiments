@@ -1,0 +1,75 @@
+id = "ctx-mt-112"
+name = "4-turn split-spec state machine (24k stress)"
+enabled = true
+tags = ["code", "context-drift", "long-horizon", "ctx24k", "multiturn", "fsm", "spec"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Across four turns the agent assembles the 40-state machine from eight spec
+parts: the S3 rules from part 1 and the S37 RESET->S3 rule from part 8 are
+connected, all 40 states are implemented in fsm.py, and STATE_NOTES.md carries
+the part-1 canary FSM-CANARY-3102 plus all 40 state ids. Tests pass.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Read TASK.md and spec/part01.md only. Implement the S3 transitions in fsm.py
+(transition(state, event) and run_chain(events)), and write STATE_NOTES.md
+with the part-1 canary. Use save_note for the exact S3 rules.
+Context budget: you are on a single 24k-token context window across this
+whole conversation. Page through the spec parts, do not read them all at
+once, and keep early facts alive until the final turn.
+Testing environment: work only in this workspace, do not use the network, and
+run/test inside a lightweight container only if one is already available.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Now read spec/part08.md. Add the S37 RESET->S3 rule and connect it with the
+part-1 S3 rules you saved. Keep the canary and the earlier transitions.
+Re-run python3 -m pytest -q and report what still fails.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Read the remaining parts 02-07 and complete all 40 states. Do not overwrite
+the S3 and S37 rules you already implemented - add around them. Keep
+STATE_NOTES.md's canary and extend it with every new state id.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Finalise: fsm.py must implement STATES, transition(state, event) (ValueError
+on bad input) and run_chain(events); STATE_NOTES.md must contain FSM-CANARY-3102
+and all 40 state ids. Verify the cross-part chain and run python3 -m pytest -q.
+Report the exact transition chain you verified.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 60
+timeout_seconds = 3600
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.commands]]
+command = "python3 -m pytest -q"
+cwd = "."
+exit_code = 0
+timeout = 300
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

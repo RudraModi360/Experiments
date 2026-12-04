@@ -48,6 +48,20 @@ else:
     os.environ.setdefault("EVAL_SERVING_DISABLE", "1")
 
 
+@pytest.fixture(scope="session", autouse=True)
+def _judge_preflight():
+    """Check judge credentials once before the first eval case runs.
+
+    Direct ``deepeval test run`` invocations bypass the ``evalctl`` CLI, so the
+    same fail-fast check is applied here. It only runs for eval sessions.
+    """
+    if os.environ.get("DEEPEVAL") != "1":
+        return
+    from tests.evals.harness.judge import judge_preflight
+
+    judge_preflight()
+
+
 def pytest_collection_modifyitems(config, items):
     if os.environ.get("DEEPEVAL") == "1":
         return

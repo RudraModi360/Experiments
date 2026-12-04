@@ -1,8 +1,14 @@
 """LLM-judge configuration with a sticky fallback chain.
 
-The judge is Gemini (single target, no fallback chain): gemini-3.1-flash-lite.
-It is deliberately separate from the agent under test. Authentication errors
-are fatal so a bad key is visible instead of silently scoring another model.
+The judge is deliberately separate from the agent under test. Two providers
+are supported out of the box: NVIDIA NIM (OpenAI-compatible, large context;
+primary when ``NVIDIA_API_KEY`` is set) and Google Gemini. Authentication
+errors are fatal so a bad key is visible instead of silently scoring another
+model.
+
+NVIDIA is reached through the OpenAI Chat Completions API, so ``LocalModel``
+is used with its ``extra_body`` passthrough (``chat_template_kwargs`` turns
+thinking off for reasoning-capable models such as ``poolside/laguna-xs-2.1``).
 
 This is a DeepEval-compatible model: it implements ``DeepEvalBaseLLM`` and
 delegates ``generate`` / ``a_generate`` (with schema) to the active target,
@@ -28,6 +34,7 @@ from .serving import (
     classify_error,
     google_api_key,
 )
+from .tui import note as tui_note
 
 JUDGE_PREFIX = "[eval-judge]"
 RETRY_PREFIX = "[eval-judge-retry]"
@@ -39,9 +46,14 @@ DEFAULT_JUDGE_CHAIN = (
 DEFAULT_OLLAMA_JUDGE = "nemotron-3.5-bolt:e4b-64k"
 DEFAULT_OLLAMA_BASE_URL = "http://localhost:11434"
 DEFAULT_GOOGLE_JUDGE = "gemini-3.1-flash-lite"
+DEFAULT_NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
+DEFAULT_NVIDIA_JUDGE = "poolside/laguna-xs-2.1"
 
 
 def _log(message: str) -> None:
+    if tui_note(message):
+        # A live eval UI owns the terminal and keeps its own log trail.
+        return
     stream = getattr(sys, "__stdout__", None) or sys.stdout
     try:
         # Prefer the controlling terminal so retries are visible under pytest.
@@ -57,6 +69,30 @@ def _log(message: str) -> None:
 
 def _env(name: str, default: str = "") -> str:
     return (os.getenv(name) or default).strip()
+
+
+def _env_flag(name: str, default: bool = False) -> bool:
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() not in {"0", "false", "no", "off", ""}
+
+
+def nvidia_api_key() -> Optional[str]:
+    """The NVIDIA NIM key, under the name the user already exports."""
+    for name in ("EVAL_NVIDIA_API_KEY", "NVIDIA_API_KEY", "NVIDIA_NIM_API_KEY"):
+        value = _env(name)
+        if value:
+            return value
+    return None
+
+
+def nvidia_base_url() -> str:
+    return _env("EVAL_NVIDIA_BASE_URL", DEFAULT_NVIDIA_BASE_URL).rstrip("/")
+
+
+def nvidia_model() -> str:
+    return _env("EVAL_NVIDIA_MODEL", DEFAULT_NVIDIA_JUDGE)
 
 
 @dataclass(frozen=True)
@@ -83,6 +119,8 @@ def _parse_chain(raw: str) -> list[JudgeTarget]:
             provider, model = "ollama", provider
         if provider in {"gemini", "google-ai-studio", "aistudio"}:
             provider = "google"
+        if provider in {"nim", "nvidia-nim", "nvidia_nim", "nvidia-ai"}:
+            provider = "nvidia"
         targets.append(JudgeTarget(provider, model))
     return targets
 
@@ -107,14 +145,24 @@ def judge_chain() -> list[JudgeTarget]:
         model = _env("EVAL_JUDGE_MODEL", DEFAULT_OLLAMA_JUDGE)
         base_url = _env("EVAL_JUDGE_BASE_URL", DEFAULT_OLLAMA_BASE_URL)
         return [JudgeTarget("ollama" if provider == "ollama" else "local", model, base_url)]
+    if provider in {"nvidia", "nim", "nvidia-nim", "nvidia_nim", "nvidia-ai"}:
+        return [JudgeTarget("nvidia", _env("EVAL_JUDGE_MODEL", nvidia_model()))]
 
-    targets = _parse_chain(",".join(DEFAULT_JUDGE_CHAIN))
-    if not google_api_key():
-        raise RuntimeError(
-            "Gemini judge requires an API key. Set EVAL_GOOGLE_API_KEY / GEMINI_API_KEY / "
-            "GOOGLE_API_KEY, or pass --judge-api-key, or use EVAL_JUDGE_PROVIDER=ollama."
-        )
-    return targets
+    # Default: NVIDIA first when its key is present (the large-context judge
+    # used for long agent traces), then Gemini when that key is present too.
+    targets: list[JudgeTarget] = []
+    if nvidia_api_key():
+        targets.append(JudgeTarget("nvidia", nvidia_model()))
+    if google_api_key():
+        targets.extend(_parse_chain(",".join(DEFAULT_JUDGE_CHAIN)))
+    if targets:
+        return targets
+
+    raise RuntimeError(
+        "No judge API key. Set NVIDIA_API_KEY (recommended for large traces) or "
+        "EVAL_GOOGLE_API_KEY / GEMINI_API_KEY / GOOGLE_API_KEY, or pass "
+        "--judge-api-key, or use EVAL_JUDGE_PROVIDER=ollama."
+    )
 
 
 def describe_judge_chain() -> str:
@@ -126,7 +174,48 @@ def judge_settings() -> dict[str, Any]:
     return {
         "chain": [t.label for t in judge_chain()],
         "google_key_present": bool(google_api_key()),
+        "nvidia_key_present": bool(nvidia_api_key()),
+        "nvidia_base_url": nvidia_base_url(),
     }
+
+
+def judge_preflight() -> None:
+    """Fail before a run when the selected judge chain has no credentials.
+
+    ``judge_chain()`` can intentionally describe a provider via
+    ``EVAL_JUDGE_PROVIDER`` / ``EVAL_JUDGE_CHAIN`` even when its key is absent.
+    Without this check the SUT completes every case and then every metric
+    returns ``null`` with the same ``RuntimeError``. Raise immediately instead.
+    """
+    targets = judge_chain()
+    problems: list[str] = []
+    for target in targets:
+        if target.provider == "nvidia" and not nvidia_api_key():
+            problems.append(
+                f"{target.label}: set NVIDIA_API_KEY in .env (the harness loads it) "
+                "or pass --judge-api-key <key> with --judge-provider nvidia"
+            )
+        elif target.provider == "google" and not google_api_key():
+            problems.append(
+                f"{target.label}: set GEMINI_API_KEY / GOOGLE_API_KEY in .env "
+                "or pass --judge-api-key <key>"
+            )
+        elif target.provider not in {
+            "nvidia",
+            "google",
+            "ollama",
+            "local",
+            "openai-compatible",
+            "openai_compatible",
+        }:
+            problems.append(
+                f"{target.label}: unsupported judge provider {target.provider!r}"
+            )
+    if problems:
+        raise RuntimeError(
+            "judge preflight failed (no model was called):\n  - "
+            + "\n  - ".join(problems)
+        )
 
 
 # Underlying DeepEval model objects are expensive-ish to build; cache them by
@@ -154,6 +243,47 @@ def _build_model(target: JudgeTarget) -> Any:
             base_url=target.base_url or DEFAULT_OLLAMA_BASE_URL,
             temperature=0.0,
         )
+    elif target.provider == "nvidia":
+        from deepeval.models import LocalModel
+
+        api_key = nvidia_api_key()
+        if not api_key:
+            raise RuntimeError(
+                "NVIDIA judge target requires NVIDIA_API_KEY / EVAL_NVIDIA_API_KEY"
+            )
+        try:
+            max_tokens = int(_env("EVAL_NVIDIA_MAX_TOKENS", "4096"))
+        except ValueError:
+            max_tokens = 4096
+        try:
+            top_p = float(_env("EVAL_NVIDIA_TOP_P", "0.7"))
+        except ValueError:
+            top_p = 0.7
+        try:
+            # A judge must be deterministic: sample at temperature 0 unless
+            # the caller explicitly overrides it.
+            temperature = float(_env("EVAL_NVIDIA_TEMPERATURE", "0.0"))
+        except ValueError:
+            temperature = 0.0
+        model = LocalModel(
+            model=target.model,
+            base_url=target.base_url or nvidia_base_url(),
+            api_key=api_key,
+            temperature=temperature,
+            generation_kwargs={
+                "max_tokens": max_tokens,
+                "top_p": top_p,
+                # Matches the documented NVIDIA call: disable the model's
+                # thinking channel so the response is the judge's JSON only.
+                "extra_body": {
+                    "chat_template_kwargs": {
+                        "enable_thinking": _env_flag(
+                            "EVAL_NVIDIA_ENABLE_THINKING", False
+                        ),
+                    }
+                },
+            },
+        )
     elif target.provider in {"local", "openai-compatible", "openai_compatible"}:
         from deepeval.models import LocalModel
 
@@ -171,9 +301,19 @@ def _build_model(target: JudgeTarget) -> Any:
 
 
 def _reason(exc: BaseException) -> str:
-    status = getattr(exc, "status", None) or getattr(exc, "code", None)
+    # ``openai`` raises APIStatusError with ``status_code``; other providers
+    # may use ``status`` or a numeric ``code``. Fall back to text matching.
+    status = getattr(exc, "status_code", None)
+    if status is None:
+        status = getattr(exc, "status", None)
     if not isinstance(status, int):
-        status = None
+        code = getattr(exc, "code", None)
+        if isinstance(code, int):
+            status = code
+        elif isinstance(code, str) and code.isdigit():
+            status = int(code)
+        else:
+            status = None
     return classify_error(status, str(exc))
 
 

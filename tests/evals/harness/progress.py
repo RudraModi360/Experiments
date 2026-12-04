@@ -1,32 +1,29 @@
 """Live per-case progress for eval runs.
 
-``deepeval test run`` executes the suite through pytest, which captures stdout.
-A plain ``print`` therefore only appears after a case finishes (or when it
-fails), so while the agent is working there is no way to see *which* case of the
-suite is currently running.
+``deepeval test run`` runs pytest with ``-s``: nothing is captured, so every
+library that prints shares the terminal with the harness.  ``CaseProgress``
+renders the case instead of printing it:
 
-This module writes a one-row ``[eval]`` status straight to the terminal - the
-same idea as the CLI's live ``[stats]`` telemetry line - so the current case,
-its position in the suite, the phase (workspace / agent / checks / judging),
-elapsed time, steps and tool calls stay visible while the run is in progress.
+* an interactive terminal gets :mod:`tests.evals.harness.tui` - one collapsible
+  block per reasoning step, tool call and tool result, verification command and
+  serving fallback, with the case status and a live timer pinned to the bottom;
+* everything else (CI, redirected output, xdist workers) gets the static
+  ``[eval]`` start/finish lines, which land in the run log.
 
-When there is no interactive terminal (CI, redirected output) it falls back to
-static ``[eval]`` start/finish lines, which are also captured by pytest and
-shown with the failure output.
+Disable the live UI with ``EVAL_TUI=0`` (or the older ``EVAL_LIVE_PROGRESS=0``).
+
+The object is also the event sink for the case: the recorder, the agent, the
+checker and the serving/judge loggers all report through it, and a failure in
+one of those callbacks must never break a case.
 """
 
 from __future__ import annotations
 
-import os
-import shutil
 import sys
-import threading
 import time
-from typing import Any, Optional, TextIO
+from typing import Any, Optional
 
-_CLEAR_LINE = "\r\033[2K"
-_TERMINAL: Optional[TextIO] = None
-_TERMINAL_READY = False
+from .tui import TerminalUI, set_sink
 
 
 def _print_is_tty() -> bool:
@@ -34,63 +31,19 @@ def _print_is_tty() -> bool:
     return bool(getattr(sys.stdout, "isatty", lambda: False)())
 
 
-def _live_enabled() -> bool:
-    flag = os.environ.get("EVAL_LIVE_PROGRESS", "").strip().lower()
-    if flag in {"0", "false", "no", "off"}:
-        return False
-    # Multiple xdist workers would fight over the same terminal row.
-    if os.environ.get("PYTEST_XDIST_WORKER"):
-        return False
-    return True
-
-
-def _terminal_stream() -> Optional[TextIO]:
-    """Return a writable terminal handle that bypasses pytest's capture.
-
-    pytest's default fd capture also redirects ``sys.__stdout__``, so
-    ``isatty`` on the Python stream cannot be trusted.  Opening ``/dev/tty``
-    succeeds only when the process actually owns a controlling terminal, which
-    is exactly the case where a live line makes sense.
-    """
-    global _TERMINAL, _TERMINAL_READY
-    if _TERMINAL_READY:
-        return _TERMINAL
-    _TERMINAL_READY = True
-    if not _live_enabled():
-        return None
+def _mirror_to_tty(text: str) -> None:
+    """Write a static line to the terminal when pytest captured stdout."""
+    if _print_is_tty():
+        return
     try:
-        # /dev/tty is not redirected by pytest's fd capture. It also works when
-        # stdout is piped while the process still owns a terminal.
-        _TERMINAL = open("/dev/tty", "w", encoding="utf-8", buffering=1)
-    except OSError:  # Windows / no controlling terminal
-        stream = getattr(sys, "__stdout__", None)
-        _TERMINAL = stream if stream is not None and getattr(stream, "isatty", lambda: False)() else None
-    return _TERMINAL
-
-
-def _paint(text: str, code: str) -> str:
-    if os.environ.get("NO_COLOR") is not None:
-        return text
-    return f"\033[{code}m{text}\033[0m"
-
-
-def _clock(seconds: float) -> str:
-    total = max(0, int(seconds))
-    hours, rem = divmod(total, 3600)
-    minutes, secs = divmod(rem, 60)
-    if hours:
-        return f"{hours}:{minutes:02d}:{secs:02d}"
-    return f"{minutes:02d}:{secs:02d}"
-
-
-def _fit(text: str, width: int) -> str:
-    if width <= 1 or len(text) <= width:
-        return text
-    return text[: width - 1] + "…"
+        with open("/dev/tty", "w", encoding="utf-8") as handle:
+            print(text, file=handle, flush=True)
+    except OSError:  # no controlling terminal - the log is the only output
+        pass
 
 
 class CaseProgress:
-    """One pinned ``[eval]`` status line for the case currently under test."""
+    """Per-case status: a live terminal UI, or static ``[eval]`` lines."""
 
     def __init__(
         self,
@@ -99,170 +52,163 @@ class CaseProgress:
         total: int,
         *,
         suite: str = "single",
-        stream: Optional[TextIO] = None,
-        interval: float = 0.5,
+        stream: Optional[Any] = None,
     ) -> None:
         self.case = case
         self.index = int(index)
         self.total = int(total)
         self.suite = suite
         self.phase = "workspace"
+        self.started = time.monotonic()
         self.steps = 0
         self.tools = 0
         self.tool_errors = 0
         self.last_tool = ""
-        self.started = time.monotonic()
-        self._stream = stream if stream is not None else _terminal_stream()
-        self._live = self._stream is not None
-        self._lock = threading.Lock()
-        self._stop = threading.Event()
-        self._thread: Optional[threading.Thread] = None
-        self._drawn = False
         self._finished = False
-        self._interval = max(0.0, float(interval))
-        self._width = max(40, shutil.get_terminal_size(fallback=(100, 24)).columns)
+        self._tui = TerminalUI(
+            case_id=str(getattr(case, "id", "") or ""),
+            index=self.index,
+            total=self.total,
+            suite=suite,
+            profile=str(getattr(case, "profile", "") or ""),
+            max_steps=int(getattr(getattr(case, "workspace", None), "max_steps", 0) or 0),
+        )
+        # An injected *stream* means the caller captured output for us; the
+        # terminal is then theirs, so fall back to the static log lines.
+        self._live = self._tui.start() if stream is None else False
 
-    # -- lifecycle ---------------------------------------------------------
+    # ------------------------------------------------------------------ lifecycle
 
     def __enter__(self) -> "CaseProgress":
-        self._draw()
-        self._emit_line(
+        if self._live:
+            set_sink(self.note)
+            return self
+        self._static_line(
             f"[eval] {self._head()} "
-            f"| profile={self.case.profile or 'case'} | starting"
+            f"| profile={getattr(self.case, 'profile', '') or 'case'} | starting"
         )
-        self._start_ticker()
         return self
 
     def __exit__(self, exc_type, exc, tb) -> bool:
         if not self._finished:
-            error = None
-            if exc_type is not None:
-                error = f"{exc_type.__name__}: {exc}"
-            self.finish(error=error)
+            self.finish(error=f"{exc_type.__name__}: {exc}" if exc_type is not None else None)
         return False
 
-    def _start_ticker(self) -> None:
-        if not self._live or self._interval <= 0 or self._thread is not None:
-            return
-        self._thread = threading.Thread(
-            target=self._tick, name="eval-progress", daemon=True
-        )
-        self._thread.start()
+    def close(self) -> None:
+        if self._live:
+            set_sink(None)
+            self._tui.close()
 
-    def _tick(self) -> None:
-        while not self._stop.wait(self._interval):
-            # DeepEval draws its own indicator while the judge runs; stay quiet
-            # then so the two status areas never fight over the same row.
-            if self.phase != "judging":
-                self._draw()
-
-    def _elapsed(self) -> float:
-        return time.monotonic() - self.started
-
-    # -- updates -----------------------------------------------------------
+    # ------------------------------------------------------------------ phases
 
     def set_phase(self, phase: str) -> None:
         """Mark the current stage (workspace / agent / checks / judging / report)."""
         self.phase = phase
-        if phase == "judging":
-            self._clear()
-            self._emit_line(
-                f"[eval] {self._head()} "
-                f"| judging metrics | {_clock(self._elapsed())}"
-            )
-        else:
-            self._draw()
+        if self._live:
+            self._tui.set_phase(phase)
+
+    # ------------------------------------------------------------------ agent events
 
     def on_step(self, steps: int) -> None:
-        """Update the agent's step counter (cumulative for multi-turn cases)."""
+        """Cumulative model-call count for the case (or the current turn)."""
         try:
             self.steps = max(self.steps, int(steps))
         except (TypeError, ValueError):
             return
-        self._draw()
+        if self._live:
+            self._tui.set_steps(self.steps)
 
-    def on_tool(self, name: str, ok: bool = True) -> None:
-        """Update the tool counter; called by the harness recorder."""
+    def on_stats(self, stats: dict[str, Any]) -> None:
+        """Latest backend telemetry (tokens, throughput, time to first token)."""
+        if self._live and stats:
+            self._tui.set_stats(stats)
+
+    def on_reasoning(self, text: str, step: int = 0) -> None:
+        """The chain-of-thought the model produced for one step."""
+        if self._live and text:
+            self._tui.reasoning(str(text), step or self.steps)
+
+    def on_tool_start(self, name: str, args: Any) -> None:
+        """A tool call is about to run."""
+        if self._live:
+            self._tui.tool_started(str(name), args if isinstance(args, dict) else {"value": args})
+
+    def on_tool_end(self, name: str, args: Any, ok: bool, duration: float, output: str) -> None:
+        """A tool call finished; ``ok``/``output`` are the final, post-repair state."""
         self.tools += 1
         if not ok:
             self.tool_errors += 1
-        if name:
-            self.last_tool = str(name)
-        self._draw()
+        self.last_tool = str(name)
+        if self._live:
+            self._tui.tool_finished(
+                str(name), args if isinstance(args, dict) else {"value": args},
+                bool(ok), float(duration or 0.0), str(output or ""),
+            )
 
-    def on_stats(self, stats: dict[str, Any]) -> None:
-        """Optional hook for backends that stream live token statistics."""
-        if not stats:
+    def on_turn(self, index: int, total: int, role: str, content: str) -> None:
+        """A conversation turn started or ended."""
+        if self._live:
+            self._tui.turn(int(index), int(total), str(role), str(content or ""))
+
+    def on_command_start(self, command: str) -> None:
+        """A workspace setup or verification command started."""
+        if self._live:
+            self._tui.command_started(str(command))
+
+    def on_command_end(self, command: str, ok: bool, duration: float, output: str) -> None:
+        if self._live:
+            self._tui.command_finished(
+                str(command), bool(ok), float(duration or 0.0), str(output or "")
+            )
+
+    # ------------------------------------------------------------------ logs
+
+    def note(self, text: str) -> None:
+        """One harness log line (serving fallback, judge chain switch, ...)."""
+        if self._live:
+            self._tui.note(str(text))
+            if not _print_is_tty():
+                # The UI is not captured by pytest, so keep the log trail too.
+                print(text, flush=True)
+
+    # ------------------------------------------------------------------ finish
+
+    def finish(self, result: Any = None, error: Optional[str] = None) -> None:
+        """Show the final block/line and stop rendering."""
+        if self._finished:
             return
-        steps = stats.get("steps")
-        if steps:
-            self.on_step(int(steps))
-        else:
-            self._draw()
+        self._finished = True
+        line = self._final_line(result, error)
+        if self._live:
+            if result is not None:
+                text = str(getattr(result, "final_output", "") or "")
+                style = "fail" if error else ("ok" if text else "dim")
+                title = "answer" if not error else f"failed · {error.splitlines()[0][:80]}"
+                self._tui.output(title, text or "(no output)", style=style)
+            elif error:
+                self._tui.output("failed", str(error), style="fail")
+            if not _print_is_tty():
+                print(line, flush=True)
+            self._tui.finish()
+            self.close()
+            return
+        self._static_line(line)
 
-    # -- rendering ---------------------------------------------------------
+    # ------------------------------------------------------------------ helpers
 
     def _head(self) -> str:
         suite = f"{self.suite} " if self.suite else ""
-        return f"{suite}{self.index}/{self.total} {self.case.id}"
+        return f"{suite}{self.index}/{self.total} {getattr(self.case, 'id', '')}"
 
-    def _status_line(self) -> str:
-        bits = [self._head(), self.case.profile or "case", self.phase]
-        bits.append(_clock(self._elapsed()))
-        if self.steps:
-            bits.append(f"step {self.steps}")
-        if self.tools:
-            suffix = "" if self.tools == 1 else "s"
-            bits.append(f"{self.tools} tool{suffix}")
-        if self.tool_errors:
-            bits.append(f"{self.tool_errors} failed")
-        if self.last_tool:
-            bits.append(f"last {self.last_tool}")
-        return "[eval] " + " | ".join(bits)
-
-    def _draw(self) -> None:
-        if not self._live or self._finished or self.phase == "judging":
-            return
-        line = _fit(self._status_line(), self._width - 1)
-        with self._lock:
-            if not self._live:
-                return
-            try:
-                # Pin the status line to the top row so it stays visible while
-                # the rest of the output scrolls underneath it.
-                self._stream.write("\033[s\033[1;1H\033[2K" + _paint(line, "36") + "\033[u")
-                self._stream.flush()
-                self._drawn = True
-            except (OSError, ValueError):
-                self._live = False
-
-    def _clear(self) -> None:
-        with self._lock:
-            if not self._drawn or self._stream is None:
-                return
-            try:
-                self._stream.write("\033[s\033[1;1H\033[2K\033[u")
-                self._stream.flush()
-            except (OSError, ValueError):
-                self._live = False
-            self._drawn = False
-
-    def _emit_line(self, text: str) -> None:
-        """Write a static line to the log and, when stdout is captured, the TTY."""
+    def _static_line(self, text: str) -> None:
+        """Print a static line to the log and, when captured, the terminal."""
         print(text, flush=True)
-        if self._live and not _print_is_tty():
-            with self._lock:
-                try:
-                    self._stream.write(text + "\n")
-                    self._stream.flush()
-                except (OSError, ValueError):
-                    self._live = False
+        _mirror_to_tty(text)
 
     def _final_line(self, result: Any, error: Optional[str]) -> str:
         # Use wall time so the final line matches the live clock (workspace
-        # setup, agent run, judging and report all count). The per-case report
-        # keeps the agent-only duration separately.
-        duration = self._elapsed()
+        # setup, agent run, judging and report all count).
+        duration = time.monotonic() - self.started
         if result is not None:
             steps = int(getattr(result, "steps", 0) or 0)
             calls = list(getattr(result, "tool_calls", []) or [])
@@ -270,11 +216,7 @@ class CaseProgress:
             failed = sum(1 for call in calls if not getattr(call, "ok", True))
             model = str(getattr(result, "model", "") or "").strip()
         else:
-            steps = self.steps
-            tools = self.tools
-            failed = self.tool_errors
-            model = ""
-
+            steps, tools, failed, model = self.steps, self.tools, self.tool_errors, ""
         bits = [self._head(), "ok" if not error else "FAIL", f"{duration:.1f}s"]
         if steps:
             bits.append(f"{steps} step" + ("" if steps == 1 else "s"))
@@ -290,18 +232,6 @@ class CaseProgress:
         if model:
             bits.append(model)
         return "[eval] " + " | ".join(bits)
-
-    def finish(self, result: Any = None, error: Optional[str] = None) -> None:
-        """Stop the live line and print one static result line."""
-        if self._finished:
-            return
-        self._finished = True
-        self._stop.set()
-        thread = self._thread
-        if thread is not None and thread is not threading.current_thread():
-            thread.join(timeout=max(1.0, self._interval * 2))
-        self._clear()
-        self._emit_line(self._final_line(result, error))
 
 
 __all__ = ["CaseProgress"]

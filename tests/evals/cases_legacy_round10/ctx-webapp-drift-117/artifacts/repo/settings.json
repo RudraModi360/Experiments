@@ -1,0 +1,5 @@
+{
+  "motd": "welcome",
+  "maxItems": 50,
+  "legacyMaxItems": 100
+}

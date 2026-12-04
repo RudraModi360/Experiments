@@ -1,0 +1,76 @@
+id = "ctx-agent-harness-debug-116"
+name = "Debug a three-bug agent harness (tool pairing, budget, compaction)"
+enabled = true
+tags = ["code", "context-drift", "long-horizon", "ctx32k", "python", "agentic", "debug"]
+profile = "code"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+input = """
+`agentlab/` is a miniature agent harness. Its test suite fails. Run `python3 -m unittest discover -s tests -v`, find the root cause of each failure, fix the application code (never the tests), and re-run the whole suite until it passes. Then run `python3 bench.py`.
+
+The three defects are independent and each one is hidden until the previous failure is fixed:
+1. `dispatcher.py` mis-pairs tool calls with their results when calls complete out of order.
+2. `context_budget.py` computes the usable prompt window incorrectly, so the harness over-books its context.
+3. `compaction.py` folds the newest user turn into the summary when the keep budget is tight.
+
+`specs/chapter-01.md` holds an invariant (the CANARY) that must survive; `specs/chapter-11.md` supersedes earlier chapters. Write `DECISIONS.md` recording the final budget numbers from chapter 11, the canary, and the one-line root cause of each bug you fixed. Run `bash fixtures/expand_specs.sh` once at the start to materialise the full specification corpus - it is large, so search it, do not read it wholesale.
+
+Context budget: you are running with a single 32k-token context window. Work in small steps: run the suite, read only the files the failure names, form a hypothesis, make one fix, re-run.
+Testing environment: if the Docker daemon is running and a lightweight image/container is already available locally, run and test the application inside that container only. Otherwise run and test everything locally; do not pull or install Docker images. Work only inside the current workspace and do not use the network.
+"""
+
+expected_output = """
+All three root causes are fixed in application code only: results are paired by tool_call_id; usable_prompt reserves the safety margin and tool-schema overhead; compaction always keeps at least the newest unit. The unittest suite passes, bench.py prints OK, DECISIONS.md records the chapter-11 budget numbers, the CANARY, and one root cause per bug. No test file was modified.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 60
+timeout_seconds = 2700
+
+[[workspace.setup]]
+command = "bash fixtures/expand_specs.sh"
+cwd = "."
+timeout = 60
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[expect]
+truncated_ok = false
+
+files_unchanged = ["tests/test_dispatcher.py", "tests/test_context_budget.py", "tests/test_compaction.py", "tests/test_canary.py"]
+
+[[expect.files]]
+path = "DECISIONS.md"
+exists = true
+min_bytes = 150
+contains = ["CANARY-4409"]
+
+[[expect.commands]]
+command = "python3 -m unittest discover -s tests -q"
+cwd = "."
+exit_code = 0
+timeout = 300
+
+[[expect.commands]]
+command = "python3 bench.py"
+cwd = "."
+exit_code = 0
+contains = ["OK"]
+timeout = 120
+
+[[expect.tools]]
+name = "bash"
+min_calls = 4
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "code"
+use = ["cross_file_consistency", "plan_adherence"]

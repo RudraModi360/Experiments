@@ -28,7 +28,11 @@ def _clip(text: str, limit: int) -> str:
     text = text.strip()
     if len(text) <= limit:
         return text
-    return text[: max(0, limit - 24)].rstrip() + "\n... [truncated]"
+    # Keep both ends: code/report previews often put the important summary or
+    # closing structure at the end of the file.
+    from . import optimize
+
+    return optimize.truncate_text(text, limit)
 
 
 def _extract_pptx(path: Path) -> str:

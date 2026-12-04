@@ -96,16 +96,34 @@ def build_policy(case) -> ToolPolicy:
 
 
 class Recorder:
-    """Collects the agent's observable behavior for checks and reports."""
+    """Collects the agent's observable behavior for checks and reports.
+
+    The optional callbacks feed a live UI (``progress.CaseProgress``): a tool
+    call is announced when it starts and reported again when it finishes, this
+    time with the *final* result - the agent's loop guard can flip a call to
+    blocked/failed after the toolbox already returned. Progress reporting must
+    never break a case, so every callback is wrapped.
+    """
 
     def __init__(
         self,
-        on_tool: Callable[[str, bool], None] | None = None,
+        on_tool_start: Callable[[str, Any], None] | None = None,
+        on_tool_end: Callable[[str, Any, bool, float, str], None] | None = None,
     ) -> None:
         self.tool_calls: list[ToolCallRecord] = []
         self.history: list[dict[str, Any]] = []
         self.agent: IntelligentAgent | None = None
-        self.on_tool = on_tool
+        self.on_tool_start = on_tool_start
+        self.on_tool_end = on_tool_end
+
+    def _emit(self, callback: Callable | None, *args: Any) -> None:
+        if callback is None:
+            return
+        try:
+            callback(*args)
+        except Exception:
+            # Progress reporting must never break a case.
+            pass
 
     def record(self, name: str, args: Any, result: ToolResult, duration: float) -> None:
         self.tool_calls.append(
@@ -118,12 +136,22 @@ class Recorder:
                 duration=duration,
             )
         )
-        if self.on_tool is not None:
-            try:
-                self.on_tool(name, bool(result.ok))
-            except Exception:
-                # Progress reporting must never break a case.
-                pass
+
+    def tool_started(self, name: str, args: Any) -> None:
+        self._emit(self.on_tool_start, name, args)
+
+    def tool_result(self, name: str, args: Any, result: ToolResult) -> None:
+        """Report the final state of a tool call (after repair / loop guard)."""
+        if not self.tool_calls or self.tool_calls[-1].name != name:
+            return
+        record = self.tool_calls[-1]
+        self._emit(self.on_tool_end, name, record.args, bool(result.ok),
+                   float(record.duration), str(result.text or ""))
+
+    def tool_failed(self, name: str, args: Any, error: BaseException) -> None:
+        """A tool call raised before producing a result (nothing is recorded)."""
+        self._emit(self.on_tool_end, name, args, False, 0.0,
+                   f"{type(error).__name__}: {error}")
 
     def sync_last(self, name: str, result: ToolResult) -> None:
         if self.tool_calls and self.tool_calls[-1].name == name:
@@ -224,10 +252,18 @@ class RecordingToolbox(Toolbox):
                 f"Available: {', '.join(sorted(self._handlers))}",
                 ok=False,
             )
+            self.recorder.tool_started(name, args)
             self.recorder.record(name, args, result, 0.0)
             return result
+        self.recorder.tool_started(name, args)
         started = time.monotonic()
-        result = self._traced_run(name, args, cap)
+        try:
+            result = self._traced_run(name, args, cap)
+        except Exception as exc:
+            # Nothing is recorded here (the agent turns this into its own error
+            # path), but the live UI still has to close the open call.
+            self.recorder.tool_failed(name, args, exc)
+            raise
         self.recorder.record(name, args, result, time.monotonic() - started)
         return result
 
@@ -236,9 +272,14 @@ class EvalAgent(IntelligentAgent):
     """An ``IntelligentAgent`` whose toolbox is replaced by the recorder."""
 
     def __init__(self, cfg, recorder: Recorder, policy: ToolPolicy, *,
-                 on_step: Callable[[int], None] | None = None, **kwargs):
+                 on_step: Callable[[int], None] | None = None,
+                 on_stats: Callable[[dict[str, Any]], None] | None = None,
+                 on_reasoning: Callable[[str, int], None] | None = None,
+                 **kwargs):
         super().__init__(cfg, **kwargs)
         self._on_step = on_step
+        self._on_stats = on_stats
+        self._on_reasoning = on_reasoning
         # ContextManager only uses the schemas for a token estimate, so replacing
         # the toolbox after construction is safe.
         self.tools = RecordingToolbox(
@@ -251,17 +292,37 @@ class EvalAgent(IntelligentAgent):
         )
         orig_add = self.ctx.add_tool_result
 
-        def _tracked_add_tool_result(name, args, res):
+        def _tracked_add_tool_result(name, args, res, *extra, **kwargs):
             recorder.sync_last(name, res)
-            return orig_add(name, args, res)
+            # Report here rather than in the toolbox: by now the loop guard and
+            # the repair strategies have had their say, so what the UI shows is
+            # what the report and the judges will see.
+            recorder.tool_result(name, args, res)
+            return orig_add(name, args, res, *extra, **kwargs)
 
         self.ctx.add_tool_result = _tracked_add_tool_result
         recorder.attach(self)
 
     def _record_stats(self, reply) -> None:
         super()._record_stats(reply)
-        if self._on_step is not None:
-            try:
-                self._on_step(int((self.last_stats or {}).get("steps") or 0))
-            except Exception:
-                pass
+        if self._on_step is not None or self._on_stats is not None:
+            stats = self.last_stats or {}
+            if self._on_step is not None:
+                try:
+                    self._on_step(int(stats.get("steps") or 0))
+                except Exception:
+                    pass
+            if self._on_stats is not None:
+                try:
+                    self._on_stats(dict(stats))
+                except Exception:
+                    pass
+        if self._on_reasoning is not None:
+            reasoning = getattr(reply, "reasoning", None)
+            if reasoning:
+                try:
+                    self._on_reasoning(
+                        str(reasoning), int((self.last_stats or {}).get("steps") or 0)
+                    )
+                except Exception:
+                    pass

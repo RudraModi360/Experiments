@@ -45,9 +45,15 @@ def _metric_failures(rows: list[dict[str, Any]]) -> list[str]:
 
 
 def _status(checks, metric_rows: list[dict[str, Any]], metric_error: str | None) -> str:
+    """Mirror the pytest verdict: only infra and LLM metric failures gate.
+
+    Deterministic checks are evidence (see test_agent_eval.py and README); they
+    are still reported in `checks_passed` / `deterministic_failures`, but they
+    must not turn a metric-passing case into a reported failure.
+    """
     if checks.infra_failures:
         return "infra"
-    if checks.deterministic_failures or metric_error or _metric_failures(metric_rows):
+    if metric_error or _metric_failures(metric_rows):
         return "fail"
     return "pass"
 

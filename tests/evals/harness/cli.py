@@ -21,8 +21,8 @@ from .case import (
     validate_case,
 )
 from .report import RUNS_DIR, current_run_id
-from .serving import describe_chain
-from .judge import describe_judge_chain
+from .serving import describe_chain, serving_preflight
+from .judge import describe_judge_chain, judge_preflight
 from ..metrics import resolve_metric_keys
 
 REPO_ROOT = EVALS_ROOT.parents[1]
@@ -373,12 +373,21 @@ def cmd_run(args) -> int:
         env["EVAL_JUDGE_MODEL"] = args.judge_model
     if args.judge_provider:
         env["EVAL_JUDGE_PROVIDER"] = args.judge_provider
+    judge_provider = (args.judge_provider or "").strip().lower()
+    nvidia_provider = judge_provider in {"nvidia", "nim", "nvidia-nim", "nvidia_nim", "nvidia-ai"}
     if args.judge_base_url:
-        env["EVAL_JUDGE_BASE_URL"] = args.judge_base_url
+        if nvidia_provider:
+            env["EVAL_NVIDIA_BASE_URL"] = args.judge_base_url
+        else:
+            env["EVAL_JUDGE_BASE_URL"] = args.judge_base_url
     if getattr(args, "judge_api_key", None):
-        env["EVAL_GOOGLE_API_KEY"] = args.judge_api_key
-        env["GEMINI_API_KEY"] = args.judge_api_key
-        env["GOOGLE_API_KEY"] = args.judge_api_key
+        if nvidia_provider:
+            env["EVAL_NVIDIA_API_KEY"] = args.judge_api_key
+            env["NVIDIA_API_KEY"] = args.judge_api_key
+        else:
+            env["EVAL_GOOGLE_API_KEY"] = args.judge_api_key
+            env["GEMINI_API_KEY"] = args.judge_api_key
+            env["GOOGLE_API_KEY"] = args.judge_api_key
     if args.agent_model:
         env["AGENT_MODEL"] = args.agent_model
     if args.agent_provider:
@@ -400,8 +409,22 @@ def cmd_run(args) -> int:
         env["EVAL_OPENAI_TEMPERATURE"] = str(args.serving_temperature)
     if args.serving_num_ctx is not None:
         env["EVAL_OPENAI_NUM_CTX"] = str(args.serving_num_ctx)
+        # The runner clamps the agent window to the serving LLM's num_ctx, so
+        # keep both settings in sync (otherwise this flag is silently ignored).
+        env["EVAL_SERVING_NUM_CTX"] = str(args.serving_num_ctx)
     if args.serving_num_predict is not None:
         env["EVAL_OPENAI_NUM_PREDICT"] = str(args.serving_num_predict)
+    # Agent turn/wall-clock budget. Raising the step limit without raising the
+    # wall clock only re-labels "step limit reached" as "run exceeded Ns", which
+    # the harness counts as infrastructure rather than a quality failure.
+    if args.max_steps is not None:
+        env["EVAL_MAX_STEPS"] = str(args.max_steps)
+    if args.max_seconds is not None:
+        env["EVAL_MAX_SECONDS"] = str(args.max_seconds)
+    elif args.max_steps is not None and args.max_seconds is None:
+        # No explicit wall clock: scale it with the raised step budget so the
+        # step limit stays the binding constraint.
+        env["EVAL_MAX_SECONDS"] = str(max(300, int(args.max_steps) * 45))
     if args.no_final_ollama:
         env["EVAL_SERVING_FINAL_OLLAMA"] = "0"
     if args.no_serving_fallback:
@@ -412,6 +435,20 @@ def cmd_run(args) -> int:
     os.environ.update(env)
     try:
         chain = describe_chain()
+        try:
+            # Same fail-fast rule as the judge: a missing/absent SUT key would
+            # otherwise produce one 401 per case and skip the entire suite.
+            serving_preflight()
+        except RuntimeError as exc:
+            print(f"[eval-serving] {exc}", file=sys.stderr)
+            return 2
+        try:
+            judge_preflight()
+        except RuntimeError as exc:
+            # Fail before the SUT runs: a missing judge key would turn every
+            # metric into a null after all cases have already been executed.
+            print(f"[eval-judge] {exc}", file=sys.stderr)
+            return 2
         judge_chain = describe_judge_chain()
     finally:
         os.environ.clear()
@@ -662,7 +699,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--judge-provider")
     p.add_argument("--judge-base-url")
     p.add_argument("--judge-api-key", "--api-key", dest="judge_api_key",
-                   help="Google/Gemini API key used for BOTH the judge and the agent (SUT) when it runs on Gemini")
+                   help="Judge key for --judge-provider: NVIDIA_API_KEY when nvidia, "
+                        "otherwise the Google/Gemini key used for the judge and the Gemini SUT")
     p.add_argument("--optimize", dest="optimize", action="store_true", default=None,
                    help="enable opt-in judge optimizations: compact traces, cache "
                         "GEval evaluation steps, pace requests to the quota")
@@ -674,13 +712,22 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--serving-chain",
                     help="comma-separated provider:model chain, e.g. "
                          "openai:my-model,openai:other-model,ollama:nemotron")
-    p.add_argument("--serving-model")
+    p.add_argument("--serving-model",
+                   help="SUT model, or a comma-separated chain of two models "
+                        "tried in order (e.g. 'model-a,model-b')")
     p.add_argument("--serving-url")
-    p.add_argument("--serving-api-key")
+    p.add_argument("--serving-api-key",
+                   help="SUT API key. For NVIDIA NIM, NVIDIA_API_KEY is used "
+                        "automatically when this is omitted")
     p.add_argument("--serving-provider")
     p.add_argument("--serving-temperature")
     p.add_argument("--serving-num-ctx")
     p.add_argument("--serving-num-predict")
+    p.add_argument("--max-steps", type=int, default=None,
+                   help="override every case's max_steps (agent turns per case). "
+                        "The wall clock scales with it unless --max-seconds is given")
+    p.add_argument("--max-seconds", type=float, default=None,
+                   help="override every case's timeout_seconds (wall clock per case)")
     p.add_argument("--no-serving-fallback", action="store_true",
                     help="disable the OpenAI serving chain and use AGENT_PROVIDER")
     p.add_argument("--no-final-ollama", action="store_true",

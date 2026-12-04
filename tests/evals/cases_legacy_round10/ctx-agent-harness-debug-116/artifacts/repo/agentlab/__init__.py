@@ -1,0 +1,1 @@
+"""Minimal agent-harness internals: tool-call pairing, prompt budget, compaction."""

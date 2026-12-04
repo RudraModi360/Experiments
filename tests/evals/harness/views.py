@@ -79,6 +79,17 @@ def _preview(text: Any) -> str:
     return _clip(value, TOOL_PREVIEW_CHARS)
 
 
+def _clip_log(value: Any, limit: int) -> str:
+    """Keep the head and the tail of a log; summaries live at the end."""
+    text = "" if value is None else str(value)
+    if len(text) <= limit:
+        return text
+    head = max(1, limit // 3)
+    tail = limit - head
+    omitted = len(text) - limit
+    return f"{text[:head]}\n... [{omitted} chars omitted] ...\n{text[-tail:]}"
+
+
 @dataclass
 class TrajectoryStep:
     index: int
@@ -144,13 +155,48 @@ def task_details_from_agent(agent: Any) -> dict[str, Any]:
         data = agent.state.to_dict()
     except Exception:
         return {}
-    return {
+    details = {
         "summary": data.get("summary") or "",
         "plan": data.get("plan") or "",
         "notes": _jsonable(data.get("notes") or {}),
         "saved": _jsonable(data.get("saved") or []),
         "urls": _jsonable(data.get("urls") or {}),
     }
+    details.update(context_telemetry_from_agent(agent))
+    return details
+
+
+def context_telemetry_from_agent(agent: Any) -> dict[str, Any]:
+    """Harvest the context-maintenance telemetry for the report.
+
+    Context compaction is the behaviour under test, so the per-pass counters (and
+    the budgets they were computed against) must land in ``result.json``: without
+    them a run cannot be scored for drift at all, which is exactly what made the
+    round-9-fixed_v2 cases uninterpretable.
+    """
+    try:
+        ctx = getattr(agent, "ctx", None)
+        telemetry = getattr(ctx, "telemetry", None)
+        if telemetry is None:
+            return {}
+        totals = dict(telemetry.totals or {})
+        totals.pop("last", None)
+        lim = ctx.limits() if hasattr(ctx, "limits") else None
+        return {
+            "context_telemetry": _jsonable(totals),
+            "context_budget": _jsonable({
+                "window": getattr(ctx.cfg, "num_ctx", None),
+                "reserve_out": getattr(ctx.cfg, "num_predict", None),
+                "tools": getattr(ctx, "tools_tokens", None),
+                "prompt_limit": getattr(lim, "prompt_limit", None),
+                "trigger": getattr(lim, "trigger", None),
+                "clear_target": getattr(lim, "clear_target", None),
+                "keep": getattr(lim, "keep", None),
+            }),
+            "actual_prompt_tokens": getattr(ctx, "actual_prompt_tokens", None),
+        }
+    except Exception:
+        return {}
 
 
 def _parse_plan(plan: str) -> list[dict[str, Any]]:
@@ -236,6 +282,39 @@ def _tool_events(result: Any) -> list[dict[str, Any]]:
     return rows
 
 
+def execution_sequence_context(result: Any, limit: int = 60) -> str:
+    """Bounded, ordered tool-call sequence for plan metrics.
+
+    Plan adherence/quality are trajectory judgements, but the generic GEval
+    context only carries workspace evidence. This renders the ordered run (tool
+    name, ok/failed, brief output shape) so those metrics judge what actually
+    happened instead of the final prose.
+    """
+    calls = list(getattr(result, "tool_calls", None) or [])
+    if not calls:
+        return ""
+    rows = []
+    for index, call in enumerate(calls[:limit], start=1):
+        name = getattr(call, "name", None) or (call.get("name") if isinstance(call, dict) else "")
+        ok = getattr(call, "ok", None)
+        if ok is None and isinstance(call, dict):
+            ok = call.get("ok")
+        if ok is None and isinstance(call, dict):
+            ok = bool(call.get("output") is not None and not call.get("error"))
+        status = "ok" if ok else "failed"
+        out = getattr(call, "output", None)
+        if out is None and isinstance(call, dict):
+            out = call.get("output")
+        chars = len(str(out or ""))
+        args = getattr(call, "args", None)
+        if args is None and isinstance(call, dict):
+            args = call.get("args") or {}
+        rows.append(f"{index:>3}. {name} [{status}] args={_clip_log(json.dumps(args, default=str), 120)} out={chars}c")
+    if len(calls) > limit:
+        rows.append(f"    ... and {len(calls) - limit} more calls")
+    return "Execution sequence (ordered tool calls actually made):\n" + "\n".join(rows)
+
+
 def build_evidence(case: Any, result: Any, checks: Any = None) -> list[str]:
     """Workspace evidence already used as GEval ``context``.
 
@@ -257,7 +336,7 @@ def build_evidence(case: Any, result: Any, checks: Any = None) -> list[str]:
             combined = stdout + (("\n" + stderr) if stderr else "")
             rows.append(
                 f"$ {command.get('command')} (exit {command.get('exit_code')})\n"
-                f"{combined[:2000]}"
+                f"{_clip_log(combined, 2000)}"
             )
         if rows:
             context.append("Verification commands:\n" + "\n\n".join(rows))
@@ -267,7 +346,17 @@ def build_evidence(case: Any, result: Any, checks: Any = None) -> list[str]:
                 continue
             mark = "ok" if getattr(item, "passed", False) else "ISSUE"
             detail = (getattr(item, "detail", "") or "")[:300]
-            evidence.append(f"[{mark}] {getattr(item, 'name', '')}: {detail}")
+            name = str(getattr(item, "name", ""))
+            # Procedural tool-count expectations are not quality defects: render
+            # them as neutral observations so a judge cannot turn "used bash
+            # instead of edit_file" into a consistency/correctness penalty (this
+            # is what scored ctx-config-migration-drift-108 down on
+            # CrossFileConsistency with a fully correct deliverable).
+            if name.startswith("tool:"):
+                mark = "procedure"
+            elif name.startswith("budget:"):
+                mark = "budget"
+            evidence.append(f"[{mark}] {name}: {detail}")
         if evidence:
             context.append(
                 "Deterministic evidence (for the judge to weigh, not an automatic gate):\n"

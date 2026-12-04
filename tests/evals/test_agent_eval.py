@@ -28,6 +28,7 @@ from tests.evals.harness.checks import evaluate_checks
 from tests.evals.harness.progress import CaseProgress
 from tests.evals.harness.report import case_run_dir, current_run_id, write_report
 from tests.evals.harness.runner import make_golden, run_traced_case
+from tests.evals.harness.tui import quiet_stdout
 from tests.evals.harness.views import build_views
 from tests.evals.harness.workspace import create_workspace
 from tests.evals.metrics import metric_infra_error, metrics_for
@@ -50,10 +51,11 @@ def _infra_detail(result, checks) -> str | None:
 @pytest.mark.parametrize("case", CASES, ids=[case.id for case in CASES])
 def test_agent_case(case):
     with CaseProgress(case, CASE_NUMBER[case.id], len(CASES), suite="single") as progress:
-        with create_workspace(case) as workspace:
+        with create_workspace(case, progress=progress) as workspace:
             result = run_traced_case(case, workspace, progress=progress)
             progress.set_phase("checks")
-            checks = evaluate_checks(case, result, workspace)  # evidence, not a gate
+            # evidence, not a gate; commands report through the live status
+            checks = evaluate_checks(case, result, workspace, progress=progress)
 
             # Evaluation-only views: allowlisted and bounded, built from the
             # recorded run. The live trace and the full run are untouched.
@@ -67,8 +69,14 @@ def test_agent_case(case):
                 metrics = metrics_for(case, result, checks=checks, views=views)
                 golden = make_golden(case, result, checks)
                 progress.set_phase("judging")
+                progress.note("judging: " + ", ".join(
+                    str(getattr(m, "__name__", "") or type(m).__name__) for m in metrics
+                ))
                 try:
-                    assert_test(golden=golden, metrics=metrics)
+                    # DeepEval draws its own progress bars onto the terminal
+                    # (pytest runs with -s); the live UI is the only renderer.
+                    with quiet_stdout():
+                        assert_test(golden=golden, metrics=metrics)
                 except AssertionError as exc:
                     # DeepEval also raises AssertionError when a judge call
                     # failed and no score was produced; that is infra, not a
