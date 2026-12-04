@@ -58,8 +58,12 @@ class Toolbox:
             return ToolResult("Tool arguments were not valid JSON. Resend the call with a valid JSON object.", ok=False)
         try:
             props = params["properties"]
+            raw_hint = args.get("step_hint") or args.get("step_type")
+            step_hint = " ".join(str(raw_hint).split())[:160] if isinstance(raw_hint, str) and raw_hint.strip() else ""
             clean, ignored = {}, []
             for key, value in args.items():
+                if key in ("step_hint", "step_type"):
+                    continue
                 if key not in props:
                     ignored.append(key)
                     continue
@@ -68,6 +72,8 @@ class Toolbox:
             if missing:
                 return ToolResult(f"Missing required argument(s): {', '.join(missing)}. Expected: {', '.join(props)}", ok=False)
             res = self._handlers[name](**clean)
+            if step_hint:
+                res.meta["step_hint"] = step_hint
         except ToolError as exc:
             res = ToolResult(f"Error: {exc}", ok=False)
         except Exception as exc:  # a tool must never crash the agent loop

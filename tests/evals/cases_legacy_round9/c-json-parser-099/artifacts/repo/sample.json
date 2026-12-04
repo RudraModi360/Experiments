@@ -1,0 +1,9 @@
+{
+  "name": "Ada",
+  "age": 36,
+  "active": true,
+  "score": 9.5,
+  "tags": ["math", "code"],
+  "address": {"city": "Paris", "zip": null},
+  "escaped": "line\nquote\"slash\\"
+}

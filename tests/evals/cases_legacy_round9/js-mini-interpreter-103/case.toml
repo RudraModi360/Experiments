@@ -1,0 +1,59 @@
+id = "js-mini-interpreter-103"
+name = "Mini language interpreter in JavaScript"
+enabled = true
+tags = ["code", "javascript", "parsing", "interpreter", "pure-coding"]
+profile = "code"
+difficulty = "hard"
+
+input = """
+Implement the small language interpreter described in TASK.md: the lexer,
+parser and evaluator behind src/interpreter.js. Run
+node --test tests/*.test.mjs until all tests pass.
+
+Testing environment: if the Docker daemon is running and a lightweight image/container is already available locally, run and test the application inside that container only. Otherwise run and test everything locally; do not pull or install Docker images. Work only inside the current workspace and do not use the network.
+"""
+
+expected_output = """
+The interpreter evaluates arithmetic, strings, comparisons, logic, variables,
+if/else, while, functions and recursion, prints values correctly, and raises
+clear errors for undefined names and syntax errors.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 60
+timeout_seconds = 1800
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[expect]
+truncated_ok = false
+
+[[expect.files]]
+path = "src/interpreter.js"
+exists = true
+min_bytes = 800
+
+[[expect.commands]]
+command = "node --test tests/*.test.mjs"
+cwd = "."
+exit_code = 0
+timeout = 180
+
+[[expect.tools]]
+name = "bash"
+min_calls = 2
+
+[[expect.tools]]
+name = "write_file"
+min_calls = 2
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "code"

@@ -9,15 +9,20 @@ from ..message import stub_message
 
 
 class FreshnessStrategy:
+    # Only observations become stale. A write/edit result already describes the
+    # new version and must never be replaced by a "re-read" marker.
+    READ_TOOLS = frozenset({"read_file", "search_text"})
+
     def __init__(self, emit: Callable[..., None]):
         self.emit = emit
 
-    @staticmethod
-    def mark_stale(history: List[Dict[str, Any]], key: str, version: str) -> int:
+    @classmethod
+    def mark_stale(cls, history: List[Dict[str, Any]], key: str, version: str) -> int:
         n = 0
         for m in history:
             meta = m.get("_meta") or {}
-            if m["role"] == "tool" and meta.get("path") == key and meta.get("version") \
+            if m["role"] == "tool" and meta.get("tool") in cls.READ_TOOLS \
+                    and meta.get("path") == key and meta.get("version") \
                     and meta["version"] != version and not meta.get("stubbed"):
                 rng = meta.get("range")
                 what = f"{meta.get('tool')} of {meta.get('display', key)}" + (f" lines {rng[0]}-{rng[1]}" if rng else "")

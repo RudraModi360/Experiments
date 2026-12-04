@@ -1,0 +1,7 @@
+id,name,department_id,salary,age,city
+1,Alice,1,95000,30,London
+2,Bob,1,85000,35,London
+3,Carol,2,120000,40,Paris
+4,Dan,2,70000,25,Paris
+5,Eve,3,60000,29,Berlin
+6,Frank,1,110000,45,London

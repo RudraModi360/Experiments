@@ -1,0 +1,5 @@
+sku,stock,reorder_point,lead_time_days,demand_rate
+SKU001,50,20,7,5
+SKU002,15,20,14,3
+SKU003,80,30,5,8
+SKU004,5,15,10,2

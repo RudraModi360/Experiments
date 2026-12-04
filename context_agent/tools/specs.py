@@ -7,10 +7,17 @@ from typing import Any, Dict, Tuple
 
 def _spec(name: str, desc: str, props: Dict[str, Tuple[str, str]],
           required: Tuple[str, ...] = ()) -> Dict[str, Any]:
+    properties: Dict[str, Any] = {
+        k: {"type": t, "description": d} for k, (t, d) in props.items()
+    }
+    properties["step_hint"] = {
+        "type": "string",
+        "description": "Optional brief intent phrase (4-12 words) stating what this step is trying to do or achieve.",
+    }
     return {"type": "function", "function": {
         "name": name, "description": desc,
         "parameters": {"type": "object",
-                       "properties": {k: {"type": t, "description": d} for k, (t, d) in props.items()},
+                       "properties": properties,
                        "required": list(required)}}}
 
 

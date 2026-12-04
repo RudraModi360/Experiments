@@ -1,0 +1,35 @@
+id = "agriculture-yield-091"
+name = "Agriculture yield analysis"
+enabled = true
+tags = ["code","agriculture","analytics"]
+profile = "code"
+difficulty = "medium"
+input = "From ./fields/ (soil data, weather, yield per field), produce yield_report.md (top/bottom fields, correlations, recommendations) + yield_scores.csv (composite score per field)."
+expected_output = "Yield report with correlations; scores.csv; numbers traceable."
+[workspace]
+network = false
+bash = true
+max_steps = 20
+timeout_seconds = 600
+[[workspace.artifacts]]
+kind = "docs"
+source = "artifacts/fields"
+target = "fields"
+[expect]
+truncated_ok = false
+[[expect.files]]
+path = "yield_report.md"
+exists = true
+[[expect.files]]
+path = "yield_scores.csv"
+exists = true
+[[expect.tools]]
+name = "read_file"
+min_calls = 2
+[[expect.tools]]
+name = "write_file"
+min_calls = 1
+[checks]
+module = "checks.py"
+[metrics]
+profile = "code"

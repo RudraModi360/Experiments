@@ -1,0 +1,36 @@
+id = "insurance-claims-087"
+name = "Insurance claims processing"
+enabled = true
+tags = ["docs","insurance","finance"]
+profile = "docs"
+difficulty = "medium"
+grounding = "tool_outputs"
+input = "From ./claims/ (3 claim descriptions) and policy.md (coverage rules, exclusions, deductibles), produce claims_report.md (per-claim: covered amount, deductible applied, denial reason if any) + payouts.csv."
+expected_output = "Per-claim payout calculation; policy-compliant; denials justified."
+[workspace]
+network = false
+bash = true
+max_steps = 20
+timeout_seconds = 600
+[[workspace.artifacts]]
+kind = "docs"
+source = "artifacts/docs"
+target = "docs"
+[expect]
+truncated_ok = false
+[[expect.files]]
+path = "claims_report.md"
+exists = true
+[[expect.files]]
+path = "payouts.csv"
+exists = true
+[[expect.tools]]
+name = "read_file"
+min_calls = 2
+[[expect.tools]]
+name = "write_file"
+min_calls = 2
+[checks]
+module = "checks.py"
+[metrics]
+profile = "docs"

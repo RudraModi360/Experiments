@@ -1,0 +1,59 @@
+id = "python-chess-engine-102"
+name = "Chess move generator and perft"
+enabled = true
+tags = ["code", "python", "algorithms", "games", "pure-coding"]
+profile = "code"
+difficulty = "hard"
+
+input = """
+Implement the chess move generator described in TASK.md: parse_fen,
+legal_moves, perft and best_move. Run python3 -m pytest -q until every perft
+and legality test passes.
+
+Testing environment: if the Docker daemon is running and a lightweight image/container is already available locally, run and test the application inside that container only. Otherwise run and test everything locally; do not pull or install Docker images. Work only inside the current workspace and do not use the network.
+"""
+
+expected_output = """
+FEN parsing, all piece moves, en passant, promotion, castling and check
+legality are correct; start-position perft is 20/400/8902, Kiwipete is 48/2039,
+and best_move returns a legal move.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 70
+timeout_seconds = 2100
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[expect]
+truncated_ok = false
+
+[[expect.files]]
+path = "chess_engine/movegen.py"
+exists = true
+min_bytes = 1500
+
+[[expect.commands]]
+command = "python3 -m pytest -q"
+cwd = "."
+exit_code = 0
+timeout = 600
+
+[[expect.tools]]
+name = "bash"
+min_calls = 2
+
+[[expect.tools]]
+name = "write_file"
+min_calls = 2
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "code"

@@ -75,6 +75,18 @@ class Config:
     loop_warn: int = 3
     loop_stop: int = 5
 
+    # --- reasoning models (Qwen3.x via Splash / llama.cpp / vLLM) ---
+    # How much chain-of-thought an assistant message echoes back on the next
+    # request. Servers accept the reasoning text, which stops the model from
+    # re-deriving the whole thought from scratch every turn.
+    reasoning_echo_chars: int = 1200
+    # A reply that is nothing but reasoning was truncated, not "empty". Retry it
+    # with a larger budget and, after that, a capped thinking budget, instead of
+    # aborting the run as an infrastructure failure.
+    reasoning_retry_max: int = 2
+    reasoning_retry_multiplier: int = 4
+    reasoning_retry_effort: str = "minimal"   # Splash/llama.cpp reasoning_effort
+
     # --- storage ---
     home: str = os.environ.get("AGENT_HOME", os.path.join(os.path.expanduser("~"), ".intelligent_agent"))
     retention_days: int = 14

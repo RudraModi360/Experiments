@@ -31,6 +31,7 @@ HELP = """Commands
   /context              show token usage and context breakdown
   /state                show working memory and ledger
   /stats                show the last turn's telemetry
+  /ctx [SIZE]           show the window, or resize it (16k, 32k, 131072, 1m)
   /quit                 exit (/exit)
 """
 
@@ -126,7 +127,7 @@ def _setup_readline() -> None:
     except ImportError:
         return
     commands = ["/help", "/model", "/provider", "/sessions", "/resume", "/new",
-                "/compact", "/context", "/state", "/stats", "/quit"]
+                "/compact", "/context", "/state", "/stats", "/ctx", "/quit"]
 
     def completer(text: str, state: int) -> Optional[str]:
         if not text.startswith("/"):
@@ -216,6 +217,15 @@ def _handle_command(agent: IntelligentAgent, text: str,
         line = format_stats(agent.last_stats)
         print(line or "No telemetry yet this session.")
         return True, False
+    if cmd == "/ctx":
+        if not arg:
+            lim = agent.ctx.limits()
+            print(f"num_ctx={agent.cfg.num_ctx}  num_predict={agent.cfg.num_predict}  "
+                  f"usable={lim.prompt_limit}  trigger={lim.trigger}  "
+                  f"max_tool_chars={agent.cfg.max_tool_chars}")
+            return True, False
+        print(agent.set_context_window(arg))
+        return True, False
     return False, False
 
 
@@ -256,8 +266,17 @@ def main() -> None:
         cfg.model = args.model
     if args.num_ctx:
         cfg.num_ctx = args.num_ctx
+        # Recompute the budgets derived from the window (max_tool_chars,
+        # keep_recent_units, summary caps, ...) right away. ``Config`` would
+        # otherwise keep the values derived from the old default window until
+        # the agent is built, and any consumer that reads `cfg` before then
+        # sees an inconsistent policy.
+        cfg.apply_context_scale()
     if args.num_predict:
+        # Mark it explicit so the agent's own `apply_context_scale()` call does
+        # not silently recompute and overwrite this flag.
         cfg.num_predict = args.num_predict
+        cfg._explicit.add("num_predict")
     if args.provider:
         cfg.provider = args.provider
     if args.endpoint:

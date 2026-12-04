@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional
 from ..state.file_tracker import FileTracker
 from ..state.working_state import WorkingState
 from ..tools.constants import SKIP_DIRS
-from .message import clean_message
+from .message import cap_reasoning, clean_message
 from .prompts import BASE_PROMPT
 from .token_counter import TokenCounter
 
@@ -81,7 +81,9 @@ class ContextView:
 
     def build(self, history: List[Dict[str, Any]], ephemeral: Optional[str] = None) -> List[Dict[str, Any]]:
         view = [{"role": "system", "content": self.system_text()}]
-        body = [clean_message(m) for m in history]
+        # Echo at most this much chain-of-thought per turn (None = auto-derived).
+        limit = getattr(self.cfg, "reasoning_echo_chars", None) or 1200
+        body = [clean_message(m, reasoning_chars=limit) for m in history]
         if body and body[0]["role"] != "user":  # many chat templates require a user turn first
             request = self.state.current_request or "(see SESSION MEMORY)"
             body.insert(0, {"role": "user", "content":

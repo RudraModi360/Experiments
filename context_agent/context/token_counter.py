@@ -22,6 +22,11 @@ class TokenCounter:
         n = self.text(str(m.get("content") or "")) + 6
         if m.get("tool_calls"):
             n += self.text(json.dumps(m["tool_calls"], ensure_ascii=False, default=str))
+        # Reasoning echoed back must be budgeted too, or the window silently
+        # overflows on thinking models.
+        reasoning = m.get("reasoning_content") or m.get("reasoning")
+        if isinstance(reasoning, str):
+            n += self.text(reasoning)
         return n
 
     def calibrate(self, estimated: int, actual: Optional[int]) -> None:

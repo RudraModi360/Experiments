@@ -1,0 +1,36 @@
+id = "environmental-sustainability-088"
+name = "Environmental sustainability report"
+enabled = true
+tags = ["docs","environment","sustainability"]
+profile = "docs"
+difficulty = "medium"
+grounding = "tool_outputs"
+input = "From ./data/ (energy usage, waste, water, carbon metrics by month), produce sustainability_report.md (KPIs, trends, reduction targets, recommendations) + kpis.csv."
+expected_output = "KPIs, trends, targets, recommendations; numbers match data."
+[workspace]
+network = false
+bash = true
+max_steps = 20
+timeout_seconds = 600
+[[workspace.artifacts]]
+kind = "docs"
+source = "artifacts/data"
+target = "data"
+[expect]
+truncated_ok = false
+[[expect.files]]
+path = "sustainability_report.md"
+exists = true
+[[expect.files]]
+path = "kpis.csv"
+exists = true
+[[expect.tools]]
+name = "read_file"
+min_calls = 2
+[[expect.tools]]
+name = "write_file"
+min_calls = 1
+[checks]
+module = "checks.py"
+[metrics]
+profile = "docs"

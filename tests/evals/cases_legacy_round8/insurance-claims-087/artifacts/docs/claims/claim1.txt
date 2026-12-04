@@ -1,0 +1,6 @@
+Claim #C001
+Patient: John
+Procedure: Knee surgery
+Amount: $15,000
+Pre-existing: No
+Date: 2026-10-01

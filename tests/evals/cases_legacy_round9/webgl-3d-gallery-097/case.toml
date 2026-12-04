@@ -1,0 +1,70 @@
+id = "webgl-3d-gallery-097"
+name = "Self-contained 3D gallery website"
+enabled = true
+tags = ["code", "javascript", "web", "graphics", "pure-coding"]
+profile = "code"
+difficulty = "hard"
+
+input = """
+Build the dependency-free 3D gallery website described in TASK.md. Implement
+src/geometry.js, styles.css, src/app.js and finish index.html. The JavaScript
+matrix tests must pass with node --test tests/*.test.mjs and the page must be fully
+self-contained (no network, no CDN).
+
+Testing environment: if the Docker daemon is running and a lightweight image/container is already available locally, run and test the application inside that container only. Otherwise run and test everything locally; do not pull or install Docker images. Work only inside the current workspace and do not use the network.
+"""
+
+expected_output = """
+geometry.js exports correct column-major matrix helpers, the page has a CSS 3D
+scene with six cards and keyboard rotation, all node tests pass, and no external
+resources are referenced.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 50
+timeout_seconds = 1500
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[expect]
+truncated_ok = false
+
+[[expect.files]]
+path = "src/geometry.js"
+exists = true
+min_bytes = 800
+
+[[expect.files]]
+path = "styles.css"
+exists = true
+min_bytes = 300
+
+[[expect.files]]
+path = "index.html"
+exists = true
+contains = ["id=\"scene\""]
+
+[[expect.commands]]
+command = "node --test tests/*.test.mjs"
+cwd = "."
+exit_code = 0
+timeout = 180
+
+[[expect.tools]]
+name = "bash"
+min_calls = 2
+
+[[expect.tools]]
+name = "write_file"
+min_calls = 2
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "code"

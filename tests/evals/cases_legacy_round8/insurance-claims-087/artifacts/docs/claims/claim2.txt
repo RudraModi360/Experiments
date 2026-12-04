@@ -1,0 +1,6 @@
+Claim #C002
+Patient: Jane
+Procedure: Cosmetic rhinoplasty
+Amount: $8,000
+Pre-existing: No
+Date: 2026-10-15

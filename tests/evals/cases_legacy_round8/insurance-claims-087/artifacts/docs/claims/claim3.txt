@@ -1,0 +1,6 @@
+Claim #C003
+Patient: Bob
+Procedure: Physical therapy
+Amount: $2,500
+Pre-existing: Yes (chronic back pain)
+Date: 2026-11-01

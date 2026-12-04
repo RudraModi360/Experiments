@@ -19,7 +19,7 @@ import requests
 
 from ..config import Config
 from .errors import LLMError
-from .reply import LLMReply
+from .reply import LLMReply, completion_reasoning_tokens, message_reasoning
 from .streaming import TokenCallback
 
 
@@ -69,7 +69,8 @@ class LlamaCppLLM:
         return f"{self.base_url}/chat/completions"
 
     def _payload(self, messages: List[Dict[str, Any]], tools: Optional[List[Dict[str, Any]]],
-                 stream: bool, temperature: Optional[float], num_predict: Optional[int]) -> Dict[str, Any]:
+                 stream: bool, temperature: Optional[float], num_predict: Optional[int],
+                 reasoning: Optional[str] = None) -> Dict[str, Any]:
         payload: Dict[str, Any] = {
             "model": self.cfg.model,
             "messages": self._messages(messages) if self._google else messages,
@@ -80,6 +81,10 @@ class LlamaCppLLM:
         if tools:
             payload["tools"] = tools
             payload["tool_choice"] = "auto"
+        # Reasoning models: cap the thinking budget on a retry so the model
+        # spends its tokens on an answer instead of on a longer chain of thought.
+        if reasoning:
+            payload["reasoning_effort"] = reasoning
         return payload
 
     @staticmethod
@@ -165,9 +170,15 @@ class LlamaCppLLM:
                         for call in calls
                     )
                     message.pop("tool_calls", None)
+                    # Keep the reasoning beside the replayed call so a resumed
+                    # session still shows why that call was chosen.
+                    reasoning = message.get("reasoning_content") or message.get("reasoning") or ""
+                    message.pop("reasoning_content", None)
+                    message.pop("reasoning", None)
                     message["role"] = "assistant"
                     message["content"] = (
                         (text + "\n" if text else "")
+                        + (reasoning.strip() + "\n" if reasoning.strip() else "")
                         + "[Previous tool calls - replayed without signatures]\n"
                         + summary
                     ).strip()
@@ -221,12 +232,14 @@ class LlamaCppLLM:
             extra = call.get("extra_content")
             if self._google:
                 self._remember_call(name, args, call_id, extra)
+            # Tool-call ids are part of the OpenAI-compatible protocol, not a
+            # Google-only feature: keep them for every endpoint so tool results
+            # can be correlated on the next request.
             normalized: Dict[str, Any] = {"function": {"name": name, "arguments": args}}
-            if self._google:
-                if call_id:
-                    normalized["id"] = call_id
-                if extra:
-                    normalized["extra_content"] = copy.deepcopy(extra)
+            if call_id:
+                normalized["id"] = call_id
+            if self._google and extra:
+                normalized["extra_content"] = copy.deepcopy(extra)
             calls.append(normalized)
         return calls
 
@@ -306,8 +319,8 @@ class LlamaCppLLM:
 
     def _send(self, messages: List[Dict[str, Any]], tools: Optional[List[Dict[str, Any]]],
               stream: bool, temperature: Optional[float],
-              num_predict: Optional[int]) -> requests.Response:
-        payload = self._payload(messages, tools, stream, temperature, num_predict)
+              num_predict: Optional[int], reasoning: Optional[str] = None) -> requests.Response:
+        payload = self._payload(messages, tools, stream, temperature, num_predict, reasoning)
         try:
             return self._request(payload, stream)
         except LLMError as exc:
@@ -315,13 +328,14 @@ class LlamaCppLLM:
                 # Google rejected a replayed signature: fall back to text
                 # tool history instead of failing the turn.
                 self._force_flatten = True
-                payload = self._payload(messages, tools, stream, temperature, num_predict)
+                payload = self._payload(messages, tools, stream, temperature, num_predict, reasoning)
                 return self._request(payload, stream)
             raise
 
     def chat(self, messages: List[Dict[str, Any]], tools: Optional[List[Dict[str, Any]]] = None, *,
-             temperature: Optional[float] = None, num_predict: Optional[int] = None) -> LLMReply:
-        response = self._send(messages, tools, False, temperature, num_predict)
+             temperature: Optional[float] = None, num_predict: Optional[int] = None,
+             reasoning: Optional[str] = None) -> LLMReply:
+        response = self._send(messages, tools, False, temperature, num_predict, reasoning)
         try:
             data = response.json()
         except Exception as exc:
@@ -337,6 +351,9 @@ class LlamaCppLLM:
             },
             usage.get("prompt_tokens"),
             usage.get("completion_tokens"),
+            reasoning=message_reasoning(message),
+            finish_reason=choice.get("finish_reason"),
+            reasoning_tokens=completion_reasoning_tokens(usage),
         )
 
     @staticmethod
@@ -354,11 +371,14 @@ class LlamaCppLLM:
 
     def chat_stream(self, messages: List[Dict[str, Any]], tools: Optional[List[Dict[str, Any]]] = None, *,
                     on_token: TokenCallback, temperature: Optional[float] = None,
-                    num_predict: Optional[int] = None, on_stats: Optional[Any] = None) -> LLMReply:
-        response = self._send(messages, tools, True, temperature, num_predict)
+                    num_predict: Optional[int] = None, reasoning: Optional[str] = None,
+                     on_stats: Optional[Any] = None) -> LLMReply:
+        response = self._send(messages, tools, True, temperature, num_predict, reasoning)
         parts: List[str] = []
+        reasoning_parts: List[str] = []
         call_parts: Dict[int, Dict[str, Any]] = {}
-        prompt_tokens = output_tokens = None
+        prompt_tokens = output_tokens = reasoning_tokens = None
+        finish_reason: Optional[str] = None
 
         try:
             for line in self._stream_lines(response):
@@ -373,11 +393,16 @@ class LlamaCppLLM:
                     prompt_tokens = usage.get("prompt_tokens") or prompt_tokens
                     output_tokens = usage.get("completion_tokens") or output_tokens
                 choice = (chunk.get("choices") or [{}])[0]
+                if choice.get("finish_reason"):
+                    finish_reason = choice["finish_reason"]
                 delta = choice.get("delta") or {}
                 content = delta.get("content")
                 if content:
                     parts.append(content)
                     on_token(content)
+                thinking = delta.get("reasoning_content") or delta.get("reasoning")
+                if thinking:
+                    reasoning_parts.append(thinking)
                 for call in delta.get("tool_calls") or []:
                     index = int(call.get("index", 0))
                     current = call_parts.setdefault(index, {"id": "", "function": {"name": "", "arguments": ""}})
@@ -404,4 +429,7 @@ class LlamaCppLLM:
             {"role": "assistant", "content": "".join(parts), "tool_calls": calls},
             prompt_tokens,
             output_tokens,
+            reasoning="".join(reasoning_parts) or None,
+            finish_reason=finish_reason,
+            reasoning_tokens=reasoning_tokens,
         )

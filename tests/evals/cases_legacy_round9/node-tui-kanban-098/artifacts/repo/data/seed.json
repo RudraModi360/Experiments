@@ -1,0 +1,10 @@
+{
+  "columns": {
+    "todo": [
+      {"id": "c1", "title": "Write spec", "priority": 1}
+    ],
+    "doing": [],
+    "done": []
+  },
+  "nextId": 2
+}

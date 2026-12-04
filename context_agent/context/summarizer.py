@@ -29,11 +29,32 @@ class ContextSummarizer:
                 text = (m.get("content") or "").strip()
                 calls = "; ".join(f"{c['function']['name']}({short_args(c['function'].get('arguments'), int(300 * s))})"
                                   for c in m.get("tool_calls") or [])
-                lines.append("ASSISTANT: " + head_tail(text, int(1200 * s), int(200 * s)) + (f"\n  CALLS: {calls}" if calls else ""))
+                line = "ASSISTANT: " + head_tail(text, int(1200 * s), int(200 * s))
+                reasoning = m.get("reasoning") or m.get("reasoning_content")
+                if isinstance(reasoning, str) and reasoning.strip():
+                    # The decisions and dead ends live in the reasoning, so the
+                    # summary must not drop them.
+                    line += "\n  THINKING: " + head_tail(reasoning.strip(), int(900 * s), int(200 * s))
+                if calls:
+                    line += f"\n  CALLS: {calls}"
+                lines.append(line)
             elif m["role"] == "tool":
                 body = meta.get("full") or m.get("content") or ""
                 lines.append(f"RESULT[{m.get('tool_name', '?')}]: " + head_tail(body, int(900 * s), int(300 * s)))
         return lines
+
+    def _summarize_once(self, system: str, prompt: str) -> Optional[LLMReply]:
+        """One summarization call with thinking capped.
+
+        ``summary_tokens`` is deliberately small (700-2000). On a reasoning model
+        that budget is easy to spend entirely inside the thinking block, which
+        yields a reply with no answer at all; capping the effort first keeps the
+        budget available for the summary itself.
+        """
+        return self.llm.chat([{"role": "system", "content": system},
+                              {"role": "user", "content": prompt}], None,
+                             temperature=0.0, num_predict=self.cfg.summary_tokens,
+                             reasoning="none")
 
     def summarize(self, previous: str, chunk: str) -> Optional[str]:
         word_target = max(400, int(self.cfg.max_summary_chars / 10))
@@ -53,23 +74,37 @@ class ContextSummarizer:
             "## Key findings, ## Open items & next step, ## Dead ends (don't repeat).\n\n"
             f"PREVIOUS MEMORY:\n{previous or '(none)'}\n\nNEW EVENTS:\n{chunk}\n\nUPDATED MEMORY:")
         try:
-            reply = self.llm.chat([{"role": "system", "content": SUMMARIZER_SYSTEM},
-                                   {"role": "user", "content": prompt}], None,
-                                  temperature=0.0, num_predict=self.cfg.summary_tokens)
+            reply = self._summarize_once(SUMMARIZER_SYSTEM, prompt)
+        except TypeError:  # adapter without reasoning support: retry plainly
+            try:
+                reply = self.llm.chat([{"role": "system", "content": SUMMARIZER_SYSTEM},
+                                       {"role": "user", "content": prompt}], None,
+                                      temperature=0.0, num_predict=self.cfg.summary_tokens)
+            except LLMError as exc:
+                self.emit("compression", "summarizer_failed", error=str(exc)[:200])
+                return None
         except LLMError as exc:
             self.emit("compression", "summarizer_failed", error=str(exc)[:200])
             return None
         text = strip_think(reply.message.get("content") or "")
         text = re.sub(r"^```(?:markdown|md)?\s*|\s*```$", "", text).strip()
         if len(text) < 80:
-            self.emit("compression", "summary_rejected", chars=len(text))
+            # A reply that was nothing but reasoning (or empty) is unusable, and
+            # silently falling back to the mechanical digest hides the problem.
+            self.emit("compression", "summary_rejected", chars=len(text),
+                      reasoning_chars=len(reply.reasoning or ""),
+                      finish_reason=reply.finish_reason)
             return None
         if len(text) > self.cfg.max_summary_chars:
-            again = self.llm.chat([{"role": "system", "content": SUMMARIZER_SYSTEM},
-                                   {"role": "user", "content": "Condense to under 300 words, keep the same headings "
-                                    "and all exact values:\n\n" + text}], None, temperature=0.0,
-                                  num_predict=self.cfg.summary_tokens)
-            shorter = strip_think(again.message.get("content") or "")
+            try:
+                again = self._summarize_once(
+                    SUMMARIZER_SYSTEM,
+                    "Condense to under 300 words, keep the same headings "
+                    "and all exact values:\n\n" + text,
+                )
+            except LLMError:
+                again = None
+            shorter = strip_think(again.message.get("content") or "") if again else ""
             text = shorter if 80 <= len(shorter) < len(text) else text
         return head_tail(text, int(self.cfg.max_summary_chars * 0.7), int(self.cfg.max_summary_chars * 0.3)) \
             if len(text) > self.cfg.max_summary_chars else text

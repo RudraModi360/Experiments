@@ -112,13 +112,19 @@ class ContextManager:
         self.freshness_strategy.refresh(self.files, self.history)
 
     # ------------------------------------------------------------------ ingestion
-    def add_tool_result(self, name: str, args: Dict[str, Any], res: ToolResult) -> None:
+    def add_tool_result(self, name: str, args: Dict[str, Any], res: ToolResult,
+                        call_id: Optional[str] = None) -> None:
         meta: Dict[str, Any] = {"tool": name, "args": short_args(args, 120), "ok": res.ok}
         meta.update(res.meta)
         sig = hashlib.sha1((name + json.dumps(args, sort_keys=True, default=str) + res.text)
                            .encode("utf-8", "replace")).hexdigest()[:12]
         meta["sig"] = sig
-        if name != "edit_file" and meta.get("path") and meta.get("version"):
+        if call_id:
+            meta["tool_call_id"] = call_id
+        # Any tool that reports a new file version (including edit_file) makes
+        # older reads of that file stale. The strategy only stubs read-type
+        # messages, so the write/edit result itself is left intact.
+        if meta.get("path") and meta.get("version"):
             self.mark_stale(meta["path"], meta["version"])
         self.dedupe_strategy.apply(self.history, name, meta)
         self.add({"role": "tool", "tool_name": name, "content": res.text, "_meta": meta})

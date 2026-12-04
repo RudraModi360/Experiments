@@ -1,0 +1,6 @@
+{
+  "base_multipliers": {"low": 0.5, "medium": 0.3, "high": 0.15},
+  "apr": {"low": 0.06, "medium": 0.12, "high": 0.22},
+  "max_limit": 50000,
+  "limit_increment": 500
+}

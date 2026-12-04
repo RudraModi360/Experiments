@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
 import os
 import re
@@ -26,6 +27,78 @@ from .utilities.formatting import color_enabled, dim, fail, fmt_tokens, ok, warn
 from .utilities.text import clip, head_tail, short_args, strip_think
 
 
+# Some GGUF chat templates render function calls as XML inside `content`
+# instead of populating the native `tool_calls` array. If we only look at
+# `tool_calls`, those turns end prematurely and the raw markup becomes the
+# final answer. The parser below is deliberately conservative: only complete
+# <tool_call> blocks are recognised, so ordinary prose is never mistaken for a
+# tool invocation.
+_TOOL_CALL_RE = re.compile(r"<\s*tool_call\b[^>]*>(.*?)<\s*/\s*tool_call\s*>", re.I | re.S)
+_FUNCTION_NAME_RE = re.compile(r"<\s*function\s*=\s*([A-Za-z0-9_.-]+)\s*>", re.I)
+_PARAMETER_RE = re.compile(
+    r"<\s*parameter\s*=\s*([A-Za-z0-9_.-]+)\s*>(.*?)<\s*/\s*parameter\s*>",
+    re.I | re.S,
+)
+_INSPECT_BASH_RE = re.compile(
+    r"^\s*(?:ls|pwd|cat|head|tail|find|grep|wc|file|echo|printf|sed|sort|uniq|stat|which|type)\b",
+    re.I,
+)
+
+
+def _parse_text_tool_calls(text: str) -> tuple[str, list[dict[str, Any]]]:
+    """Return ``(clean_text, calls)`` extracted from text-mode tool markup.
+
+    Handles both Qwen/Hermes XML (``<function=name><parameter=k>v``) and a
+    JSON object inside ``<tool_call>``. Scalar parameters that are valid JSON
+    (numbers, booleans, arrays, objects) are coerced; everything else stays a
+    string. Unknown or partial markup is ignored.
+    """
+    if not text or "<tool_call" not in text.lower():
+        return text, []
+    calls: list[dict[str, Any]] = []
+    spans: list[tuple[int, int]] = []
+    for match in _TOOL_CALL_RE.finditer(text):
+        body = match.group(1) or ""
+        name_match = _FUNCTION_NAME_RE.search(body)
+        name = ""
+        args: dict[str, Any] = {}
+        if name_match:
+            name = name_match.group(1)
+            for param in _PARAMETER_RE.finditer(body):
+                key, raw = param.group(1), param.group(2).strip()
+                value: Any = raw
+                try:
+                    decoded = json.loads(raw)
+                    if isinstance(decoded, (int, float, bool, list, dict)):
+                        value = decoded
+                except (ValueError, TypeError):
+                    pass
+                args[key] = value
+        else:
+            json_match = re.search(r"\{.*\}", body, re.S)
+            if json_match:
+                try:
+                    data = json.loads(json_match.group(0))
+                    if isinstance(data, dict):
+                        name = str(data.get("name") or data.get("function") or "")
+                        raw_args = data.get("arguments")
+                        if isinstance(raw_args, str) and raw_args.strip():
+                            raw_args = json.loads(raw_args)
+                        if isinstance(raw_args, dict):
+                            args = raw_args
+                except (ValueError, TypeError):
+                    name = ""
+        if name:
+            calls.append({"function": {"name": name, "arguments": args}})
+            spans.append(match.span())
+    if not calls:
+        return text, []
+    cleaned = text
+    for start, end in reversed(spans):
+        cleaned = cleaned[:start] + cleaned[end:]
+    return re.sub(r"\n{3,}", "\n\n", cleaned).strip(), calls
+
+
 class IntelligentAgent:
     def __init__(self, cfg: Optional[Config] = None, llm: Any = None, resume: Optional[str] = None):
         self.cfg = cfg or Config()
@@ -47,6 +120,9 @@ class IntelligentAgent:
         self.last_streamed = False
         self.last_stats: Optional[Dict[str, Any]] = None
         self.tool_stats: Dict[str, int] = {"calls": 0, "ok": 0, "failed": 0, "blocked": 0}
+        # Which optional chat() kwargs the active adapter declares.
+        self._llm_capabilities: Dict[str, bool] = {}
+        self.last_reasoning: Optional[str] = None
         if self.cfg.num_ctx < 8192:
             print(f"[warn] num_ctx={self.cfg.num_ctx} is small; tool definitions alone use ~{self.ctx.tools_tokens} tokens.")
         resumed = False
@@ -153,7 +229,9 @@ class IntelligentAgent:
             return self.reset_session()
         if cmd == "/help":
             return ("/clear (/new, /reset)  fresh session\n/compact  force compaction now\n"
-                    "/state  show memory + ledger\n/context  show token usage\n/quit  exit")
+                    "/state  show memory + ledger\n/context  show token usage\n"
+                    "/ctx [SIZE]  show or resize the context window (16k, 32k, 131072)\n"
+                    "/quit  exit")
         if cmd == "/compact":
             lim, before = self.ctx.limits(), self.ctx.view_tokens()
             self.ctx.repair()
@@ -164,6 +242,17 @@ class IntelligentAgent:
         if cmd == "/state":
             return self.ctx.system_text().replace(BASE_PROMPT, "").strip() + "\n\n" + \
                 (self.state.render_volatile(self.files) or "(no working state yet)")
+        if cmd == "/ctx":
+            parts = text.split()
+            if len(parts) < 2:
+                lim = self.ctx.limits()
+                return (f"num_ctx={self.cfg.num_ctx}  num_predict={self.cfg.num_predict}  "
+                        f"usable_prompt={lim.prompt_limit}  trigger={lim.trigger}  "
+                        f"max_tool_chars={self.cfg.max_tool_chars}")
+            try:
+                return self.set_context_window(parts[1])
+            except ValueError as exc:
+                return f"Could not resize the context window: {exc}"
         if cmd == "/context":
             lim, view = self.ctx.limits(), self.ctx.view_tokens()
             tools = self.ctx.tools_tokens
@@ -258,7 +347,13 @@ class IntelligentAgent:
                     args = {"__invalid_json__": args[:300]}
             if not isinstance(args, dict):
                 args = {}
-            out.append({"function": {"name": fn.get("name") or "", "arguments": args}})
+            normalized: Dict[str, Any] = {
+                "function": {"name": fn.get("name") or "", "arguments": args}
+            }
+            call_id = call.get("id")
+            if call_id:
+                normalized["id"] = call_id
+            out.append(normalized)
         return out
 
     def _record_stats(self, reply: LLMReply) -> None:
@@ -288,16 +383,32 @@ class IntelligentAgent:
             self.ctx.emit("budget", "prompt_hit_window", prompt_tokens=reply.prompt_tokens,
                           usable=usable, num_ctx=self.cfg.num_ctx)
 
-    def _chat(self, messages: List[Dict[str, Any]], tools: Optional[List[Dict[str, Any]]]) -> LLMReply:
+    def _chat(self, messages: List[Dict[str, Any]], tools: Optional[List[Dict[str, Any]]],
+                  num_predict: Optional[int] = None, reasoning: Optional[str] = None) -> LLMReply:
         self._last_chat_streamed = False
         if self._on_reply:
             self._on_reply()
         try:
+            # ``num_predict`` / ``reasoning`` are passed only when the active
+            # adapter declares them, so stubs and older backends keep working.
+            overrides: Dict[str, Any] = {}
+            if num_predict:
+                overrides["num_predict"] = num_predict
+            if reasoning:
+                overrides["reasoning"] = reasoning
+            supported = {k: v for k, v in overrides.items() if self._llm_accepts(k)}
             if self._on_token is not None and getattr(self.llm, "supports_streaming", False):
                 self._last_chat_streamed = True
-                if self._on_stats is None:
+                if self._on_stats is None and not supported:
                     return self.llm.chat_stream(messages, tools, on_token=self._on_token)
-                return self.llm.chat_stream(messages, tools, on_token=self._on_token, on_stats=self._on_stats)
+                if self._on_stats is None:
+                    return self.llm.chat_stream(messages, tools, on_token=self._on_token, **supported)
+                if not supported:
+                    return self.llm.chat_stream(messages, tools, on_token=self._on_token, on_stats=self._on_stats)
+                return self.llm.chat_stream(messages, tools, on_token=self._on_token,
+                                            on_stats=self._on_stats, **supported)
+            if supported:
+                return self.llm.chat(messages, tools, **supported)
             return self.llm.chat(messages, tools)
         finally:
             # Close the live status before tool output / trace lines are printed,
@@ -305,8 +416,30 @@ class IntelligentAgent:
             if self._on_reply:
                 self._on_reply()
 
+    def _llm_accepts(self, name: str) -> bool:
+        """Whether the active adapter's chat methods accept ``name``."""
+        cached = self._llm_capabilities.get(name)
+        if cached is None:
+            cached = False
+            for method in ("chat", "chat_stream"):
+                fn = getattr(self.llm, method, None)
+                if fn is None:
+                    continue
+                try:
+                    params = inspect.signature(fn).parameters
+                except (TypeError, ValueError):  # pragma: no cover - builtins
+                    continue
+                if name in params or any(p.kind == inspect.Parameter.VAR_KEYWORD
+                                          for p in params.values()):
+                    cached = True
+                    break
+            self._llm_capabilities[name] = cached
+        return cached
+
     def _run_turn(self) -> str:
-        steps, empties, ephemeral = 0, 0, None
+        steps, empties, thinking_retries, ephemeral = 0, 0, 0, None
+        retry_budget: Optional[int] = None
+        retry_effort: Optional[str] = None
         loop: Dict[str, List[Any]] = {}
         self._loop_stop = False
         while True:
@@ -319,29 +452,94 @@ class IntelligentAgent:
             view = self.ctx.build_view(ephemeral)
             ephemeral = None
             estimated = sum(self.counter.message(m) for m in view)
-            reply = self._chat(view, self.tools.schemas)
+            reply = self._chat(view, self.tools.schemas,
+                               num_predict=retry_budget, reasoning=retry_effort)
+            retry_budget = retry_effort = None  # one-shot, only for the retry attempt
             self._record_stats(reply)
             self._after_reply(estimated, reply)
+            self.last_reasoning = reply.reasoning
             content = strip_think(reply.message.get("content") or "")
             calls = self._normalize_calls(reply.message.get("tool_calls") or [])
+            if not calls and content:
+                # Recover tool calls rendered as text by GGUF chat templates.
+                content, calls = _parse_text_tool_calls(content)
             if not calls:
                 if not content:
                     empties += 1
+                    if reply.reasoning_only or reply.is_truncated:
+                        # The model was mid-thought: it was truncated, not blank.
+                        # Re-ask with a bigger budget and a capped effort before
+                        # treating this as an infrastructure failure.
+                        thinking_retries += 1
+                        retry_budget = int(
+                            self.cfg.num_predict
+                            * (self.cfg.reasoning_retry_multiplier ** thinking_retries)
+                        )
+                        if thinking_retries > 1:
+                            retry_effort = self.cfg.reasoning_retry_effort or None
+                        ephemeral = self._truncated_nudge(retry_budget, retry_effort)
+                        self.ctx.note(
+                            "agent", "empty_reply",
+                            attempt=empties,
+                            kind=reply.empty_kind(),
+                            finish_reason=reply.finish_reason,
+                            reasoning_tokens=reply.reasoning_tokens,
+                            reasoning_chars=len(reply.reasoning or ""),
+                            num_predict=retry_budget,
+                            reasoning_effort=retry_effort,
+                        )
+                        if thinking_retries <= self.cfg.reasoning_retry_max:
+                            continue
+                        raise LLMError(
+                            "the model returned only reasoning after "
+                            f"{thinking_retries} attempts with up to "
+                            f"{retry_budget} output tokens "
+                            f"(finish_reason={reply.finish_reason!r}, "
+                            f"reasoning_tokens={reply.reasoning_tokens}). "
+                            "Raise num_predict or cap the thinking effort."
+                        )
                     if empties <= 2:
-                        ephemeral = "Your last reply was empty. Continue with a tool call, or give your final answer."
+                        ephemeral = ("Your last reply was empty. "
+                                      "Continue with a tool call, or give your final answer.")
+                        self.ctx.note("agent", "empty_reply_blank", attempt=empties)
                         continue
-                    content = "(The model returned an empty response. Say 'continue' to retry.)"
+                    # An empty model response is an infrastructure failure, not
+                    # a quality verdict. surface it as such instead of handing
+                    # a placeholder string to the user and the judge.
+                    raise LLMError("the model returned empty responses after 3 attempts")
                 elif self._last_chat_streamed:
                     self.last_streamed = True
                 self.ctx.add({"role": "assistant", "content": content})
                 self._save()
                 return content
-            self.ctx.add({"role": "assistant", "content": content, "tool_calls": calls})
+            # Keep the reasoning beside the call so the next request can echo it
+            # back; reasoning-aware servers accept it and stop re-deriving it.
+            turn = {"role": "assistant", "content": content, "tool_calls": calls}
+            if reply.reasoning:
+                turn["reasoning"] = reply.reasoning
+            self.ctx.add(turn)
             self._streamed_content = bool(content) and self._last_chat_streamed
             self._execute_calls(calls, loop)
             self._save()
             if self._loop_stop:
                 return self._wrap_up("the same call kept repeating without progress")
+
+    @staticmethod
+    def _truncated_nudge(num_predict: int, effort: Optional[str]) -> str:
+        """Nudge for a reply that was nothing but chain-of-thought.
+
+        Telling the model "your last reply was empty" is useless advice here: it
+        *was* answering. Say that the budget changed and that it must act now.
+        """
+        budget = f"The output budget is now {num_predict} tokens"
+        capped = " with a capped thinking effort" if effort else ""
+        return (
+            "Your previous turn was cut off while you were still reasoning: only "
+            "your chain-of-thought came through, so no tool ran. "
+            f"{budget}{capped}. Do NOT keep thinking - decide with what you "
+            "already know and emit the next tool call in your very first line. "
+            "If the task is finished, give the final answer instead of a tool call."
+        )
 
     # ------------------------------------------------------------------ tool output
     @staticmethod
@@ -391,18 +589,9 @@ class IntelligentAgent:
         if name == "bash" and isinstance(args.get("command"), str):
             cmd = re.sub(r"\s*2>(?:&1|/dev/null)\b", "", args["command"]).strip()
             cmd = re.sub(r"^pwd\s*&&\s*", "", cmd)
+            # Keep the whole command (only whitespace is normalised). Different
+            # targets such as `ls src` and `ls tests` must not share a key.
             cmd = re.sub(r"\s+", " ", cmd)
-            if re.match(r"^(?:ls|pwd)\b", cmd):
-                cmd = cmd.split()[0]
-            elif re.match(r"^find\b", cmd):
-                parts = cmd.split()
-                target = parts[1] if len(parts) > 1 and not parts[1].startswith("-") else "."
-                cmd = f"find:{os.path.normpath(target.strip(chr(39) + chr(34)))}"
-            else:
-                m = re.match(r"^(?:wc\s+-[lwc]+\s+\S+\s*&&\s*)?cat\s+(?:-[A-Za-z]+\s+)*(\S+)$", cmd)
-                if m:
-                    target = os.path.normpath(m.group(1).strip("'\""))
-                    cmd = f"cat:{target}"
             return "bash:" + cmd + ":" + str(args.get("cwd", "."))
         return name + json.dumps(args, sort_keys=True, default=str)
 
@@ -421,11 +610,16 @@ class IntelligentAgent:
             name, args = call["function"]["name"], call["function"]["arguments"]
             rewrite = self._tool_start(name, args)
             res = self.tools.run(name, args, cap)
+            # Any successful mutation invalidates earlier repetition counts:
+            # an edit followed by the same test command is progress, not a loop.
+            mutated = name in ("write_file", "edit_file") or (
+                name == "bash" and res.ok
+                and not _INSPECT_BASH_RE.match(str(args.get("command") or ""))
+            )
+            if mutated:
+                loop.clear()
             key = self._loop_key(name, args)
-            if name in ("write_file", "edit_file"):
-                for k in [k for k in loop if k.startswith(("bash:ls:", "bash:pwd:", "bash:cat:", "bash:find:"))]:
-                    loop.pop(k, None)
-            digest = "inspect" if key.startswith(("bash:ls:", "bash:pwd:", "bash:cat:", "bash:find:")) else self._result_digest(name, res.text)
+            digest = self._result_digest(name, res.text)
             count, last = loop.get(key, [0, None])
             count = count + 1 if last == digest else 1
             loop[key] = [count, digest]
@@ -447,7 +641,7 @@ class IntelligentAgent:
             self.tool_stats["calls"] += 1
             self.tool_stats[status] += 1
             self._tool_done(name, status, note, res.text, rewrite)
-            self.ctx.add_tool_result(name, args, res)
+            self.ctx.add_tool_result(name, args, res, call_id=call.get("id"))
 
     def _mechanical_wrap_up(self, reason: str) -> str:
         parts = [f"Stopped early ({reason}). Current progress on disk:"]
@@ -481,6 +675,9 @@ class IntelligentAgent:
             self.ctx.maintain()
             reply = self._chat(self.ctx.build_view(note), None)
             text = strip_think(reply.message.get("content") or "")
+            # No more tools can run here. Strip any text-mode tool markup the
+            # model emits so the final answer is prose, not raw XML.
+            text, _ignored = _parse_text_tool_calls(text)
         except LLMError:
             pass
         if text:
