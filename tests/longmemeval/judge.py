@@ -15,6 +15,8 @@ from typing import Any, Dict, Optional
 
 import requests
 
+from .log import RED, log, status_mark
+
 
 def anscheck_prompt(question_type: str, question: str, answer: Any, response: str,
                     abstention: bool = False) -> str:
@@ -90,7 +92,7 @@ class OpenAICompatJudge:
             return None
         return cls(base, model, key)
 
-    def ask(self, prompt: str) -> Optional[bool]:
+    def ask(self, prompt: str, qid: str = "") -> Optional[bool]:
         payload = {
             "model": self.model,
             "messages": [{"role": "user", "content": prompt}],
@@ -103,15 +105,18 @@ class OpenAICompatJudge:
                                       headers={"Authorization": f"Bearer {self.api_key}"},
                                       timeout=self.timeout)
                 if reply.status_code == 429 or reply.status_code >= 500:
+                    log("judge", f"{qid} {status_mark(reply.status_code)} "
+                                 f"retry {attempt + 1}/3 on {self.model}")
                     if attempt < 2:
                         time.sleep(2 ** attempt)
                         continue
+                log("judge", f"{qid} {status_mark(reply.status_code)} judge call ok")
                 reply.raise_for_status()
                 data = reply.json()
                 text = data["choices"][0]["message"]["content"] or ""
                 return "yes" in text.lower()
             except (requests.RequestException, KeyError, IndexError, ValueError) as exc:
-                print(f"[judge] {type(exc).__name__}: {exc}")
+                log("judge", f"{qid} {RED}{type(exc).__name__}: {exc}")
                 if attempt < 2:
                     time.sleep(2 ** attempt)
                     continue
@@ -126,4 +131,7 @@ class OpenAICompatJudge:
             str(row.get("answer") or ""),
             abstention=qid.endswith("_abs"),
         )
-        return self.ask(prompt)
+        verdict = self.ask(prompt, qid)
+        log("judge", f"{qid} {row.get('question_type') or instance.get('question_type')} "
+                     f"verdict={verdict}")
+        return verdict

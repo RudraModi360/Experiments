@@ -21,6 +21,8 @@ import argparse
 import json
 import os
 import sys
+import time
+import traceback
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -34,6 +36,8 @@ from .agent_runner import run_instance
 from .dataset import is_abstention, load_instances, pilot_ids
 from .judge import OpenAICompatJudge
 from .metrics import write_report
+from . import log as log_mod
+from .log import log, preview
 
 
 def _write_jsonl(path: Path, rows: List[Dict[str, Any]]) -> None:
@@ -54,6 +58,8 @@ def _config_kwargs(args: argparse.Namespace) -> Dict[str, Any]:
         "base_url": args.base_url or os.getenv("AGENT_BASE_URL") or "http://127.0.0.1:8000/v1",
         "api_key": args.api_key or os.getenv("AGENT_API_KEY"),
         "num_predict": args.num_predict,
+        "show_context": bool(args.show_context),
+        "show_tools": bool(args.show_tools),
     }
 
 
@@ -84,15 +90,44 @@ def _run_set(label: str, selected: List[Dict[str, Any]], args: argparse.Namespac
     target = out_dir if label == "S" else out_dir / label
     target.mkdir(parents=True, exist_ok=True)
     rows: List[Dict[str, Any]] = []
+    started = time.monotonic()
     for index, instance in enumerate(selected, start=1):
         qid = str(instance["question_id"])
-        print(f"[{label} {index}/{len(selected)}] {qid} "
-              f"{instance.get('question_type')}{' [abs]' if is_abstention(instance) else ''}", flush=True)
-        row = run_instance(instance, out_dir=str(target), mode=mode,
-                           config_kwargs=_config_kwargs(args))
+        log("case", f"[{label} {index}/{len(selected)}] {qid} "
+                    f"{instance.get('question_type')}{' [abs]' if is_abstention(instance) else ''} "
+                    f"| started, history_sessions={len(instance.get('haystack_sessions') or [])}")
+        try:
+            row = run_instance(instance, out_dir=str(target), mode=mode,
+                               config_kwargs=_config_kwargs(args), log_every=args.log_every)
+        except Exception as exc:
+            # One bad instance must not kill the run; keep a visible traceback
+            # and an explicit unscored row so the report cannot silently lie.
+            log("ERROR", f"[{label} {index}/{len(selected)}] {qid} raised "
+                         f"{type(exc).__name__}: {exc}")
+            log("ERROR", traceback.format_exc(limit=6).rstrip())
+            row = {
+                "question_id": qid,
+                "question_type": instance.get("question_type"),
+                "abstention": is_abstention(instance),
+                "split": label,
+                "mode": mode,
+                "window": args.num_ctx,
+                "answer": "",
+                "error": f"{type(exc).__name__}: {exc}",
+                "infra": True,
+                "label": None,
+                "context_telemetry": {},
+                "context_passes": [],
+                "summary": "",
+                "episodic": [],
+                "history_characters": sum(len(t.get("content") or "") for s in
+                                          instance.get("haystack_sessions") or [] for t in s),
+            }
         row["split"] = label
         rows.append(row)
         _grade([row], {qid: instance}, judge)
+        log("verdict", f"[{label} {index}/{len(selected)}] {qid} label={row.get('label')} "
+                       f"infra={row.get('infra', False)} elapsed={time.monotonic() - started:.1f}s")
         _write_jsonl(target / "hypotheses.jsonl", rows)
     return rows
 
@@ -117,6 +152,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--judge-model", default=None)
     parser.add_argument("--judge-key-env", default="NVIDIA_API_KEY")
     parser.add_argument("--no-judge", action="store_true", help="only collect hypotheses and telemetry")
+    parser.add_argument("--log-every", type=int, default=50, metavar="N",
+                        help="print an ingest progress line every N replay turns (0 disables)")
+    parser.add_argument("--show-context", action="store_true",
+                        help="also stream the agent's own [ctx] maintenance lines (verbose)")
+    parser.add_argument("--show-tools", action="store_true",
+                        help="also stream the agent's [tool] lines, e.g. history recall")
+    parser.add_argument("--quiet", action="store_true", help="suppress the new progress logging")
     parser.add_argument("--oracle", action="store_true",
                         help="also run the evidence-only oracle split on the same ids (control)")
     return parser
@@ -124,6 +166,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: Optional[List[str]] = None) -> int:
     args = build_parser().parse_args(argv)
+    log_mod.QUIET = bool(args.quiet)
     data = Path(args.data)
     if not data.is_file():
         print(f"dataset not found: {data}\nDownload it from "
@@ -144,6 +187,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     judge = _make_judge(args)
+    log("run", f"start | ids={len(selected)} | split=S+oracle" if args.oracle else
+              f"start | ids={len(selected)} | split=S")
+    log("run", f"window={args.num_ctx} mode={args.mode} "
+               f"model={args.model or os.getenv('AGENT_MODEL')} "
+               f"judge={judge.model if judge else 'disabled'} "
+               f"show_context={args.show_context} show_tools={args.show_tools} "
+               f"log_every={args.log_every} out={out_dir}")
 
     rows = _run_set("S", selected, args, out_dir, judge, args.mode)
     oracle_rows: List[Dict[str, Any]] = []

@@ -98,6 +98,14 @@ def _tokens(text: str) -> set:
     return set(NUMBER_RE.findall(text or ""))
 
 
+def _memory_text(row: Dict[str, Any]) -> str:
+    parts = [str(row.get("summary") or "")]
+    for entry in row.get("episodic") or []:
+        if isinstance(entry, dict) and entry.get("text"):
+            parts.append(str(entry["text"]))
+    return "\n".join(p for p in parts if p)
+
+
 def stale_update_report(rows: List[Dict[str, Any]], instances: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
     """For knowledge updates: did the answer use the old or the new value?
 
@@ -123,7 +131,7 @@ def stale_update_report(rows: List[Dict[str, Any]], instances: Dict[str, Dict[st
                 str(t.get("content") or "") for t in sessions.get(ids[-1], []) if t.get("has_answer")
             ))
         answer_tokens = _tokens(str(row.get("answer") or ""))
-        summary_tokens = _tokens(str(row.get("summary") or ""))
+        summary_tokens = _tokens(_memory_text(row))
         out.append({
             "question_id": row["question_id"],
             "label": row.get("label"),
@@ -154,7 +162,7 @@ def evidence_survival(rows: List[Dict[str, Any]], instances: Dict[str, Dict[str,
                     tokens |= _tokens(str(turn.get("content") or ""))
         if not tokens:
             continue
-        summary_tokens = _tokens(str(row.get("summary") or ""))
+        summary_tokens = _tokens(_memory_text(row))
         kept = tokens & summary_tokens
         out.append({"question_id": row["question_id"], "evidence_tokens": len(tokens),
                     "in_summary": len(kept), "ratio": round(len(kept) / len(tokens), 4)})
