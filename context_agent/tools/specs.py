@@ -54,4 +54,13 @@ TOOL_SPECS = [
           {"plan": ("string", "Full plan text")}, ("plan",)),
     _spec("save_note", "Save a durable fact on long multi-source or multi-turn tasks that may compact (skip on short local tasks). Empty content deletes it.",
           {"key": ("string", "Short label"), "content": ("string", "The fact to remember")}, ("key", "content")),
+    _spec("search_history", "Search archived/compacted conversation turns, episodic memory, tool calls, and spilled outputs from earlier in this session.",
+          {"query": ("string", "Keywords or regex to search for in earlier turns or spills"),
+           "role": ("string", "Optional filter: all, user, assistant, or tool (default all)"),
+           "max_results": ("integer", "Max hits per source, default 10")}, ("query",)),
+    _spec("read_history", "Read verbatim earlier conversation turns and tool results by turn number (T1, T2, ...) after compaction. Use query or offset_chars to inspect specific sections inside long turns.",
+          {"start_turn": ("integer", "1-based turn number to start from (e.g. 43, default 1)"),
+           "limit": ("integer", "Max turns to read, default 6"),
+           "offset_chars": ("integer", "Character offset when paging sequentially through a single long turn, default 0"),
+           "query": ("string", "Optional keyword/regex filter to jump straight to matching passages inside a long turn")}),
 ]

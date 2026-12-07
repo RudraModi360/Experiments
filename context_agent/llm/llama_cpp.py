@@ -1,11 +1,16 @@
-"""OpenAI-compatible adapter for llama.cpp and Google AI Studio.
+"""OpenAI-compatible adapter for llama.cpp, Google AI Studio and NVIDIA NIM.
 
-The same wire protocol covers llama.cpp's server, the llama.cpp macOS app and
-Google AI Studio's OpenAI-compatible endpoint. Gemini is stricter: tool calls
-need ids, tool results need a matching ``tool_call_id`` and Gemini 3 function
-calls need their ``thought_signature`` echoed back on the next turn. When the
-endpoint is Google (or ``google=True``), the adapter adds that bookkeeping and
-never sends an invalid history.
+The same wire protocol covers llama.cpp's server, the llama.cpp macOS app,
+Google AI Studio's OpenAI-compatible endpoint and NVIDIA's NIM gateway
+(``https://integrate.api.nvidia.com/v1``). NIM needs no protocol magic of its
+own -- just a bearer key and a model id from the ``build.nvidia.com`` catalog
+-- but it is strict about the OpenAI schema where llama.cpp is forgiving: check
+``_wire_messages``. Google is a different kind of strict: tool calls need ids,
+tool results need a matching ``tool_call_id`` and Gemini 3 function calls need
+their ``thought_signature`` echoed back on the next turn. When the endpoint is
+Google (or ``google=True``), the adapter adds that bookkeeping and never sends
+an invalid history. ``label`` names the target in error messages so a failure
+reads "nvidia request failed" instead of "llama.cpp request failed".
 """
 
 from __future__ import annotations
@@ -35,8 +40,9 @@ def _canonical_args(args: Any) -> str:
 class LlamaCppLLM:
     supports_streaming = True
 
-    def __init__(self, cfg: Config, *, google: bool = False):
+    def __init__(self, cfg: Config, *, google: bool = False, label: str = ""):
         self.cfg = cfg
+        self.label = label or ("google" if google else "llama.cpp")
         self.base_url = self._normalize_base_url(cfg.base_url or "http://127.0.0.1:8080/v1")
         self._google = bool(google or "generativelanguage.googleapis.com" in self.base_url)
         # Gemini needs signatures/ids from the previous reply. Keep them under
@@ -45,6 +51,8 @@ class LlamaCppLLM:
         self._ids: Dict[Tuple[str, str], str] = {}
         self._next_id = 0
         self._force_flatten = False
+        # Retries left for a malformed stream that died before its first token.
+        self._stream_retries = 0
         self._session = requests.Session()
         self._session.headers.update({"Content-Type": "application/json"})
         if cfg.api_key:
@@ -73,7 +81,7 @@ class LlamaCppLLM:
                  reasoning: Optional[str] = None) -> Dict[str, Any]:
         payload: Dict[str, Any] = {
             "model": self.cfg.model,
-            "messages": self._messages(messages) if self._google else messages,
+            "messages": self._messages(messages) if self._google else self._wire_messages(messages),
             "temperature": self.cfg.temperature if temperature is None else temperature,
             "max_tokens": num_predict or self.cfg.num_predict,
             "stream": stream,
@@ -214,6 +222,83 @@ class LlamaCppLLM:
             prepared.append(message)
         return prepared
 
+    def _wire_messages(self, messages: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """Put the agent's history on the OpenAI wire for any strict endpoint.
+
+        The agent stores tool exchanges in its own shape: a call as
+        ``{"function": {...}}`` with no ``id`` and ``arguments`` as a dict, a
+        result as ``{"role": "tool", "tool_name": ...}`` with no
+        ``tool_call_id``. llama.cpp accepts that. NVIDIA NIM, vLLM and OpenAI
+        itself do not: they need an ``id`` on every tool call, ``arguments`` as
+        a JSON *string*, and a matching ``tool_call_id`` on each tool message
+        (``tool_name`` is not in the schema either). Without this, the turn
+        after the first tool call fails with "missing field ``id``" on NIM.
+
+        Ids are taken from the reply when the endpoint sent one, else from the
+        agent's own bookkeeping (``_meta.tool_call_id``), else generated here.
+        A tool result is paired with the call it answers by order, exactly like
+        Google's path pairs them.
+        """
+        prepared: List[Dict[str, Any]] = []
+        pending_ids: List[str] = []
+        # Ids of the most recent assistant tool-call group. A tool message with
+        # no id of its own joins that group instead of pointing at a call that
+        # never existed, which is what a strict endpoint rejects.
+        last_group: List[str] = []
+
+        for original in messages:
+            message = copy.deepcopy(original or {})
+            role = message.get("role")
+            meta = message.pop("_meta", None) or {}
+
+            if role == "assistant" and message.get("tool_calls"):
+                calls = []
+                pending_ids = []
+                for raw_call in message.get("tool_calls") or []:
+                    raw_call = self._plain(raw_call) or {}
+                    fn = self._plain(raw_call.get("function")) or {}
+                    name = fn.get("name") or ""
+                    args = self._plain(fn.get("arguments"))
+                    if isinstance(args, str):
+                        try:
+                            args = json.loads(args) if args.strip() else {}
+                        except json.JSONDecodeError:
+                            args = {"__invalid_json__": args[:300]}
+                    if not isinstance(args, dict):
+                        args = {}
+                    key = (name, _canonical_args(args))
+                    call_id = raw_call.get("id") or self._ids.get(key) or self._new_id()
+                    pending_ids.append(call_id)
+                    last_group.append(call_id)
+                    calls.append({
+                        "id": call_id,
+                        "type": "function",
+                        "function": {
+                            "name": name,
+                            "arguments": _canonical_args(args),
+                        },
+                    })
+                message["tool_calls"] = calls
+                if message.get("content") is None:
+                    message["content"] = ""
+            elif role == "tool":
+                call_id = message.get("tool_call_id") or meta.get("tool_call_id")
+                if not call_id and pending_ids:
+                    call_id = pending_ids.pop(0)
+                if not call_id:
+                    # A stubbed or duplicated result: refer to the call it
+                    # belongs to rather than to one that never existed.
+                    call_id = last_group[-1] if last_group else self._new_id()
+                message.pop("tool_name", None)
+                message["tool_call_id"] = call_id
+                if message.get("content") is None:
+                    message["content"] = ""
+            elif role == "assistant" and message.get("content") is None:
+                message["content"] = ""
+
+            prepared.append(message)
+        return prepared
+
     def _normalize_calls(self, raw_calls: Any) -> List[Dict[str, Any]]:
         calls = []
         for call in self._plain(raw_calls) or []:
@@ -246,6 +331,9 @@ class LlamaCppLLM:
     _RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
     _RETRY_DELAYS = (3.0, 5.0, 7.0, 10.0)  # rolling backoff, capped at 10s
     _MAX_RETRIES = 20
+    # A stream that dies before its first token can be re-requested safely.
+    # One that has already emitted text cannot: the prefix is on screen.
+    _MAX_STREAM_RETRIES = 3
 
     def _retry_delay(self, attempt: int) -> float:
         if attempt < len(self._RETRY_DELAYS):
@@ -264,7 +352,7 @@ class LlamaCppLLM:
                 )
             except requests.RequestException as exc:
                 last_exc = LLMError(
-                    f"llama.cpp endpoint unavailable at {self.chat_url}: {exc}"
+                    f"{self.label} endpoint unavailable at {self.chat_url}: {exc}"
                 )
                 if attempt < self._MAX_RETRIES:
                     delay = self._retry_delay(attempt)
@@ -284,7 +372,7 @@ class LlamaCppLLM:
                 except Exception:
                     pass
                 last_exc = LLMError(
-                    f"llama.cpp request failed ({response.status_code}) at {self.chat_url}: {detail}"
+                    f"{self.label} request failed ({response.status_code}) at {self.chat_url}: {detail}"
                 )
                 if attempt < self._MAX_RETRIES:
                     delay = self._retry_delay(attempt)
@@ -304,11 +392,11 @@ class LlamaCppLLM:
                 except Exception:
                     pass
                 raise LLMError(
-                    f"llama.cpp request failed ({response.status_code}) at {self.chat_url}: {detail}"
+                    f"{self.label} request failed ({response.status_code}) at {self.chat_url}: {detail}"
                 )
             return response
 
-        raise last_exc or LLMError(f"llama.cpp request failed at {self.chat_url}")
+        raise last_exc or LLMError(f"{self.label} request failed at {self.chat_url}")
 
     @staticmethod
     def _is_signature_error(exc: BaseException) -> bool:
@@ -339,7 +427,7 @@ class LlamaCppLLM:
         try:
             data = response.json()
         except Exception as exc:
-            raise LLMError(f"llama.cpp returned invalid JSON from {self.chat_url}") from exc
+            raise LLMError(f"{self.label} returned invalid JSON from {self.chat_url}") from exc
         choice = (data.get("choices") or [{}])[0]
         message = choice.get("message") or {}
         usage = data.get("usage") or {}
@@ -364,6 +452,14 @@ class LlamaCppLLM:
             if isinstance(raw_line, bytes):
                 raw_line = raw_line.decode("utf-8", "replace")
             line = raw_line.strip()
+            # SSE comment lines are part of the protocol and MUST be discarded:
+            # a line starting with ":" is a keep-alive, not data. NVIDIA NIM
+            # sends a bare ":" roughly every 15s while a long generation is
+            # still thinking, and feeding it to json.loads() aborted the whole
+            # turn ("invalid streaming JSON: :") exactly when the model was
+            # working on something big.
+            if line.startswith(":"):
+                continue
             if line.startswith("data:"):
                 line = line[len("data:"):].strip()
             if line:
@@ -379,6 +475,10 @@ class LlamaCppLLM:
         call_parts: Dict[int, Dict[str, Any]] = {}
         prompt_tokens = output_tokens = reasoning_tokens = None
         finish_reason: Optional[str] = None
+        # True once anything has been handed to the caller. A failure after that
+        # point must NOT be retried on the same request: replaying would print
+        # the prefix twice and corrupt the conversation.
+        emitted = False
 
         try:
             for line in self._stream_lines(response):
@@ -387,7 +487,28 @@ class LlamaCppLLM:
                 try:
                     chunk = json.loads(line)
                 except json.JSONDecodeError as exc:
-                    raise LLMError(f"llama.cpp returned invalid streaming JSON: {line[:200]}") from exc
+                    # Nothing had streamed yet, so the request is safe to repeat:
+                    # this is a gateway hiccup (truncated chunk, stale keep-alive
+                    # we no longer let through), not a lost turn.
+                    if not emitted and self._stream_retries < self._MAX_STREAM_RETRIES:
+                        self._stream_retries += 1
+                        print(
+                            f"[llm] malformed stream chunk from {self.label}; "
+                            f"retry {self._stream_retries}/{self._MAX_STREAM_RETRIES}",
+                            flush=True,
+                        )
+                        return self.chat_stream(
+                            messages, tools, on_token=on_token,
+                            temperature=temperature, num_predict=num_predict,
+                            reasoning=reasoning, on_stats=on_stats,
+                        )
+                    # Either text was already streamed (a replay would print the
+                    # prefix twice) or the budget is spent. Hand the budget back
+                    # either way so the next request starts from a clean slate.
+                    self._stream_retries = 0
+                    raise LLMError(
+                        f"{self.label} returned invalid streaming JSON: {line[:200]}"
+                    ) from exc
                 usage = chunk.get("usage") or {}
                 if usage:
                     prompt_tokens = usage.get("prompt_tokens") or prompt_tokens
@@ -399,6 +520,7 @@ class LlamaCppLLM:
                 content = delta.get("content")
                 if content:
                     parts.append(content)
+                    emitted = True
                     on_token(content)
                 thinking = delta.get("reasoning_content") or delta.get("reasoning")
                 if thinking:
@@ -414,7 +536,10 @@ class LlamaCppLLM:
                     if function.get("arguments"):
                         current["function"]["arguments"] += function["arguments"]
         except requests.RequestException as exc:
-            raise LLMError(f"llama.cpp stream failed at {self.chat_url}: {exc}") from exc
+            self._stream_retries = 0
+            raise LLMError(f"{self.label} stream failed at {self.chat_url}: {exc}") from exc
+
+        self._stream_retries = 0
 
         calls = []
         for index in sorted(call_parts):
@@ -424,7 +549,13 @@ class LlamaCppLLM:
                 args = json.loads(args_text) if args_text.strip() else {}
             except json.JSONDecodeError:
                 args = {"__invalid_json__": args_text[:300]}
-            calls.append({"function": {"name": call["function"]["name"], "arguments": args}})
+            # Keep the id: strict endpoints (NIM, vLLM, OpenAI) require it on the
+            # next turn's replay, and the agent stores it for the tool result.
+            call_id = call.get("id") or None
+            normalized = {"function": {"name": call["function"]["name"], "arguments": args}}
+            if call_id:
+                normalized["id"] = call_id
+            calls.append(normalized)
         return LLMReply(
             {"role": "assistant", "content": "".join(parts), "tool_calls": calls},
             prompt_tokens,

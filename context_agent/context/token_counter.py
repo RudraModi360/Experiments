@@ -30,9 +30,11 @@ class TokenCounter:
         return n
 
     def calibrate(self, estimated: int, actual: Optional[int]) -> None:
-        """Only ever raises the scale: Ollama's prompt cache can make `actual` look too small."""
+        """Adjust scale cautiously from observed prompt tokens (ignoring cache-skewed lows)."""
         if not actual or estimated < 500:
             return
         ratio = actual / estimated
         if 1.0 < ratio <= 2.0:
             self.scale = min(1.8, self.scale * (1 + 0.3 * (ratio - 1)))
+        elif 0.70 <= ratio < 1.0 and self.scale > 1.0:
+            self.scale = max(1.0, self.scale * (1 + 0.15 * (ratio - 1)))

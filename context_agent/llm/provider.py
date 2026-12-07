@@ -21,6 +21,20 @@ GOOGLE_PROVIDERS = {
 }
 GOOGLE_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
 
+# NVIDIA's hosted NIM gateway. It is OpenAI Chat Completions end to end, so it
+# reuses the llama.cpp adapter; only the default endpoint and key differ.
+NVIDIA_PROVIDERS = {
+    "nvidia",
+    "nvidia-nim",
+    "nvidia_nim",
+    "nim",
+    "build.nvidia.com",
+}
+NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
+# Used only when nobody picked a model by name (--model / AGENT_MODEL); export
+# NVIDIA_MODEL to change it without touching the command line.
+DEFAULT_NVIDIA_MODEL = "poolside/laguna-xs-2.1"
+
 
 def google_api_key(cfg: Config) -> str:
     """Return the first configured Google AI Studio key (cfg wins)."""
@@ -35,6 +49,34 @@ def google_api_key(cfg: Config) -> str:
         if value:
             return value
     return ""
+
+
+def nvidia_api_key(cfg: Config) -> str:
+    """Return the first configured NVIDIA key (cfg wins)."""
+    if cfg.api_key:
+        return cfg.api_key
+    for name in ("NVIDIA_API_KEY", "NVIDIA_NIM_API_KEY"):
+        value = (os.environ.get(name) or "").strip()
+        if value:
+            return value
+    return ""
+
+
+def _model_is_explicit(cfg: Config) -> bool:
+    """Whether the model was chosen on purpose rather than left at the default.
+
+    ``Config`` records the derived fields a caller pinned (num_predict, ctx ...)
+    in ``_explicit``; ``model`` joins that set when AGENT_MODEL is exported or
+    the CLI is given ``--model``. A provider default may then fill in the gap
+    without ever overriding an explicit choice.
+    """
+    return "model" in getattr(cfg, "_explicit", ()) or ()
+
+
+def nvidia_model() -> str:
+    """Model id for NVIDIA NIM when none was asked for explicitly."""
+    from_env = (os.environ.get("NVIDIA_MODEL") or "").strip()
+    return from_env or DEFAULT_NVIDIA_MODEL
 
 
 def create_llm(cfg: Config) -> Any:
@@ -60,6 +102,29 @@ def create_llm(cfg: Config) -> Any:
             api_key=api_key,
         )
         return LlamaCppLLM(google_cfg, google=True)
+    if provider in NVIDIA_PROVIDERS:
+        api_key = nvidia_api_key(cfg)
+        if not api_key:
+            raise LLMError(
+                "NVIDIA NIM needs NVIDIA_API_KEY (or --api-key / AGENT_API_KEY). "
+                "Get one at https://build.nvidia.com/."
+            )
+        if not _model_is_explicit(cfg):
+            # Nobody asked for a model by name: adopt NIM's default on the live
+            # config so the banner, /model and the session record all agree
+            # with the endpoint that was actually built.
+            cfg.model = nvidia_model()
+            cfg._explicit.add("model")
+        # Record the canonical name, not the alias typed, so the banner and
+        # /provider read the same way for "nvidia", "nim" and "nvidia-nim".
+        cfg.provider = "nvidia"
+        nvidia_cfg = replace(
+            cfg,
+            provider="nvidia",
+            base_url=cfg.base_url or NVIDIA_BASE_URL,
+            api_key=api_key,
+        )
+        return LlamaCppLLM(nvidia_cfg, label="nvidia")
     if provider in {"llama-cpp", "llamacpp"}:
         return LlamaCppLLM(cfg)
     if provider == "ollama":
@@ -68,5 +133,5 @@ def create_llm(cfg: Config) -> Any:
         return MiraiLLM(cfg)
     raise LLMError(
         f"Unknown LLM provider '{cfg.provider}'. "
-        "Use 'mirai', 'ollama', 'llama-cpp', or 'google'."
+        "Use 'mirai', 'ollama', 'llama-cpp', 'google', or 'nvidia'."
     )

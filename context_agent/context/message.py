@@ -7,10 +7,10 @@ from typing import Any, Dict, List, Tuple
 
 def public_message(m: Dict[str, Any]) -> Dict[str, Any]:
     out = dict(m)
-    # The trace keeps the reasoning (it explains why a call was made), but the
-    # full raw tool payload is dropped: it lives in spill/ files instead.
+    # The trace keeps the reasoning (it explains why a call was made), but raw
+    # oversized in-memory backups are dropped: full payloads live in spill/ or transcript.jsonl.
     if "_meta" in out:
-        out["_meta"] = {k: v for k, v in out["_meta"].items() if k != "full"}
+        out["_meta"] = {k: v for k, v in out["_meta"].items() if k not in ("full", "full_args")}
     return out
 
 

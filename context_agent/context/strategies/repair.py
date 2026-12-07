@@ -21,18 +21,42 @@ class RepairStrategy:
                 i += 1
                 continue
             if m["role"] == "assistant" and m.get("tool_calls"):
-                n = len(m["tool_calls"])
-                results, j = [], i + 1
-                while j < len(h) and h[j]["role"] == "tool" and len(results) < n:
-                    results.append(h[j])
+                calls = m["tool_calls"]
+                n = len(calls)
+                raw_results, j = [], i + 1
+                while j < len(h) and h[j]["role"] == "tool" and len(raw_results) < n:
+                    raw_results.append(h[j])
                     j += 1
+                by_id: Dict[str, Dict[str, Any]] = {}
+                unkeyed: List[Dict[str, Any]] = []
+                for res in raw_results:
+                    rid = res.get("tool_call_id") or (res.get("_meta") or {}).get("tool_call_id")
+                    if rid and rid not in by_id:
+                        by_id[str(rid)] = res
+                    else:
+                        unkeyed.append(res)
                 fixed.append(m)
-                fixed += results
-                for k in range(len(results), n):
-                    name = m["tool_calls"][k]["function"]["name"]
-                    fixed.append({"role": "tool", "tool_name": name, "_meta": {"tool": name, "stubbed": True},
-                                  "content": f"[no result: this call did not finish ({note or 'interrupted'})]"})
+                aligned: List[Dict[str, Any]] = []
+                for call in calls:
+                    cid = call.get("id")
+                    if cid and str(cid) in by_id:
+                        aligned.append(by_id.pop(str(cid)))
+                    elif unkeyed:
+                        aligned.append(unkeyed.pop(0))
+                    elif by_id:
+                        _, fallback = by_id.popitem()
+                        aligned.append(fallback)
+                    else:
+                        name = call["function"]["name"]
+                        stub_meta: Dict[str, Any] = {"tool": name, "stubbed": True}
+                        if cid:
+                            stub_meta["tool_call_id"] = cid
+                        aligned.append({"role": "tool", "tool_name": name, "_meta": stub_meta,
+                                        "content": f"[no result: this call did not finish ({note or 'interrupted'})]"})
+                        changed += 1
+                if len(aligned) == len(raw_results) and any(a is not b for a, b in zip(aligned, raw_results)):
                     changed += 1
+                fixed.extend(aligned)
                 i = j
                 continue
             if m["role"] == "assistant" and not (m.get("content") or "").strip():

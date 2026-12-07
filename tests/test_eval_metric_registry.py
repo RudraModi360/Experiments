@@ -105,7 +105,10 @@ def test_every_buildable_metric_has_a_default_threshold():
 # ------------------------------------------------------------------ helpers
 def _stub_case(name: str):
     """A real case with its metric list narrowed to exactly one key."""
-    case = load_case(REPO_ROOT / "tests/evals/cases/ctx-config-migration-drift-108/case.toml")
+    cases = discover_cases(strict=False)
+    if not cases:
+        raise AssertionError("no discovered cases available for the metric-registry test")
+    case = cases[0]
     case.metrics.use = [name]
     case.metrics.disable = []
     case.metrics.profile = "none"

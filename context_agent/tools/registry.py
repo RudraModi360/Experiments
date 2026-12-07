@@ -32,7 +32,7 @@ class Toolbox:
         self.filesystem = FileSystemTools(self.context)
         self.search = SearchTools(self.context)
         self.web = WebTools(self.context, self.filesystem)
-        self.memory = MemoryTools(cfg, state)
+        self.memory = MemoryTools(cfg, state, store)
         self.schemas = TOOL_SPECS
         self._cap = cfg.max_tool_chars
         self._params = {s["function"]["name"]: s["function"]["parameters"] for s in TOOL_SPECS}
@@ -44,6 +44,7 @@ class Toolbox:
             "list_files": self.search.list_files,
             "web_search": self.web.web_search, "fetch_url": self.web.fetch_url,
             "update_plan": self.memory.update_plan, "save_note": self.memory.save_note,
+            "search_history": self.memory.search_history, "read_history": self.memory.read_history,
         }
 
     # ------------------------------------------------------------------ dispatch
@@ -88,8 +89,12 @@ class Toolbox:
         if kind == "integer":
             if isinstance(value, (bool, int, float)):
                 return int(value)
-            if isinstance(value, str) and re.fullmatch(r"-?\d+", value.strip()):
-                return int(value)
+            if isinstance(value, str):
+                stripped = value.strip()
+                if key == "start_turn":
+                    stripped = re.sub(r"^[Tt#]+", "", stripped)
+                if re.fullmatch(r"-?\d+", stripped):
+                    return int(stripped)
             raise ToolError(f"argument '{key}' must be an integer")
         if kind == "boolean":
             if isinstance(value, bool):

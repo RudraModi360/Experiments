@@ -23,7 +23,8 @@ from .utilities.formatting import dim, format_stats, format_tool_stats, hint
 HELP = """Commands
   /help                 show this help
   /model [NAME]         show the model, or switch to NAME
-  /provider [NAME]      show the provider, or switch (mirai/uzu, ollama, llama-cpp, google)
+  /provider [NAME]      show the provider, or switch (mirai/uzu, ollama, llama-cpp, google, nvidia)
+  /provider NAME:MODEL  switch provider and model in one step (e.g. /provider nvidia:poolside/laguna-xs-2.1)
   /sessions             list previous sessions grouped by day
   /resume <id|#>        resume a previous session (see /sessions)
   /new                  start a fresh session (/clear, /reset)
@@ -189,10 +190,12 @@ def _handle_command(agent: IntelligentAgent, text: str,
         return True, False
     if cmd == "/provider":
         if not arg:
-            print(f"provider={agent.cfg.provider}  (use /provider NAME to switch)")
+            print(f"provider={agent.cfg.provider}  (use /provider NAME[:MODEL] to switch)")
             return True, False
+        # Same syntax the eval harness uses for its serving chain: NAME[:MODEL]
+        provider, _, model = arg.partition(":")
         try:
-            print(agent.switch_provider(arg))
+            print(agent.switch_provider(provider, model or None))
         except LLMError as exc:
             print(f"Could not switch provider: {exc}")
         return True, False
@@ -235,6 +238,8 @@ def _banner(cfg: Config, agent: IntelligentAgent) -> None:
         provider_detail += f" endpoint={cfg.base_url or 'http://127.0.0.1:8080/v1'}"
     elif cfg.provider == "google":
         provider_detail += f" endpoint={cfg.base_url or 'Google AI Studio'}"
+    elif cfg.provider == "nvidia":
+        provider_detail += f" endpoint={cfg.base_url or 'https://integrate.api.nvidia.com/v1'}"
     print("Intelligent Agent v2 - type /help for commands, /quit to exit.")
     print(f"model={cfg.model} num_ctx={cfg.num_ctx} num_predict={cfg.num_predict}"
           f"{provider_detail} session={agent.store.sid}")
@@ -249,10 +254,15 @@ def main() -> None:
     parser.add_argument("--num-ctx", type=int, help="override the model context window")
     parser.add_argument("--num-predict", type=int, help="override the reply token budget")
     parser.add_argument("--provider",
-                        choices=["mirai", "uzu", "ollama", "llama-cpp", "google", "gemini"],
-                        help="LLM provider")
-    parser.add_argument("--endpoint", help="llama.cpp or OpenAI-compatible base URL")
-    parser.add_argument("--api-key", help="API key for llama.cpp or Google AI Studio")
+                        choices=["mirai", "uzu", "ollama", "llama-cpp", "google", "gemini",
+                                 "nvidia", "nvidia-nim", "nim"],
+                        help="LLM provider (nvidia = NVIDIA NIM, https://integrate.api.nvidia.com/v1)")
+    parser.add_argument("--endpoint",
+                        help="base URL for llama.cpp, Google AI Studio, NVIDIA NIM or any "
+                             "OpenAI-compatible endpoint")
+    parser.add_argument("--api-key",
+                        help="API key for llama.cpp, Google AI Studio or NVIDIA NIM "
+                             "(defaults to NVIDIA_API_KEY / NVIDIA_NIM_API_KEY on nvidia)")
     parser.add_argument("--quiet", action="store_true",
                         help="hide [ctx:...] trace lines (tool calls and context passes stay visible)")
     parser.add_argument("--no-tools", action="store_true", help="hide tool calls and result previews")
@@ -264,6 +274,9 @@ def main() -> None:
     cfg = Config()
     if args.model:
         cfg.model = args.model
+        # Record it as chosen, so a provider with its own default model
+        # (NVIDIA NIM) keeps this one instead of substituting its own.
+        cfg._explicit.add("model")
     if args.num_ctx:
         cfg.num_ctx = args.num_ctx
         # Recompute the budgets derived from the window (max_tool_chars,

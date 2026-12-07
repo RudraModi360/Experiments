@@ -32,10 +32,17 @@ class ToolExecutionContext:
         if not path or not path.strip():
             raise ToolError("empty path")
         raw = path.strip()
-        if raw.startswith("spill/") or raw.startswith("spill" + os.sep):
-            local = os.path.abspath(raw)
-            if not os.path.exists(local):
-                return os.path.abspath(os.path.join(self.store.spill_dir, raw[len("spill/"):]))
+        # Handle relative 'spill/...', './spill/...', or hallucinated '/workspace/spill/...' paths
+        norm = raw.replace("\\", "/")
+        for prefix in ("spill/", "./spill/", "/workspace/spill/"):
+            if norm.startswith(prefix):
+                rel = norm[len(prefix):].lstrip("/")
+                if not norm.startswith("/workspace/"):
+                    local = os.path.abspath(norm)
+                    if os.path.exists(local):
+                        return local
+                if rel and ".." not in rel.split("/"):
+                    return os.path.abspath(os.path.join(self.store.spill_dir, rel))
         return os.path.abspath(os.path.expanduser(raw))
 
     def is_spill(self, path: str) -> bool:

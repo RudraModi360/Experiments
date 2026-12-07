@@ -99,6 +99,36 @@ def _parse_text_tool_calls(text: str) -> tuple[str, list[dict[str, Any]]]:
     return re.sub(r"\n{3,}", "\n\n", cleaned).strip(), calls
 
 
+# A reply whose only content is "let me do X" is a model describing its next
+# step instead of calling the tool that performs it. Those turns end at the
+# agent's turn boundary and leave the task half-done, so the agent nudges for
+# the call. The bar is deliberately high: an explicit announcement of an
+# imminent action, at the start of a sentence.
+_NEXT_STEP_RE = re.compile(
+    r"(?:^|[\n.!?]\s*)"
+    # an optional qualifier: "Now", "Next,", "First,"
+    r"(?:(?:now|next|first)\s*,?\s+)?"
+    # the announcement itself
+    r"(?:let\s+me|let's|let\s+us|i(?:['’]\s*ll|\s+will)|(?:i\s+am|we\s+are)\s+going\s+to)\s+"
+    # sometimes both appear: "Next, I'll now run ..."
+    r"(?:(?:now|next|first)\s*,?\s+)?"
+    r"(?:write|create|check|run|read|install|build|scaffold|update|start|look|verify|"
+    r"set\s+up|add|try|execute|generate|modify|delete|move|copy|fetch|search|inspect|"
+    r"explore|open|save|edit|test|configure|implement|continue|pull|clean)\b",
+    re.IGNORECASE,
+)
+# How many times one turn may be nudged before the text is accepted as the
+# answer. Keeps a chatty model from turning this into an endless loop.
+_MAX_NARRATED_RETRIES = 2
+
+
+def _announces_next_step(text: str) -> bool:
+    """Whether a reply only announces the step it was about to take."""
+    if not text or len(text) > 400:
+        return False
+    return bool(_NEXT_STEP_RE.search(text))
+
+
 class IntelligentAgent:
     def __init__(self, cfg: Optional[Config] = None, llm: Any = None, resume: Optional[str] = None):
         self.cfg = cfg or Config()
@@ -160,6 +190,7 @@ class IntelligentAgent:
         self.ctx.telemetry.reset()
         self.state.reset()
         self.files.reset()
+        self.tools.memory.set_turn_start_seq(None)
         self._loop_stop = False
         self.store.new_session()
         self._save()
@@ -173,6 +204,8 @@ class IntelligentAgent:
         if not self._restore():
             return f"Session '{sid}' has no restorable state."
         self.ctx.force_compact = False
+        self.ctx.active_turn_start_seq = None
+        self.tools.memory.set_turn_start_seq(None)
         self._loop_stop = False
         self.ctx.repair("resumed")
         self._save()
@@ -204,6 +237,9 @@ class IntelligentAgent:
             self.cfg.provider = provider
         if model:
             self.cfg.model = model
+            # Remember the choice: a provider that carries its own default model
+            # (NVIDIA NIM) must not overwrite it on the next rebuild.
+            self.cfg._explicit.add("model")
         try:
             new = create_llm(self.cfg)
         except Exception:
@@ -271,8 +307,8 @@ class IntelligentAgent:
                  + (f" | last actual {fmt_tokens(actual)}" if actual else "")
                  + f" | headroom {fmt_tokens(max(0, lim.prompt_limit - view))}"),
                 (f"messages {len(self.ctx.history)} | tool results {tool_msgs} ({stubbed} stubbed, {cleared} cleared) | "
-                 f"summary {len(self.state.summary)} chars | notes {len(self.state.notes)} | "
-                 f"saved outputs {len(self.state.saved)}"),
+                 f"summary {len(self.state.summary)} chars | episodic {len(self.state.episodic)} | "
+                 f"notes {len(self.state.notes)} | saved outputs {len(self.state.saved)}"),
                 f"maintenance {self.ctx.telemetry.summary()}",
             ]
             recent = self.ctx.telemetry.recent(6)
@@ -314,25 +350,49 @@ class IntelligentAgent:
             self.ctx.repair("internal error")
             self._save()
             return f"Internal error ({type(exc).__name__}): {exc}\nContext is intact; you can continue."
+        finally:
+            self.ctx.active_turn_start_seq = None
+            self.tools.memory.set_turn_start_seq(None)
 
-    _BOOKKEEPING_TOOLS = frozenset({"update_plan", "save_note"})
+    _BOOKKEEPING_TOOLS = frozenset({"update_plan", "save_note", "search_history", "read_history"})
     _MAX_FREE_BOOKKEEPING = 6
 
     def _start_turn(self, text: str) -> None:
         self.ctx.repair()
         self.ctx.view.refresh_workspace()
+        turn_seq = self.store.transcript_count() + 1
+        self.ctx.active_turn_start_seq = turn_seq
+        self.tools.memory.set_turn_start_seq(turn_seq)
+        self.ctx.view.history_tools = any(
+            ((s or {}).get("function") or {}).get("name") in ("search_history", "read_history")
+            for s in self.tools.schemas
+        )
         lim = self.ctx.limits()
-        if self.counter.text(text) > int(lim.prompt_limit * self.cfg.max_user_ratio):
-            path = self.tools._save_spill("user_message", text)
+        raw_text = text
+        self.state.current_request = clip(raw_text, 2500)
+        msg: Dict[str, Any] = {"role": "user", "content": raw_text}
+        # Persist the verbatim message in transcript.jsonl before replacing oversized live body
+        self.ctx.add(msg)
+        if self.counter.text(raw_text) > int(lim.prompt_limit * self.cfg.max_user_ratio):
+            path = self.tools._save_spill("user_message", raw_text)
             disp = self.tools.context.short_path(path)
-            self.state.add_saved(disp, f"user's long message ({len(text)} chars)")
+            self.state.add_saved(
+                disp,
+                f"user turn T{turn_seq} long message ({len(raw_text)} chars; read via read_history or read_file)",
+            )
             keep = int(lim.prompt_limit * self.cfg.max_user_ratio * 3.0)
-            text = (f"[The user's message is very long ({len(text)} chars); the full text is saved at {disp}. "
-                    f"Read it in pages with read_file or search it with search_text.]\n"
-                    + head_tail(text, int(keep * 0.7), int(keep * 0.2)))
-            self.ctx.emit("ingestion", "user_message_spilled", path=path)
-        self.state.current_request = clip(text, 2500)
-        self.ctx.add({"role": "user", "content": text})
+            salience = self.ctx.summarizer.extract_salience(
+                raw_text, role="user", turn_tag=f"T{turn_seq}", char_budget=max(500, int(keep * 0.65))
+            )
+            preview = salience or head_tail(raw_text, int(keep * 0.7), int(keep * 0.2))
+            msg["content"] = (
+                f"[The user's message is very long ({len(raw_text)} chars); full text in turn T{turn_seq} & {disp}. "
+                f"Read with read_history(start_turn={turn_seq}) or read_file('{disp}').]\n{preview}"
+            )
+            meta = msg.setdefault("_meta", {})
+            meta["full"] = raw_text
+            meta["spill"] = disp
+            self.ctx.emit("ingestion", "user_message_spilled", path=path, turn=turn_seq)
 
     @staticmethod
     def _normalize_calls(calls: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -437,7 +497,8 @@ class IntelligentAgent:
         return cached
 
     def _run_turn(self) -> str:
-        steps, empties, thinking_retries, ephemeral = 0, 0, 0, None
+        steps, free_bookkeeping, empties, thinking_retries, ephemeral = 0, 0, 0, 0, None
+        narrated = 0
         retry_budget: Optional[int] = None
         retry_effort: Optional[str] = None
         loop: Dict[str, List[Any]] = {}
@@ -509,6 +570,26 @@ class IntelligentAgent:
                     raise LLMError("the model returned empty responses after 3 attempts")
                 elif self._last_chat_streamed:
                     self.last_streamed = True
+                if (
+                    narrated < _MAX_NARRATED_RETRIES
+                    and steps < self.cfg.max_steps_per_turn
+                    and _announces_next_step(content)
+                ):
+                    # The model wrote a description of the step it was about to
+                    # take instead of calling the tool that takes it. Left alone
+                    # the turn ends here and the user has to type "continue" by
+                    # hand, which is exactly how a long task gets stuck midway.
+                    narrated += 1
+                    ephemeral = (
+                        "You described your next step instead of taking it: that "
+                        "reply contained no tool call. Emit the tool call now, in "
+                        "your first line. If the task really is finished, say so "
+                        "explicitly and give the final answer instead."
+                    )
+                    self.ctx.note("agent", "narrated_next_step", attempt=narrated,
+                                  preview=clip(content, 120))
+                    self._save()
+                    continue
                 self.ctx.add({"role": "assistant", "content": content})
                 self._save()
                 return content
@@ -519,10 +600,19 @@ class IntelligentAgent:
                 turn["reasoning"] = reply.reasoning
             self.ctx.add(turn)
             self._streamed_content = bool(content) and self._last_chat_streamed
+            prev_blocked = self.tool_stats["blocked"]
             self._execute_calls(calls, loop)
             self._save()
             if self._loop_stop:
                 return self._wrap_up("the same call kept repeating without progress")
+            if (
+                free_bookkeeping < self._MAX_FREE_BOOKKEEPING
+                and self.tool_stats["blocked"] == prev_blocked
+                and calls
+                and all(c["function"]["name"] in self._BOOKKEEPING_TOOLS for c in calls)
+            ):
+                free_bookkeeping += 1
+                steps -= 1
 
     @staticmethod
     def _truncated_nudge(num_predict: int, effort: Optional[str]) -> str:

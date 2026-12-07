@@ -57,6 +57,7 @@ class Config:
     max_unit_ratio: float = 0.30      # all results of one model step share this much of the prompt
     max_user_ratio: float = 0.25      # a user message above this is spilled to a file
     max_summary_chars: Optional[int] = None
+    max_episodic_chars: Optional[int] = None
     max_ledger_chars: Optional[int] = None
     max_notes_chars: Optional[int] = None
     max_note_chars: Optional[int] = None
@@ -106,8 +107,8 @@ class Config:
 
     _DERIVED_FIELDS = (
         "num_predict", "keep_recent_units", "max_tool_chars", "max_summary_chars",
-        "max_ledger_chars", "max_notes_chars", "max_note_chars", "max_plan_chars",
-        "summary_tokens", "read_default_lines", "file_tracker_limit",
+        "max_episodic_chars", "max_ledger_chars", "max_notes_chars", "max_note_chars",
+        "max_plan_chars", "summary_tokens", "read_default_lines", "file_tracker_limit",
         "workspace_snapshot_entries", "clear_min_chars", "clear_arg_chars",
         "max_saved_items", "max_urls_items",
     )
@@ -117,6 +118,11 @@ class Config:
         for name in self._DERIVED_FIELDS:
             if getattr(self, name) is not None:
                 self._explicit.add(name)
+        # ``model`` is not a derived field, but a provider that carries its own
+        # default model (NVIDIA NIM) needs to know the difference between
+        # "nobody said" and "the caller asked for this one".
+        if os.environ.get("AGENT_MODEL"):
+            self._explicit.add("model")
         self.apply_context_scale()
 
     def apply_context_scale(self, num_ctx: Optional[Union[int, str]] = None) -> None:
@@ -143,8 +149,9 @@ class Config:
 
         if ctx >= 262_144:
             _set("keep_recent_units", 16)
-            _set("max_summary_chars", 16_000)
-            _set("summary_tokens", 3_000)
+            _set("max_summary_chars", 12_000)
+            _set("max_episodic_chars", 10_000)
+            _set("summary_tokens", 4_000)
             _set("max_ledger_chars", 14_000)
             _set("max_notes_chars", 16_000)
             _set("max_note_chars", 1_500)
@@ -158,8 +165,9 @@ class Config:
             _set("max_urls_items", 24)
         elif ctx >= 98_304:
             _set("keep_recent_units", 8)
-            _set("max_summary_chars", 10_000)
-            _set("summary_tokens", 2_000)
+            _set("max_summary_chars", 8_000)
+            _set("max_episodic_chars", 6_000)
+            _set("summary_tokens", 2_800)
             _set("max_ledger_chars", 10_000)
             _set("max_notes_chars", 10_000)
             _set("max_note_chars", 1_200)
@@ -173,8 +181,9 @@ class Config:
             _set("max_urls_items", 20)
         elif ctx >= 24_576:
             _set("keep_recent_units", 4)
-            _set("max_summary_chars", 4_500)
-            _set("summary_tokens", 900)
+            _set("max_summary_chars", 4_000)
+            _set("max_episodic_chars", 3_500)
+            _set("summary_tokens", 1_800)
             _set("max_ledger_chars", 4_500)
             _set("max_notes_chars", 3_000)
             _set("max_note_chars", 500)
@@ -188,8 +197,9 @@ class Config:
             _set("max_urls_items", 10)
         else:
             _set("keep_recent_units", 3)
-            _set("max_summary_chars", 3_500)
-            _set("summary_tokens", 700)
+            _set("max_summary_chars", 3_000)
+            _set("max_episodic_chars", 2_500)
+            _set("summary_tokens", 1_500)
             _set("max_ledger_chars", 3_500)
             _set("max_notes_chars", 2_500)
             _set("max_note_chars", 500)

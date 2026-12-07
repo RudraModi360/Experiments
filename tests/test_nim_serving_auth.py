@@ -11,6 +11,7 @@ Run with plain ``pytest tests/test_nim_serving_auth.py``. No network needed.
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -33,7 +34,13 @@ def clean_env(monkeypatch):
     for name in ("EVAL_OPENAI_API_KEY", "EVAL_SERVING_API_KEY", "AGENT_API_KEY",
                  "EVAL_NVIDIA_API_KEY", "NVIDIA_API_KEY", "NVIDIA_NIM_API_KEY",
                  "EVAL_OPENAI_BASE_URL", "EVAL_SERVING_BASE_URL", "EVAL_OPENAI_MODEL",
-                 "EVAL_SERVING_CHAIN"):
+                 "EVAL_SERVING_CHAIN",
+                 # tests/evals/conftest.py defaults this to "1" when it is
+                 # imported (which happens on any run that collects tests/evals/),
+                 # and EVAL_SERVING_DISABLE makes serving_preflight() return
+                 # without checking anything. Delete it so the preflight tests
+                 # below actually test preflight instead of passing vacuously.
+                 "EVAL_SERVING_DISABLE"):
         monkeypatch.delenv(name, raising=False)
 
 
@@ -103,6 +110,22 @@ def test_default_is_a_single_target(monkeypatch):
 def test_preflight_catches_missing_nim_key(monkeypatch):
     monkeypatch.setenv("EVAL_OPENAI_BASE_URL", NIM_URL)
     monkeypatch.setenv("EVAL_OPENAI_MODEL", "thinkingmachines/inkling-2-small")
+    with pytest.raises(LLMError, match="NVIDIA_API_KEY"):
+        serving.serving_preflight()
+
+
+def test_preflight_is_not_disabled_by_the_evals_conftest(monkeypatch):
+    """Guard the isolation leak that broke the tests around it.
+
+    ``tests/evals/conftest.py`` defaults EVAL_SERVING_DISABLE=1, and
+    ``serving_preflight()`` returns immediately when it is set. Any run that
+    collects both ``tests/evals/`` and this file therefore made the preflight
+    tests pass vacuously. If this guard ever fails, the fixture above needs the
+    variable added back.
+    """
+    monkeypatch.setenv("EVAL_OPENAI_BASE_URL", NIM_URL)
+    monkeypatch.setenv("EVAL_OPENAI_MODEL", "thinkingmachines/inkling-2-small")
+    assert os.environ.get("EVAL_SERVING_DISABLE") is None
     with pytest.raises(LLMError, match="NVIDIA_API_KEY"):
         serving.serving_preflight()
 

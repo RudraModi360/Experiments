@@ -39,10 +39,15 @@ class ContextManager:
         self.files, self.state, self.store = files, state, store
         self.history: List[Dict[str, Any]] = []
         self.force_compact = False
+        self.active_turn_start_seq: Optional[int] = None
         self.actual_prompt_tokens: Optional[int] = None
         self.tools_tokens = int(counter.text(json.dumps(tool_schemas, ensure_ascii=False)) * 1.1)
 
-        self.view = ContextView(counter, state, files, cfg=cfg)
+        has_history_tools = any(
+            ((s or {}).get("function") or {}).get("name") in ("search_history", "read_history")
+            for s in tool_schemas
+        )
+        self.view = ContextView(counter, state, files, cfg=cfg, history_tools=has_history_tools)
         self.budget = BudgetPolicy(cfg, self.tools_tokens)
         self.trace_log = ContextTrace(cfg.verbose)
         self.trace: List[ContextTraceEvent] = self.trace_log.events
@@ -55,8 +60,14 @@ class ContextManager:
             self.note, self._save_full, on_clear_file=self.files.note_cleared, arg_limit=cfg.clear_arg_chars
         )
         self.summarizer = ContextSummarizer(cfg, llm, self.emit)
-        self.compact_strategy = CompactionStrategy(counter, state, self.view, self.summarizer, self.note)
-        self.emergency_strategy = EmergencyStrategy(self.clear_strategy, self.compact_strategy, self.view, self.note)
+        self.compact_strategy = CompactionStrategy(
+            counter, state, self.view, self.summarizer, self.note,
+            files=self.files, budget=self.budget, episodic_sink=self.store.append_episodic,
+        )
+        self.emergency_strategy = EmergencyStrategy(
+            self.clear_strategy, self.compact_strategy, self.view, self.note,
+            state=state, summarizer=self.summarizer, episodic_sink=self.store.append_episodic,
+        )
 
     # ------------------------------------------------------------------ plumbing
     def emit(self, stage: str, action: str, **details: Any) -> None:
@@ -73,11 +84,14 @@ class ContextManager:
 
     def add(self, msg: Dict[str, Any]) -> None:
         self.history.append(msg)
-        self.store.append_transcript({"ts": datetime.now().isoformat(timespec="seconds"), "msg": self.public(msg)})
+        seq = self.store.append_transcript({"ts": datetime.now().isoformat(timespec="seconds"), "msg": self.public(msg)})
+        if seq:
+            msg.setdefault("_meta", {})["seq"] = seq
 
     def reset(self) -> None:
         self.history = []
         self.force_compact = False
+        self.active_turn_start_seq = None
 
     def limits(self) -> Limits:
         return self.budget.limits()
@@ -130,7 +144,7 @@ class ContextManager:
         self.add({"role": "tool", "tool_name": name, "content": res.text, "_meta": meta})
 
     # ------------------------------------------------------------------ step 3: clear
-    def _save_full(self, tag: str, text: str) -> str:
+    def _save_full(self, tag: str, text: str, desc: Optional[str] = None) -> str:
         digest = hashlib.sha1(text.encode("utf-8", "replace")).hexdigest()[:10]
         os.makedirs(self.store.spill_dir, exist_ok=True)
         fname = f"{re.sub(r'[^A-Za-z0-9_]', '_', tag)}_{digest}.txt"
@@ -138,7 +152,7 @@ class ContextManager:
         with open(path, "w", encoding="utf-8", errors="replace") as handle:
             handle.write(text)
         alias = f"spill/{fname}"
-        self.state.add_saved(alias, f"{tag} output (cleared from context)")
+        self.state.add_saved(alias, desc or f"{tag} output (cleared from context)")
         return alias
 
     def clear_old_outputs(self, target: int, keep_units: int, min_len: Optional[int] = None,
@@ -153,14 +167,21 @@ class ContextManager:
 
     # ------------------------------------------------------------------ step 4: compact
     def compact(self, keep_tokens: int, use_llm: bool = True,
-                report: Optional[MaintainPass] = None) -> bool:
+                report: Optional[MaintainPass] = None, force_cut_active: bool = False) -> bool:
         before, messages_before = self.view_tokens(), len(self.history)
-        changed, history = self.compact_strategy.apply(self.history, keep_tokens, use_llm)
+        changed, history = self.compact_strategy.apply(
+            self.history,
+            keep_tokens,
+            use_llm,
+            protect_from_seq=self.active_turn_start_seq,
+            force_cut_active=force_cut_active,
+        )
         self.history = history
         if report is not None and changed:
+            mem_chars = len(self.state.summary) + sum(len(e.get("text") or "") for e in self.state.episodic)
             report.compressed(folded=max(0, messages_before - len(history)), kept=len(history),
                               before=before, after=self.view_tokens(),
-                              summary_chars=len(self.state.summary), llm=use_llm)
+                              summary_chars=mem_chars, llm=use_llm)
         return changed
 
     # ------------------------------------------------------------------ step 5: emergency
@@ -172,12 +193,12 @@ class ContextManager:
 
     # ------------------------------------------------------------------ orchestration
     def maintain(self) -> None:
-        """Make room in the prompt, compressing (summary) before masking (stubs).
+        """Make room in the prompt: mask bulky tool payloads before folding whole turns.
 
-        Compression preserves knowledge in SESSION MEMORY; masking only removes
-        raw tool output, which forces the agent to fetch it again.  The old
-        order (clear first) meant compaction almost never ran, so long tasks
-        turned into a clear/re-fetch loop.
+        Clearing old bulky tool outputs/args preserves ``_meta["full"]`` and
+        ``spill/`` files, keeping the conversation skeleton intact while still
+        letting later compaction summarize the full text when ``tokens`` crosses
+        ``clear_target``.
         """
         self.repair()
         self.refresh_files()
@@ -194,15 +215,16 @@ class ContextManager:
         self.note("budget", "over_trigger", tokens=tokens, trigger=lim.trigger,
                   limit=lim.prompt_limit, forced=forced)
 
-        # 1. Compress: fold the oldest whole units into the rolling summary.
-        if not self.compact(lim.keep, report=item):
-            item.skipped("nothing_to_fold")
+        # 1. Selective masking: shrink old bulky tool outputs/args first while
+        # keeping full text in _meta["full"] + spill/ and keeping turn structure.
+        if not self.clear_old_outputs(lim.clear_target, self.cfg.keep_recent_units, report=item):
+            item.skipped("nothing_to_mask")
         tokens = self.view_tokens()
 
-        # 2. Mask only as a fallback when compression could not reach the target.
-        if tokens > lim.clear_target:
-            if not self.clear_old_outputs(lim.clear_target, self.cfg.keep_recent_units, report=item):
-                item.skipped("nothing_to_mask")
+        # 2. Compress: fold oldest whole units into episodic + active summary.
+        if tokens > lim.clear_target or forced:
+            if not self.compact(lim.keep, report=item):
+                item.skipped("nothing_to_fold")
             tokens = self.view_tokens()
 
         # 3. Hard guarantee: never send a prompt above the usable window.

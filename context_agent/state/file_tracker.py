@@ -128,8 +128,8 @@ class FileTracker:
                 bits.append("CHANGED outside your edits - re-read before relying on it")
             elif rec.reads:
                 bits.append("you hold lines " + ", ".join(f"{a}-{b}" for a, b in rec.reads))
-            elif not (rec.created or rec.writes or rec.edits):
-                bits.append("no verified copy in context - re-read before relying on it")
+            else:
+                bits.append("no verified copy in context - re-read before relying on exact text")
             size = f"{rec.lines} lines" if rec.lines is not None else "size unknown"
             lines.append(clip(f"- {self._short_path(rec.path)} | v{rec.version} | {size} | " + "; ".join(bits), 220))
         return "\n".join(lines)
