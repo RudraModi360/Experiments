@@ -7,12 +7,14 @@ import re
 from typing import Any
 
 _THINK_RE = re.compile(r"<think>.*?</think>", re.S | re.I)
+_THINK_UNCLOSED_RE = re.compile(r"<think>.*$", re.S | re.I)
 
 
 def strip_think(text: str) -> str:
     text = _THINK_RE.sub("", text or "")
     if "</think>" in text.lower():
         text = re.split(r"</think>", text, flags=re.I)[-1]
+    text = _THINK_UNCLOSED_RE.sub("", text)
     return text.strip()
 
 

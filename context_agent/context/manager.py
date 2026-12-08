@@ -119,8 +119,14 @@ class ContextManager:
         return message_units(self.history)
 
     # ------------------------------------------------------------------ freshness
-    def mark_stale(self, key: str, version: str) -> int:
-        return self.freshness_strategy.mark_stale(self.history, key, version)
+    def mark_stale(self, key: str, version: str, edit_span: Optional[List[int]] = None) -> int:
+        return self.freshness_strategy.mark_stale(
+            self.history,
+            key,
+            version,
+            edit_span=edit_span,
+            on_stub=self.files.bump_eviction,
+        )
 
     def refresh_files(self) -> None:
         self.freshness_strategy.refresh(self.files, self.history)
@@ -136,10 +142,10 @@ class ContextManager:
         if call_id:
             meta["tool_call_id"] = call_id
         # Any tool that reports a new file version (including edit_file) makes
-        # older reads of that file stale. The strategy only stubs read-type
+        # affected reads of that file stale. The strategy only stubs read-type
         # messages, so the write/edit result itself is left intact.
         if meta.get("path") and meta.get("version"):
-            self.mark_stale(meta["path"], meta["version"])
+            self.mark_stale(meta["path"], meta["version"], edit_span=meta.get("edit_span"))
         self.dedupe_strategy.apply(self.history, name, meta)
         self.add({"role": "tool", "tool_name": name, "content": res.text, "_meta": meta})
 

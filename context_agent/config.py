@@ -75,6 +75,7 @@ class Config:
     max_steps_per_turn: int = 25
     loop_warn: int = 3
     loop_stop: int = 5
+    raise_on_llm_error: bool = False
 
     # --- reasoning models (Qwen3.x via Splash / llama.cpp / vLLM) ---
     # How much chain-of-thought an assistant message echoes back on the next

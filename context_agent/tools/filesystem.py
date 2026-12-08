@@ -191,6 +191,10 @@ class FileSystemTools:
         pieces.append(text[cursor:])
         updated = "".join(pieces)
         first_line = text.count("\n", 0, chosen[0][0]) + 1
+        last_replaced_line = text.count("\n", 0, chosen[0][1]) + 1
+        old_span_lines = text[chosen[0][0]:chosen[0][1]].count("\n") + 1
+        new_span_lines = new.count("\n") + 1
+        line_delta = new_span_lines - old_span_lines
 
         atomic_write_bytes(p, encode_text_file(updated, newline, bom))
         version = file_version(p) or ""
@@ -205,6 +209,9 @@ class FileSystemTools:
         snippet = "\n".join(f"{i}| {clip(new_lines[i - 1], 200)}" for i in range(lo, hi + 1))
         if full_hi > hi:
             snippet += f"\n... (+{full_hi - hi} more edited lines through line {full_hi})"
+        meta: Dict[str, Any] = {"path": path_key(p), "display": disp, "version": version}
+        if len(chosen) == 1:
+            meta["edit_span"] = [first_line, last_replaced_line, line_delta]
         return ToolResult(f"{warn}Edited {disp}: replaced {len(chosen)} occurrence(s), first at line {first_line}. "
                           f"New version {version}, {total} lines. Result around the change:\n{snippet}",
-                          meta={"path": path_key(p), "display": disp, "version": version}, capped=True)
+                          meta=meta, capped=True)

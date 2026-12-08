@@ -107,26 +107,38 @@ def _parse_text_tool_calls(text: str) -> tuple[str, list[dict[str, Any]]]:
 _NEXT_STEP_RE = re.compile(
     r"(?:^|[\n.!?]\s*)"
     # an optional qualifier: "Now", "Next,", "First,"
-    r"(?:(?:now|next|first)\s*,?\s+)?"
+    r"(?:(?:now|next|first|then|also|just|briefly|quickly)\s*,?\s+){0,2}"
     # the announcement itself
     r"(?:let\s+me|let's|let\s+us|i(?:['’]\s*ll|\s+will)|(?:i\s+am|we\s+are)\s+going\s+to)\s+"
-    # sometimes both appear: "Next, I'll now run ..."
-    r"(?:(?:now|next|first)\s*,?\s+)?"
+    # sometimes adverbs appear after "let me": "Let me also verify ...", "Next, I'll now run ..."
+    r"(?:(?:now|next|first|then|also|just|briefly|quickly)\s*,?\s+){0,2}"
     r"(?:write|create|check|run|read|install|build|scaffold|update|start|look|verify|"
     r"set\s+up|add|try|execute|generate|modify|delete|move|copy|fetch|search|inspect|"
     r"explore|open|save|edit|test|configure|implement|continue|pull|clean)\b",
     re.IGNORECASE,
 )
-# How many times one turn may be nudged before the text is accepted as the
-# answer. Keeps a chatty model from turning this into an endless loop.
+# How many consecutive times one turn may be nudged before the text is accepted
+# as the answer. Keeps a chatty model from turning this into an endless loop.
 _MAX_NARRATED_RETRIES = 2
 
 
 def _announces_next_step(text: str) -> bool:
-    """Whether a reply only announces the step it was about to take."""
-    if not text or len(text) > 400:
+    """Whether a reply only announces or ends by announcing the step it was about to take."""
+    stripped = (text or "").strip()
+    if not stripped:
         return False
-    return bool(_NEXT_STEP_RE.search(text))
+    if len(stripped) <= 400:
+        return bool(_NEXT_STEP_RE.search(stripped))
+    if len(stripped) > 2000:
+        return False
+    lines = [ln.strip() for ln in stripped.splitlines() if ln.strip()]
+    tail = lines[-1] if lines else ""
+    if len(tail) > 350:
+        parts = re.split(r"(?<=[.!?])\s+", tail)
+        tail = parts[-1].strip() if parts else ""
+    if not tail or len(tail) > 350:
+        return False
+    return bool(_NEXT_STEP_RE.search(tail))
 
 
 class IntelligentAgent:
@@ -149,6 +161,7 @@ class IntelligentAgent:
         self._streamed_content = False
         self.last_streamed = False
         self.last_stats: Optional[Dict[str, Any]] = None
+        self.last_error: Optional[str] = None
         self.tool_stats: Dict[str, int] = {"calls": 0, "ok": 0, "failed": 0, "blocked": 0}
         # Which optional chat() kwargs the active adapter declares.
         self._llm_capabilities: Dict[str, bool] = {}
@@ -328,6 +341,7 @@ class IntelligentAgent:
         self._on_stats = on_stats
         self.last_streamed = False
         self.last_stats = None
+        self.last_error = None
         user_input = (user_input or "").strip()
         if not user_input:
             return ""
@@ -343,10 +357,14 @@ class IntelligentAgent:
             self._save()
             return "Interrupted. Context is intact - say 'continue' to resume or give a new instruction."
         except LLMError as exc:
+            self.last_error = str(exc)
             self.ctx.repair("model call failed")
             self._save()
+            if self.cfg.raise_on_llm_error:
+                raise
             return f"Model error: {exc}\nYour request is kept in context; say 'continue' to retry."
         except Exception as exc:
+            self.last_error = f"{type(exc).__name__}: {exc}"
             self.ctx.repair("internal error")
             self._save()
             return f"Internal error ({type(exc).__name__}): {exc}\nContext is intact; you can continue."
@@ -503,116 +521,155 @@ class IntelligentAgent:
         retry_effort: Optional[str] = None
         loop: Dict[str, List[Any]] = {}
         self._loop_stop = False
-        while True:
-            if steps >= self.cfg.max_steps_per_turn:
-                return self._wrap_up("step limit reached")
-            steps += 1
-            self.state.step = steps
-            self.state.max_steps = self.cfg.max_steps_per_turn
-            self.ctx.maintain()
-            view = self.ctx.build_view(ephemeral)
-            ephemeral = None
-            estimated = sum(self.counter.message(m) for m in view)
-            reply = self._chat(view, self.tools.schemas,
-                               num_predict=retry_budget, reasoning=retry_effort)
-            retry_budget = retry_effort = None  # one-shot, only for the retry attempt
-            self._record_stats(reply)
-            self._after_reply(estimated, reply)
-            self.last_reasoning = reply.reasoning
-            content = strip_think(reply.message.get("content") or "")
-            calls = self._normalize_calls(reply.message.get("tool_calls") or [])
-            if not calls and content:
-                # Recover tool calls rendered as text by GGUF chat templates.
-                content, calls = _parse_text_tool_calls(content)
-            if not calls:
-                if not content:
-                    empties += 1
-                    if reply.reasoning_only or reply.is_truncated:
-                        # The model was mid-thought: it was truncated, not blank.
-                        # Re-ask with a bigger budget and a capped effort before
-                        # treating this as an infrastructure failure.
+        try:
+            while True:
+                if steps >= self.cfg.max_steps_per_turn:
+                    return self._wrap_up("step limit reached")
+                steps += 1
+                self.state.step = steps
+                self.state.max_steps = self.cfg.max_steps_per_turn
+                self.ctx.maintain()
+                view = self.ctx.build_view(ephemeral)
+                ephemeral = None
+                estimated = sum(self.counter.message(m) for m in view)
+                reply = self._chat(view, self.tools.schemas,
+                                   num_predict=retry_budget, reasoning=retry_effort)
+                retry_budget = retry_effort = None  # one-shot, only for the retry attempt
+                self._record_stats(reply)
+                self._after_reply(estimated, reply)
+                self.last_reasoning = reply.reasoning
+                content = strip_think(reply.message.get("content") or "")
+                calls = self._normalize_calls(reply.message.get("tool_calls") or [])
+                if not calls and content:
+                    # Recover tool calls rendered as text by GGUF chat templates.
+                    content, calls = _parse_text_tool_calls(content)
+                if not calls and reply.is_truncated and "<tool_call>" in content.lower():
+                    content = re.sub(r"<tool_call>.*$", "", content, flags=re.S | re.I).strip()
+                if not calls:
+                    if not content:
+                        empties += 1
+                        if reply.reasoning_only or reply.is_truncated:
+                            # The model was mid-thought: it was truncated, not blank.
+                            # Re-ask with a bigger budget and a capped effort before
+                            # treating this as an infrastructure failure.
+                            thinking_retries += 1
+                            # Never request more output tokens than the window can
+                            # hold: the retry ladder multiplies num_predict (a
+                            # quarter of the window) and used to ask for 16x the
+                            # whole window on the third attempt.
+                            retry_budget = min(
+                                int(self.cfg.num_predict
+                                    * (self.cfg.reasoning_retry_multiplier ** thinking_retries)),
+                                int(self.cfg.num_ctx),
+                            )
+                            if thinking_retries > 1:
+                                retry_effort = self.cfg.reasoning_retry_effort or None
+                            ephemeral = self._truncated_nudge(retry_budget, retry_effort)
+                            self.ctx.note(
+                                "agent", "empty_reply",
+                                attempt=empties,
+                                kind=reply.empty_kind(),
+                                finish_reason=reply.finish_reason,
+                                reasoning_tokens=reply.reasoning_tokens,
+                                reasoning_chars=len(reply.reasoning or ""),
+                                num_predict=retry_budget,
+                                reasoning_effort=retry_effort,
+                            )
+                            if thinking_retries <= self.cfg.reasoning_retry_max:
+                                continue
+                            raise LLMError(
+                                "the model returned only reasoning after "
+                                f"{thinking_retries} attempts with up to "
+                                f"{retry_budget} output tokens "
+                                f"(finish_reason={reply.finish_reason!r}, "
+                                f"reasoning_tokens={reply.reasoning_tokens}). "
+                                "Raise num_predict or cap the thinking effort."
+                            )
+                        if empties <= 2:
+                            ephemeral = ("Your last reply was empty. "
+                                          "Continue with a tool call, or give your final answer.")
+                            self.ctx.note("agent", "empty_reply_blank", attempt=empties)
+                            continue
+                        # An empty model response is an infrastructure failure, not
+                        # a quality verdict. surface it as such instead of handing
+                        # a placeholder string to the user and the judge.
+                        raise LLMError("the model returned empty responses after 3 attempts")
+                    elif self._last_chat_streamed:
+                        self.last_streamed = True
+                    if (
+                        reply.is_truncated
+                        and thinking_retries < self.cfg.reasoning_retry_max
+                        and steps < self.cfg.max_steps_per_turn
+                    ):
                         thinking_retries += 1
-                        retry_budget = int(
-                            self.cfg.num_predict
-                            * (self.cfg.reasoning_retry_multiplier ** thinking_retries)
+                        retry_budget = min(
+                            int(self.cfg.num_predict
+                                * (self.cfg.reasoning_retry_multiplier ** thinking_retries)),
+                            int(self.cfg.num_ctx),
                         )
                         if thinking_retries > 1:
                             retry_effort = self.cfg.reasoning_retry_effort or None
-                        ephemeral = self._truncated_nudge(retry_budget, retry_effort)
-                        self.ctx.note(
-                            "agent", "empty_reply",
-                            attempt=empties,
-                            kind=reply.empty_kind(),
-                            finish_reason=reply.finish_reason,
-                            reasoning_tokens=reply.reasoning_tokens,
-                            reasoning_chars=len(reply.reasoning or ""),
-                            num_predict=retry_budget,
-                            reasoning_effort=retry_effort,
+                        ephemeral = (
+                            "Your previous output was truncated before completing. "
+                            "Emit your next tool call directly in your first line, or "
+                            "give a concise complete final answer."
                         )
-                        if thinking_retries <= self.cfg.reasoning_retry_max:
-                            continue
-                        raise LLMError(
-                            "the model returned only reasoning after "
-                            f"{thinking_retries} attempts with up to "
-                            f"{retry_budget} output tokens "
-                            f"(finish_reason={reply.finish_reason!r}, "
-                            f"reasoning_tokens={reply.reasoning_tokens}). "
-                            "Raise num_predict or cap the thinking effort."
-                        )
-                    if empties <= 2:
-                        ephemeral = ("Your last reply was empty. "
-                                      "Continue with a tool call, or give your final answer.")
-                        self.ctx.note("agent", "empty_reply_blank", attempt=empties)
+                        self.ctx.note("agent", "truncated_content_retry", attempt=thinking_retries,
+                                      finish_reason=reply.finish_reason, preview=clip(content, 120))
                         continue
-                    # An empty model response is an infrastructure failure, not
-                    # a quality verdict. surface it as such instead of handing
-                    # a placeholder string to the user and the judge.
-                    raise LLMError("the model returned empty responses after 3 attempts")
-                elif self._last_chat_streamed:
-                    self.last_streamed = True
-                if (
-                    narrated < _MAX_NARRATED_RETRIES
-                    and steps < self.cfg.max_steps_per_turn
-                    and _announces_next_step(content)
-                ):
-                    # The model wrote a description of the step it was about to
-                    # take instead of calling the tool that takes it. Left alone
-                    # the turn ends here and the user has to type "continue" by
-                    # hand, which is exactly how a long task gets stuck midway.
-                    narrated += 1
-                    ephemeral = (
-                        "You described your next step instead of taking it: that "
-                        "reply contained no tool call. Emit the tool call now, in "
-                        "your first line. If the task really is finished, say so "
-                        "explicitly and give the final answer instead."
-                    )
-                    self.ctx.note("agent", "narrated_next_step", attempt=narrated,
-                                  preview=clip(content, 120))
+                    if (
+                        narrated < _MAX_NARRATED_RETRIES
+                        and steps < self.cfg.max_steps_per_turn
+                        and _announces_next_step(content)
+                    ):
+                        # The model wrote a description of the step it was about to
+                        # take instead of calling the tool that takes it. Left alone
+                        # the turn ends here and the user has to type "continue" by
+                        # hand, which is exactly how a long task gets stuck midway.
+                        narrated += 1
+                        ephemeral = (
+                            "You described your next step instead of taking it: that "
+                            "reply contained no tool call. Emit the tool call now, in "
+                            "your first line. If the task really is finished, say so "
+                            "explicitly and give the final answer instead."
+                        )
+                        self.ctx.note("agent", "narrated_next_step", attempt=narrated,
+                                      preview=clip(content, 120))
+                        self._save()
+                        continue
+                    self.ctx.add({"role": "assistant", "content": content})
                     self._save()
-                    continue
-                self.ctx.add({"role": "assistant", "content": content})
+                    return content
+                # Keep the reasoning beside the call so the next request can echo it
+                # back; reasoning-aware servers accept it and stop re-deriving it.
+                turn = {"role": "assistant", "content": content, "tool_calls": calls}
+                if reply.reasoning:
+                    turn["reasoning"] = reply.reasoning
+                self.ctx.add(turn)
+                self._streamed_content = bool(content) and self._last_chat_streamed
+                prev_calls = self.tool_stats["calls"]
+                prev_blocked = self.tool_stats["blocked"]
+                self._execute_calls(calls, loop)
                 self._save()
-                return content
-            # Keep the reasoning beside the call so the next request can echo it
-            # back; reasoning-aware servers accept it and stop re-deriving it.
-            turn = {"role": "assistant", "content": content, "tool_calls": calls}
-            if reply.reasoning:
-                turn["reasoning"] = reply.reasoning
-            self.ctx.add(turn)
-            self._streamed_content = bool(content) and self._last_chat_streamed
-            prev_blocked = self.tool_stats["blocked"]
-            self._execute_calls(calls, loop)
-            self._save()
-            if self._loop_stop:
-                return self._wrap_up("the same call kept repeating without progress")
-            if (
-                free_bookkeeping < self._MAX_FREE_BOOKKEEPING
-                and self.tool_stats["blocked"] == prev_blocked
-                and calls
-                and all(c["function"]["name"] in self._BOOKKEEPING_TOOLS for c in calls)
-            ):
-                free_bookkeeping += 1
-                steps -= 1
+                if self._loop_stop:
+                    return self._wrap_up("the same call kept repeating without progress")
+                ran_calls = self.tool_stats["calls"] - prev_calls
+                newly_blocked = self.tool_stats["blocked"] - prev_blocked
+                if ran_calls > newly_blocked:
+                    narrated = 0
+                    empties = 0
+                    thinking_retries = 0
+                if (
+                    free_bookkeeping < self._MAX_FREE_BOOKKEEPING
+                    and self.tool_stats["blocked"] == prev_blocked
+                    and calls
+                    and all(c["function"]["name"] in self._BOOKKEEPING_TOOLS for c in calls)
+                ):
+                    free_bookkeeping += 1
+                    steps -= 1
+        finally:
+            if self.last_stats is not None:
+                self.last_stats["agent_steps"] = steps
 
     @staticmethod
     def _truncated_nudge(num_predict: int, effort: Optional[str]) -> str:
@@ -710,9 +767,17 @@ class IntelligentAgent:
                 loop.clear()
             key = self._loop_key(name, args)
             digest = self._result_digest(name, res.text)
-            count, last = loop.get(key, [0, None])
+            epoch = (
+                self.files.eviction_epoch(str(args.get("path")))
+                if name == "read_file" and isinstance(args, dict) and args.get("path")
+                else 0
+            )
+            entry = loop.get(key)
+            if entry and len(entry) >= 3 and entry[2] != epoch:
+                entry = None
+            count, last = (entry[0], entry[1]) if entry else (0, None)
             count = count + 1 if last == digest else 1
-            loop[key] = [count, digest]
+            loop[key] = [count, digest, epoch]
             blocked = count >= self.cfg.loop_warn
             if blocked:
                 res.ok = False

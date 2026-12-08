@@ -28,9 +28,25 @@ class FileRecord:
 class FileTracker:
     def __init__(self) -> None:
         self.records: Dict[str, FileRecord] = {}
+        self.clear_epochs: Dict[str, int] = {}
 
     def reset(self) -> None:
         self.records.clear()
+        self.clear_epochs.clear()
+
+    def _canonical_key(self, path_or_key: str) -> str:
+        if path_or_key in self.records or path_or_key in self.clear_epochs:
+            return path_or_key
+        return path_key(path_or_key)
+
+    def eviction_epoch(self, path_or_key: str) -> int:
+        return self.clear_epochs.get(self._canonical_key(path_or_key), 0)
+
+    def bump_eviction(self, path_or_key: str) -> int:
+        key = self._canonical_key(path_or_key)
+        epoch = self.clear_epochs.get(key, 0) + 1
+        self.clear_epochs[key] = epoch
+        return epoch
 
     def get(self, path: str) -> Optional[FileRecord]:
         return self.records.get(path_key(path))
@@ -80,9 +96,11 @@ class FileTracker:
 
     def note_cleared(self, path_or_key: str) -> None:
         """Clear tracked read ranges when a read_file message is evicted from context."""
-        rec = self.records.get(path_or_key) or self.records.get(path_key(path_or_key))
+        key = self._canonical_key(path_or_key)
+        rec = self.records.get(key)
         if rec is not None:
             rec.reads = []
+        self.bump_eviction(key)
 
     def refresh(self) -> List[Tuple[str, str]]:
         """Detect changes made outside the agent. Returns [(key, new_version_or_'deleted')]."""

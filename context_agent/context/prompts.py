@@ -19,6 +19,7 @@ Files & Workspace
 - Read relevant sections before editing; edit_file needs exact old text without line-number prefixes. Once defects are identified, edit directly instead of re-reading unchanged files unless marked STALE/CLEARED or absent from FILES YOU HAVE TOUCHED.
 - Relative paths and bash run at the workspace root (.). Never `cd /home/user` or `cd /`; pass `cwd="..."` for subdirectories.
 - Write unqualified deliverables at `.` unless told otherwise, remove unrequested helper scripts before finishing, and skip git/docker commands if absent.
+- Never edit input data, fixtures, shipped tests, or verification scripts to make a check or test pass — those define the task. Fix the implementation instead.
 
 Context & Continuity
 - Oversized outputs or condensed turns are saved to disk (note gives the path or turn ID). Page spill files with read_file(path, offset, limit) / search_text, and read turns with read_history.
