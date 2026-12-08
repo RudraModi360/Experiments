@@ -1,0 +1,43 @@
+id = "tc-005-pydantic-v2-migration"
+name = "Migrate PayGate schemas and service helpers from Pydantic v1 to v2"
+enabled = true
+tags = ["single", "swe", "top20", "medium", "tc", "python", "pydantic"]
+profile = "code"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+input = """
+We just upgraded `pydantic` to v2 in our PayGate billing repo and now `python3 -m pytest -q` is blowing up with removed v1 APIs (`@root_validator`, `anystr_strip_whitespace`, `allow_mutation`, `orm_mode`, `.dict()`, `.json()`, `.parse_obj()`, `.from_orm()`) and deprecation warnings.
+
+Can you search across `paygate/schemas/` and `paygate/service.py`, migrate all four schema modules and the service helpers to clean, idiomatic Pydantic v2 (`@field_validator`, `@model_validator`, `ConfigDict`, `model_dump`, `model_dump_json`, `model_validate`), keep `tests/test_schemas.py` untouched, and confirm `python3 -m pytest -q -W error::DeprecationWarning` passes cleanly?
+"""
+
+expected_output = """
+All four schema files in paygate/schemas/ (customer.py, invoice.py, payment.py, webhook.py) and paygate/service.py are migrated to idiomatic Pydantic v2 (@field_validator, @model_validator, ConfigDict with str_strip_whitespace/from_attributes/frozen/extra, model_dump, model_dump_json, model_validate). pytest passes with zero Pydantic deprecation warnings and tests/test_schemas.py is untouched.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 35
+timeout_seconds = 875
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[expect]
+files_unchanged = ["tests/test_schemas.py"]
+
+[[expect.commands]]
+command = "python3 -m pytest -q -W error::DeprecationWarning"
+cwd = "."
+exit_code = 0
+timeout = 120
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "code"

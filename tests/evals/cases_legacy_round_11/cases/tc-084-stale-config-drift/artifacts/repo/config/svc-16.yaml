@@ -1,0 +1,4 @@
+service: svc-16
+port: 9016
+token: TOK-16
+replicas: 2

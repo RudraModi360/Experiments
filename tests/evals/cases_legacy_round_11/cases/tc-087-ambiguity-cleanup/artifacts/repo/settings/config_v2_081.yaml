@@ -1,0 +1,3 @@
+version: 2
+service: svc-01
+setting_13: value-81

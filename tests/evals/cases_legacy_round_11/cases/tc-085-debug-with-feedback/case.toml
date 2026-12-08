@@ -1,0 +1,53 @@
+id = "tc-085-debug-with-feedback"
+name = "Interactive debugging: misleading symptom, then the real traceback"
+enabled = true
+tags = ["multiturn", "memory", "debug", "hard", "tc", "ctx24k"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 investigates a misleading empty-report symptom without editing; turn 2 supplies a real failing output pointing at a dropped row; turn 3 the agent fixes all three planted root causes (ingestion off-by-one, validation boundary, aggregation ordering) so the shipped suite passes.
+"""
+
+[[turns]]
+role = "user"
+content = """
+The nightly report is "empty" for one tenant and nobody knows why. Investigate `svc/` and `data/regions.csv`, state your hypothesis in chat, and DO NOT change any file yet.
+Context budget: one 24k window across this whole conversation.
+"""
+
+[[turns]]
+role = "user"
+content = """
+New evidence from the user: `test_no_rows_dropped` fails with "expected 5 rows, got 4". The empty-report symptom was a red herring. Revise your hypothesis; still do not edit files.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Fix the real root causes in `svc/` only, keep the shipped tests untouched, run `python3 -m pytest -q`, and report the exact changes.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 80
+timeout_seconds = 5400
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.commands]]
+command = "python3 -m pytest -q"
+cwd = "."
+exit_code = 0
+timeout = 300
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

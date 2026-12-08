@@ -1,0 +1,4 @@
+service: svc-20
+port: 9020
+token: TOK-20
+replicas: 2

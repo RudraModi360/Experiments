@@ -1,0 +1,43 @@
+id = "tc-018-config-precedence-resolver"
+name = "Fix CLI > ENV > user.yaml > defaults.yaml precedence and falsy handling in config_loader"
+enabled = true
+tags = ["single", "devops", "top20", "medium", "tc", "python", "config"]
+profile = "code"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+input = """
+Users of our `syncer` CLI are filing bugs left and right: passing `--timeout 10`, `--max-retries 0`, or `--no-dry-run` on the command line gets completely ignored and overwritten by `config/defaults.yaml`, and setting `SYNCER_DRY_RUN=false` in the environment still leaves `dry_run=True`!
+
+Can you inspect `syncer/config_loader.py` and `tests/test_precedence.py`, fix the precedence order (`CLI > ENV > user.yaml > defaults.yaml`), handle falsy overrides (`0`, `False`) and `None` unset CLI args properly, parse boolean env vars accurately (`true/1/yes/on` vs `false/0/no/off`), keep `tests/test_precedence.py` untouched, and confirm `python3 -m pytest -q` passes?
+"""
+
+expected_output = """
+syncer/config_loader.py is fixed to merge layers strictly in order defaults.yaml -> user.yaml -> env -> cli_args, preserving explicit falsy values (0, False), ignoring None CLI values, and parsing boolean env vars properly. tests/test_precedence.py passes untouched.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 25
+timeout_seconds = 625
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[expect]
+files_unchanged = ["tests/test_precedence.py"]
+
+[[expect.commands]]
+command = "python3 -m pytest -q"
+cwd = "."
+exit_code = 0
+timeout = 60
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "code"

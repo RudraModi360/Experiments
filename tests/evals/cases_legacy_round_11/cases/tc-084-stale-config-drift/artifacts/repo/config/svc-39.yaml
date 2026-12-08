@@ -1,0 +1,4 @@
+service: svc-39
+port: 9039
+token: TOK-39
+replicas: 2

@@ -1,0 +1,3 @@
+version: 3
+service: svc-08
+setting_9: value-128

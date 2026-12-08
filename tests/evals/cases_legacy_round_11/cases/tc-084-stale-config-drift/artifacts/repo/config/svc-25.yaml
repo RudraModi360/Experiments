@@ -1,0 +1,4 @@
+service: svc-25
+port: 9025
+token: TOK-25
+replicas: 2

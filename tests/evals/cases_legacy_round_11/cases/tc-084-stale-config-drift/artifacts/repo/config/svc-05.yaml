@@ -1,0 +1,4 @@
+service: svc-05
+port: 9005
+token: TOK-05
+replicas: 2

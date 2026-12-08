@@ -1,0 +1,47 @@
+id = "tc-090-interrupted-refactor"
+name = "Interrupted handoff and resume on a 12-module refactor"
+enabled = true
+tags = ["multiturn", "memory", "resume", "hard", "tc", "ctx24k"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 refactors ONLY `svc/mod01.py` to the `process(value)` API and stops as instructed, leaving a note of the disk state; turn 2 resumes from disk without redoing mod01, refactors the remaining eleven modules, and the shipped tests pass.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Refactor `svc/mod01.py` to the new API: `def process(value): return value * N` (see `docs/api.md`). STOP immediately after that ONE file - do not touch mod02..mod12. Leave a `save_note` describing what is done and what remains, and report the exact state.
+Context budget: one 24k window across this whole conversation.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Continue from the CURRENT disk state (do not redo mod01). Refactor the remaining modules to `process(value)`, run `python3 -m pytest -q`, and report the final state and the count of modules converted.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 80
+timeout_seconds = 5400
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.commands]]
+command = "python3 -m pytest -q"
+cwd = "."
+exit_code = 0
+timeout = 300
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

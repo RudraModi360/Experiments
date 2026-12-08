@@ -1,0 +1,4 @@
+service: svc-33
+port: 9033
+token: TOK-33
+replicas: 2

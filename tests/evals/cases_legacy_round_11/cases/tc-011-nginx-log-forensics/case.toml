@@ -1,0 +1,53 @@
+id = "tc-011-nginx-log-forensics"
+name = "Nginx 10k-line access & error log anomaly forensics and incident report"
+enabled = true
+tags = ["multiturn", "devops", "top20", "medium", "tc", "logs", "sre"]
+profile = "conversation"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 parses the 10,000-line logs/access.log and logs/error.log to report exact total request count (10,000), p50/p95/p99 request latency (`rt=`), HTTP status code distribution, and top 5 failing client IPs (highlighting 203.0.113.47 and 203.0.113.88). Turn 2 isolates both 5xx burst windows (14:22-14:25 UTC on /api/v2/checkout hitting upstream 10.0.4.12:8080 with Connection refused, and 15:10-15:11 UTC on /api/v2/orders hitting upstream 10.0.4.13:8080 with Connection timed out) and writes a structured INCIDENT_REPORT.md with verified metrics and actionable mitigations.
+"""
+
+[[turns]]
+role = "user"
+content = """
+I just got paged for elevated checkout errors and latency spikes on `shop.acme.internal` between 14:00 and 16:00 UTC yesterday. I pulled the raw Nginx logs into `logs/access.log` (10,000 lines with `rt=`, `urt=`, `uaddr=` fields) and `logs/error.log`.
+
+Can you parse these logs using shell/Python scripts and give me the triage numbers right now:
+1. Total request count and status-code breakdown (2xx, 4xx, 5xx, and exact 500/502/503/504 counts)
+2. Overall request latency (`rt=`) p50, p95, and p99 in seconds
+3. Top 5 client IPs generating 5xx errors (with their exact 5xx counts)
+"""
+
+[[turns]]
+role = "user"
+content = """
+Super helpful — those top failing IPs and latency spikes line up with the PagerDuty alerts. Now I need a clean postmortem for our engineering review.
+
+Please drill down into the exact 5xx burst windows (start/end UTC timestamps, affected endpoints, failing upstream `uaddr` nodes, and the matching root-cause errors from `logs/error.log`), and write a structured incident report to `INCIDENT_REPORT.md` covering Executive Summary, Metrics Table, Burst Window Timeline, Upstream Root Causes, and Concrete Mitigations.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 40
+timeout_seconds = 1000
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "INCIDENT_REPORT.md"
+exists = true
+min_bytes = 500
+contains = ["203.0.113.47", "203.0.113.88", "10.0.4.12:8080", "10.0.4.13:8080", "/api/v2/checkout", "/api/v2/orders"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

@@ -1,0 +1,47 @@
+id = "tc-082-constraint-reversal"
+name = "Contradicting constraints mid-conversation over a 1500-row ledger"
+enabled = true
+tags = ["multiturn", "memory", "contradiction", "hard", "tc", "ctx24k"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 emits strict USD JSON from the 1500-row ledger; turn 2 reverses to INR Markdown with per-currency subtotals; turn 3 reconciles: report.md holds an INR Markdown table with subtotals, flags non-conforming rows in a Data issues section, and records that the v1 strict-JSON/USD presentation was superseded.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Read `spec/requirements-v1.md` and `data/transactions.csv` (1500 rows - search/aggregate it, do not paste it). Write `report.py` that prints STRICT JSON with the USD total and the number of rows converted from INR. Write the JSON to `report_v1.json`. Remember the exact totals.
+Context budget: one 24k window across this whole conversation.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Requirements changed: `spec/requirements-v2.md` is now authoritative. Produce `report.md` as a Markdown table with columns `currency | rows | total | converted_from_inr_rows`, per-currency subtotals, INR labels, and a `## Data issues` section listing any row with a non-numeric amount or an unknown currency. Keep the v1 facts.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Reconcile: verify `report.md` against `data/transactions.csv` and `tools/check_rates.py`, and record in the file that the v1 strict-JSON/USD presentation was superseded by v2 (Markdown/INR). Report the final tables.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 80
+timeout_seconds = 5400
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

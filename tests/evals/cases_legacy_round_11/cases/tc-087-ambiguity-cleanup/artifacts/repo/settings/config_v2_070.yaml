@@ -1,0 +1,3 @@
+version: 2
+service: svc-30
+setting_2: value-70

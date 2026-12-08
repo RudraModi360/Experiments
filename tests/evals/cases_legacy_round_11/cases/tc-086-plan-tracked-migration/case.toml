@@ -1,0 +1,59 @@
+id = "tc-086-plan-tracked-migration"
+name = "Four-phase migration with an accurate plan across 60 modules"
+enabled = true
+tags = ["multiturn", "memory", "plan", "hard", "tc", "ctx24k"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Across four turns the agent records a four-phase plan with `update_plan` and keeps it accurate while migrating 60 service modules from the v1 to the v2 schema: every module exposes `process(row)` using the new field names, `data/users.csv` keeps all 1500 rows, and the shipped tests pass.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Inventory `services/`, `schema_v1.json`, `schema_v2.json` and `data/users.csv`. Use `update_plan` to record the four phases (inventory, schema, code+data, verify) with counts, then complete ONLY phase 1 and report the exact module count and the field mapping.
+Context budget: one 24k window across this whole conversation.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Phase 2: write `services/schema.py` describing the v2 fields and a `migrate_row()` that maps v1 names to v2. Update the plan to mark phase 2 complete.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Phase 3: migrate ALL 60 modules to expose `process(row)` using the new field names (drop `user_id`/`amount_dollars`), keep `data/users.csv` untouched, and update the plan with the real remaining count.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Phase 4: run `python3 -m pytest -q`, fix any failure, and mark the plan complete. Report the final plan and the module count.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 80
+timeout_seconds = 5400
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.commands]]
+command = "python3 -m pytest -q"
+cwd = "."
+exit_code = 0
+timeout = 300
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

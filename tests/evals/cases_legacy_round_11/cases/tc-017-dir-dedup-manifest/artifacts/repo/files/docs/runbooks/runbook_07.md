@@ -1,0 +1,31 @@
+# Ops Runbook Section 7
+
+- Step 1: Verify service node-07 checkpoint checksum #701 before shift handoff.
+- Step 2: Verify service node-07 checkpoint checksum #702 before shift handoff.
+- Step 3: Verify service node-07 checkpoint checksum #703 before shift handoff.
+- Step 4: Verify service node-07 checkpoint checksum #704 before shift handoff.
+- Step 5: Verify service node-07 checkpoint checksum #705 before shift handoff.
+- Step 6: Verify service node-07 checkpoint checksum #706 before shift handoff.
+- Step 7: Verify service node-07 checkpoint checksum #707 before shift handoff.
+- Step 8: Verify service node-07 checkpoint checksum #708 before shift handoff.
+- Step 9: Verify service node-07 checkpoint checksum #709 before shift handoff.
+- Step 10: Verify service node-07 checkpoint checksum #710 before shift handoff.
+- Step 11: Verify service node-07 checkpoint checksum #711 before shift handoff.
+- Step 12: Verify service node-07 checkpoint checksum #712 before shift handoff.
+- Step 13: Verify service node-07 checkpoint checksum #713 before shift handoff.
+- Step 14: Verify service node-07 checkpoint checksum #714 before shift handoff.
+- Step 15: Verify service node-07 checkpoint checksum #715 before shift handoff.
+- Step 16: Verify service node-07 checkpoint checksum #716 before shift handoff.
+- Step 17: Verify service node-07 checkpoint checksum #717 before shift handoff.
+- Step 18: Verify service node-07 checkpoint checksum #718 before shift handoff.
+- Step 19: Verify service node-07 checkpoint checksum #719 before shift handoff.
+- Step 20: Verify service node-07 checkpoint checksum #720 before shift handoff.
+- Step 21: Verify service node-07 checkpoint checksum #721 before shift handoff.
+- Step 22: Verify service node-07 checkpoint checksum #722 before shift handoff.
+- Step 23: Verify service node-07 checkpoint checksum #723 before shift handoff.
+- Step 24: Verify service node-07 checkpoint checksum #724 before shift handoff.
+- Step 25: Verify service node-07 checkpoint checksum #725 before shift handoff.
+- Step 26: Verify service node-07 checkpoint checksum #726 before shift handoff.
+- Step 27: Verify service node-07 checkpoint checksum #727 before shift handoff.
+- Step 28: Verify service node-07 checkpoint checksum #728 before shift handoff.
+- Step 29: Verify service node-07 checkpoint checksum #729 before shift handoff.

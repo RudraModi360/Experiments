@@ -1,0 +1,3 @@
+version: 4
+service: svc-40
+setting_13: value-200

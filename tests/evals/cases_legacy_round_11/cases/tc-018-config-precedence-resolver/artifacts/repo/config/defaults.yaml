@@ -1,0 +1,6 @@
+endpoint: https://api.syncer.internal/v1
+timeout_seconds: 60
+max_retries: 3
+dry_run: true
+log_level: INFO
+batch_size: 100

@@ -1,0 +1,54 @@
+id = "tc-020-systemd-launchd-validator"
+name = "Static audit of systemd .service & launchd .plist files for port collisions and policy violations"
+enabled = true
+tags = ["single", "devops", "top20", "easy", "tc", "systemd", "launchd", "docs"]
+profile = "docs"
+difficulty = "easy"
+grounding = "tool_outputs"
+
+input = """
+We're about to roll out 4 internal daemon definitions (`units/auth-api.service`, `units/worker-queue.service`, `units/com.acme.metrics.plist`, and `units/com.acme.scheduler.plist`) across our staging servers, and I want a careful static review before we deploy them.
+
+Please read all 4 unit/plist files along with `ports_registry.json` and `deployment_policy.md`, and write a clear, actionable `VALIDATION_REPORT.md` (do NOT modify the unit files yet) that lists:
+- Every port collision or unregistered port mismatch (with assigned port vs configured port)
+- Every invalid binary or log path
+- Every non-compliant user account
+- Every missing or disabled restart / KeepAlive policy
+- Exact recommended fixes per file
+"""
+
+expected_output = """
+VALIDATION_REPORT.md accurately identifies every violation across all 4 unit/plist files without modifying them: auth-api.service runs as root and uses unregistered port 8088 instead of 8081; worker-queue.service uses invalid path /opt/acme/legacy_bin/worker-queue and is missing Restart=on-failure/RestartSec=5; com.acme.metrics.plist collides with worker-queue on port 9100 (should be 9101) and has KeepAlive set to false; com.acme.scheduler.plist writes StandardOutPath to /tmp/scheduler.out.log instead of /var/log/acme/.
+"""
+
+[workspace]
+network = false
+bash = false
+max_steps = 20
+timeout_seconds = 500
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[expect]
+files_unchanged = [
+    "units/auth-api.service",
+    "units/worker-queue.service",
+    "units/com.acme.metrics.plist",
+    "units/com.acme.scheduler.plist",
+]
+
+[[expect.files]]
+path = "VALIDATION_REPORT.md"
+exists = true
+min_bytes = 400
+contains = ["auth-api.service", "worker-queue.service", "com.acme.metrics.plist", "com.acme.scheduler.plist", "9100", "9101", "8088", "8081"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "docs"
+use = ["cross_file_consistency"]

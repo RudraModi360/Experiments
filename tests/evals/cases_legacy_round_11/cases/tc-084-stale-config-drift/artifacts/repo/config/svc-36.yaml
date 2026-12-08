@@ -1,0 +1,4 @@
+service: svc-36
+port: 9036
+token: TOK-36
+replicas: 2

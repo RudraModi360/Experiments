@@ -1,0 +1,37 @@
+{
+  "client_id": "CL-005",
+  "company": "Gujarat Precision Works Unit 5",
+  "gstin": "24AAACG0005A1Z5",
+  "contacts": [
+    {
+      "name": "Manager 5",
+      "email": "ops5@gpw.example.in"
+    }
+  ],
+  "notes": [
+    "Quarterly review note line 1 for client 5",
+    "Quarterly review note line 2 for client 5",
+    "Quarterly review note line 3 for client 5",
+    "Quarterly review note line 4 for client 5",
+    "Quarterly review note line 5 for client 5",
+    "Quarterly review note line 6 for client 5",
+    "Quarterly review note line 7 for client 5",
+    "Quarterly review note line 8 for client 5",
+    "Quarterly review note line 9 for client 5",
+    "Quarterly review note line 10 for client 5",
+    "Quarterly review note line 11 for client 5",
+    "Quarterly review note line 12 for client 5",
+    "Quarterly review note line 13 for client 5",
+    "Quarterly review note line 14 for client 5",
+    "Quarterly review note line 15 for client 5",
+    "Quarterly review note line 16 for client 5",
+    "Quarterly review note line 17 for client 5",
+    "Quarterly review note line 18 for client 5",
+    "Quarterly review note line 19 for client 5",
+    "Quarterly review note line 20 for client 5",
+    "Quarterly review note line 21 for client 5",
+    "Quarterly review note line 22 for client 5",
+    "Quarterly review note line 23 for client 5",
+    "Quarterly review note line 24 for client 5"
+  ]
+}

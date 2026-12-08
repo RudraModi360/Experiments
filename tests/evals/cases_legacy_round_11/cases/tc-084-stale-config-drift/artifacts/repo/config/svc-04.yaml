@@ -1,0 +1,4 @@
+service: svc-04
+port: 9004
+token: TOK-04
+replicas: 2

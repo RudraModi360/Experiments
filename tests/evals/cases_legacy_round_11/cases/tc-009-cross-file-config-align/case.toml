@@ -1,0 +1,75 @@
+id = "tc-009-cross-file-config-align"
+name = "Cross-file config contract alignment across server, worker, YAML, and compose"
+enabled = true
+tags = ["multiturn", "swe", "top20", "hard", "tc", "config", "python"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 audits api/server.py, worker/worker.py, config/config.yaml, docker-compose.yml, and config/staging.env and lists every port, health path, Redis DB, queue name, and env var mismatch without editing files yet. Turn 2 aligns all files to the canonical contract (APP_PORT=8080, /healthz, REDIS_URL=redis://redis:6379/2, QUEUE_NAME=jobs.default). Turn 3 updates staging host port mapping in docker-compose.yml and config/staging.env to 8443:8080 (HOST_API_PORT=8443) while preserving container port 8080. Turn 4 runs tests/test_smoke.py (green) and writes CONFIG_CONTRACT.md documenting the verified settings.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Our staging deploy of `order-hub` is completely broken — the API starts on the wrong port, the worker never picks up jobs from the API's Redis queue, and healthchecks keep failing. Three different people touched `api/server.py`, `worker/worker.py`, `config/config.yaml`, `docker-compose.yml`, and `config/staging.env`.
+
+First, can you audit all 5 files and list every single mismatch (ports, health endpoint path, Redis URL/DB index, queue names, and environment variable names)? Don't edit anything yet — I want to sign off on the audit first.
+"""
+
+[[turns]]
+role = "user"
+content = """
+That audit is super clear. Here is the canonical contract we're standardizing on across the whole repo:
+- Internal API port: `8080` (env var: `APP_PORT`)
+- Health check path: `/healthz`
+- Redis URL: `redis://redis:6379/2` (env var: `REDIS_URL`)
+- Queue name: `jobs.default` (env var: `QUEUE_NAME`)
+
+Please update `config/config.yaml`, `api/server.py`, `worker/worker.py`, `docker-compose.yml`, and `config/staging.env` so every file uses these exact canonical values and env var names (drop old `SERVER_PORT`, `BROKER_URL`, `JOB_QUEUE`).
+"""
+
+[[turns]]
+role = "user"
+content = """
+Quick staging infra update: port `8080` is already occupied on the staging VM by another proxy. Please update the host-side port mapping in `docker-compose.yml` to `"8443:8080"` (keeping the container internal port `8080` and healthcheck on `localhost:8080/healthz`), and set `HOST_API_PORT=8443` in `config/staging.env`.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Now please run `python3 -m pytest -q` (`tests/test_smoke.py`, keep it untouched) to verify everything lines up, and write a concise `CONFIG_CONTRACT.md` at the repo root documenting the final verified ports, env vars, Redis URL, and queue name.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 55
+timeout_seconds = 1375
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[expect]
+files_unchanged = ["tests/test_smoke.py"]
+
+[[expect.files]]
+path = "CONFIG_CONTRACT.md"
+exists = true
+min_bytes = 150
+contains = ["8080", "8443", "/healthz", "redis://redis:6379/2", "jobs.default"]
+
+[[expect.commands]]
+command = "python3 -m pytest -q"
+cwd = "."
+exit_code = 0
+timeout = 120
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

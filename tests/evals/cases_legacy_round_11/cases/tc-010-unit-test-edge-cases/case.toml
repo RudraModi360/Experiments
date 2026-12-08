@@ -1,0 +1,57 @@
+id = "tc-010-unit-test-edge-cases"
+name = "Write comprehensive edge-case pytest suite for BillCraft tax & discount calculator"
+enabled = true
+tags = ["single", "swe", "top20", "medium", "tc", "python", "testing"]
+profile = "code"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+input = """
+We're shipping our BillCraft B2B invoicing module (`billcraft/calculator.py`) tomorrow and just realized we have zero unit tests for it! A customer already asked about half-up rounding and whether coupons can make an invoice go negative.
+
+Can you read `billcraft/calculator.py` carefully (do NOT modify `billcraft/calculator.py`) and write a thorough pytest suite in `tests/test_calculator.py` covering all business rules and tricky edge cases:
+- Input validation (empty items, zero/negative quantity, boolean quantity, negative unit_price, negative coupon, out-of-range tax_rate)
+- Zero-price free items (subtotal = 0, tax = 0, shipping = 0)
+- Exact bulk discount tier boundaries (4999.99 vs 5000.00, 19999.99 vs 20000.00, 49999.99 vs 50000.00)
+- Coupon exceeding the post-bulk subtotal (floored cleanly at 0.00, no negative total, shipping becomes 0.00)
+- Mixed tax slabs (e.g. 0% tax-exempt + 5% + 18%) with proportional discount allocation
+- Shipping threshold boundary (2499.99 pays 150.00, 2500.00 is free)
+- Exact ROUND_HALF_UP midpoint rounding (e.g. 0.005 rounds up to 0.01)
+
+Run `python3 -m pytest -q` to verify every test passes.
+"""
+
+expected_output = """
+tests/test_calculator.py is created with comprehensive pytest unit tests covering input validation, zero-price items, all three bulk discount boundaries, coupon capping at zero, mixed tax slabs, shipping threshold boundaries, and ROUND_HALF_UP rounding. billcraft/calculator.py is untouched, and pytest passes cleanly while catching injected mutations.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 30
+timeout_seconds = 750
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[expect]
+files_unchanged = ["billcraft/calculator.py"]
+
+[[expect.files]]
+path = "tests/test_calculator.py"
+exists = true
+min_bytes = 800
+
+[[expect.commands]]
+command = "python3 -m pytest -q"
+cwd = "."
+exit_code = 0
+timeout = 120
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "code"

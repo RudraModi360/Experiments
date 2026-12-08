@@ -1,0 +1,15 @@
+{
+  "approved_ports": {
+    "auth-api": 8081,
+    "worker-queue": 9100,
+    "metrics-exporter": 9101,
+    "job-scheduler": 9200
+  },
+  "reserved_system_ports": [
+    22,
+    80,
+    443,
+    5432,
+    6379
+  ]
+}

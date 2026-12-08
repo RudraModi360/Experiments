@@ -1,0 +1,3 @@
+version: 4
+service: svc-32
+setting_5: value-192

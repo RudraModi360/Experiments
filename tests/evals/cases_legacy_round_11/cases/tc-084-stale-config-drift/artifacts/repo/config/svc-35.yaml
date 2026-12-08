@@ -1,0 +1,4 @@
+service: svc-35
+port: 9035
+token: TOK-35
+replicas: 2

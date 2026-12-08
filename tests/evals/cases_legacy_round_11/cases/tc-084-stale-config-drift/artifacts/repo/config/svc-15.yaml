@@ -1,0 +1,4 @@
+service: svc-15
+port: 9015
+token: TOK-15
+replicas: 2

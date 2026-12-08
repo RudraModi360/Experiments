@@ -1,0 +1,4 @@
+service: svc-32
+port: 9032
+token: TOK-32
+replicas: 2

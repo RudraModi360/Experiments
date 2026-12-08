@@ -1,0 +1,4 @@
+service: svc-37
+port: 9037
+token: TOK-37
+replicas: 2

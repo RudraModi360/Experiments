@@ -1,0 +1,14 @@
+[Unit]
+Description=Acme Auth API Service
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/acme/bin
+ExecStart=/opt/acme/bin/auth-api --port 8088 --log /var/log/acme/auth-api.log
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

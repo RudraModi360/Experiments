@@ -1,0 +1,4 @@
+service: svc-31
+port: 9031
+token: TOK-31
+replicas: 2

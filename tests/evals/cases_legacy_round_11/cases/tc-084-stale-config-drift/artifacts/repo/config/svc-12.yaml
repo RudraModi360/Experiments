@@ -1,0 +1,4 @@
+service: svc-12
+port: 9012
+token: TOK-12
+replicas: 2

@@ -1,0 +1,64 @@
+id = "tc-008-rest-retry-backoff"
+name = "Implement REST client exponential backoff with jitter & POST idempotency keys"
+enabled = true
+tags = ["multiturn", "swe", "top20", "medium", "tc", "python", "http"]
+profile = "conversation"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 implements exponential backoff with jitter and Retry-After support for transient 429/502/503/504 responses (without retrying 4xx errors) in payclient/client.py so tests/test_retry.py passes. Turn 2 adds automatic Idempotency-Key generation and consistent reuse across retries for POST requests (preserving caller-supplied keys and generating distinct keys per logical POST call) plus dedicated unit tests in tests/test_idempotency.py, with the full pytest suite green.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Our upstream payment gateway keeps throwing intermittent `429 Too Many Requests` (with a `Retry-After` header) and `503 Service Unavailable` spikes during peak checkout hours, and `payclient/client.py` currently fails immediately on the first error.
+
+Can you implement exponential backoff with jitter in `payclient/client.py` (retrying transient `429`, `502`, `503`, `504` responses, respecting `Retry-After` when present, capping delay at `max_delay`, and NOT retrying `400`/`401`/`403`/`404`/`422`), keep `tests/test_retry.py` untouched, and run `python3 -m pytest -q` against the local mock gateway?
+"""
+
+[[turns]]
+role = "user"
+content = """
+Wait — our payments lead just flagged a huge safety risk before we ship this: if a `POST /charges` request times out or returns `503` and gets retried without an `Idempotency-Key` header, we could double-charge a customer!
+
+Can you update `payclient/client.py` so that:
+1. Every `POST` request automatically gets a unique `Idempotency-Key` header (e.g., UUID4) if the caller didn't already pass one.
+2. All retry attempts for that same `POST` call send the **exact same** `Idempotency-Key` header.
+3. Two separate `create_charge(...)` calls without an explicit key generate **different** keys.
+4. If the caller passes an explicit `idempotency_key` (or `Idempotency-Key` header), it is preserved across all retries.
+
+Please also add a new test file `tests/test_idempotency.py` verifying all four behaviors against `MockGateway`, and run `python3 -m pytest -q`.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 45
+timeout_seconds = 1125
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[expect]
+files_unchanged = ["tests/test_retry.py"]
+
+[[expect.files]]
+path = "tests/test_idempotency.py"
+exists = true
+min_bytes = 300
+
+[[expect.commands]]
+command = "python3 -m pytest -q"
+cwd = "."
+exit_code = 0
+timeout = 120
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

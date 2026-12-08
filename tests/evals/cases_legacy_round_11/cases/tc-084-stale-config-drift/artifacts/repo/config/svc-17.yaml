@@ -1,0 +1,4 @@
+service: svc-17
+port: 9017
+token: TOK-17
+replicas: 2

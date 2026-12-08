@@ -1,0 +1,4 @@
+service: svc-14
+port: 9014
+token: TOK-14
+replicas: 2

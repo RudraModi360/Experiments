@@ -1,0 +1,35 @@
+# Production batch crontab for Acme Platform
+# Format: <min> <hour> <dom> <month> <dow> <command>
+# Optional preceding metadata comment: # name=<id> tz=<IANA> duration=<N>m
+
+# name=health_ping tz=UTC duration=2m
+*/15 * * * * /opt/acme/bin/health_ping.sh
+
+# name=nightly_db_backup tz=UTC duration=45m
+30 20 * * * /opt/acme/bin/pg_backup.sh
+
+# name=ist_ledger_etl tz=Asia/Kolkata duration=30m
+# Note: 02:15 IST == 20:45 UTC -> OVERLAPS with nightly_db_backup (20:30-21:15 UTC)!
+15 2 * * * /opt/acme/bin/ledger_etl.sh
+
+# name=invoice_pdf_batch tz=Asia/Kolkata duration=20m
+0 4 * * 1-5 /opt/acme/bin/render_invoices.sh
+
+# name=weekly_vacuum tz=UTC duration=60m
+0 3 * * 0 /opt/acme/bin/db_vacuum.sh
+
+# name=metrics_rollup tz=UTC duration=10m
+5,25,45 * * * * /opt/acme/bin/rollup_metrics.sh
+
+# name=cache_warmer tz=UTC duration=5m
+0 6-18/3 * * * /opt/acme/bin/warm_cache.sh
+
+# name=bad_minute_job tz=UTC duration=10m
+65 1 * * * /opt/acme/bin/broken_minute.sh
+
+# name=bad_range_job tz=UTC duration=10m
+0 10-5 * * * /opt/acme/bin/broken_range.sh
+
+# name=settlement_reconcile tz=America/New_York duration=30m
+# 16:00 EST (UTC-5 in Dec) == 21:00 UTC -> OVERLAPS with nightly_db_backup (20:30-21:15 UTC)!
+0 16 * * * /opt/acme/bin/settlement_reconcile.sh

@@ -1,0 +1,4 @@
+service: svc-08
+port: 9008
+token: TOK-08
+replicas: 2

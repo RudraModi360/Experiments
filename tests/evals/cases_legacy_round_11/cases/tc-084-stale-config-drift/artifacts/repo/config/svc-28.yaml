@@ -1,0 +1,4 @@
+service: svc-28
+port: 9028
+token: TOK-28
+replicas: 2

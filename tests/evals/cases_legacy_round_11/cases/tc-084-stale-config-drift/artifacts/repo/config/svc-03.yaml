@@ -1,0 +1,4 @@
+service: svc-03
+port: 9003
+token: TOK-03
+replicas: 2

@@ -1,0 +1,4 @@
+service: svc-22
+port: 9022
+token: TOK-22
+replicas: 2

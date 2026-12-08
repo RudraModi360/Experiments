@@ -1,0 +1,4 @@
+service: svc-26
+port: 9026
+token: TOK-26
+replicas: 2

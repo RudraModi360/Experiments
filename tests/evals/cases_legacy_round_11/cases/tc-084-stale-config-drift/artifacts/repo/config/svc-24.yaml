@@ -1,0 +1,4 @@
+service: svc-24
+port: 9024
+token: TOK-24
+replicas: 2

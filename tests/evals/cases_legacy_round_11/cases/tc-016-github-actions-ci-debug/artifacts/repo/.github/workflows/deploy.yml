@@ -1,0 +1,21 @@
+name: Production Deploy
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Debug deploy token
+        run: |
+          echo "Deploying with token ${{ secrets.DEPLOY_TOKEN }}"
+      - name: Run database migrations
+        run: |
+          ./scripts/migrate.sh --password "${{ secrets.DB_PASSWORD }}"
+      - name: Publish release
+        run: |
+          ./scripts/release.sh --token "${{ secrets.DEPLOY_TOKEN }}"

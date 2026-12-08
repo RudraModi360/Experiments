@@ -1,0 +1,12 @@
+[Unit]
+Description=Acme Background Worker Queue
+After=network.target
+
+[Service]
+Type=simple
+User=acme-svc
+WorkingDirectory=/opt/acme/bin
+ExecStart=/opt/acme/legacy_bin/worker-queue --metrics-port 9100 --log /var/log/acme/worker.log
+
+[Install]
+WantedBy=multi-user.target

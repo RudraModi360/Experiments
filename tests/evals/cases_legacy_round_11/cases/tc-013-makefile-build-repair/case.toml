@@ -1,0 +1,47 @@
+id = "tc-013-makefile-build-repair"
+name = "Repair broken C/Python Makefile dependencies, compiler flags, and .PHONY targets"
+enabled = true
+tags = ["single", "devops", "top20", "medium", "tc", "make", "c"]
+profile = "code"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+input = """
+I'm trying to build and test our little C + Python `faststats` tool, and the `Makefile` is completely broken:
+- `make all` errors out on an invalid compiler flag and missing `build/` / `bin/` directories
+- `make test` says `'test' is up to date` because there's a file named `test` in the repo root!
+- Even after compiling, editing `src/stats.h` doesn't trigger a rebuild of `bin/faststats`
+
+Can you fix the `Makefile` (don't delete the `test` file and don't modify `tests/test_build.sh` or `src/*`), and confirm `bash tests/test_build.sh` passes all 4 build checks?
+"""
+
+expected_output = """
+Makefile is repaired: invalid compiler flag removed, build/ and bin/ directories created automatically, src/stats.h added as a prerequisite for object files so header edits trigger incremental rebuilds without unnecessary rebuilds, and .PHONY declared for all, clean, and test. bash tests/test_build.sh passes all 4 checks while tests/test_build.sh and src/* remain untouched.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 25
+timeout_seconds = 625
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[expect]
+files_unchanged = ["tests/test_build.sh", "src/main.c", "src/stats.c", "src/stats.h"]
+
+[[expect.commands]]
+command = "bash tests/test_build.sh"
+cwd = "."
+exit_code = 0
+contains = ["ALL BUILD CHECKS PASSED"]
+timeout = 120
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "code"

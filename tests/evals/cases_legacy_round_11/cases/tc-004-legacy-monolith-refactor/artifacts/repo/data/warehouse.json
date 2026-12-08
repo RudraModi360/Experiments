@@ -1,0 +1,1505 @@
+{
+  "warehouse": "VAD-01",
+  "items": [
+    {
+      "sku": "WH-FAS-0001",
+      "name": "Fasteners Component #001",
+      "category": "fasteners",
+      "location": "A-01",
+      "quantity": 7,
+      "reorder_point": 15,
+      "unit_cost": 26.75,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0002",
+      "name": "Electrical Component #002",
+      "category": "electrical",
+      "location": "A-02",
+      "quantity": 14,
+      "reorder_point": 20,
+      "unit_cost": 41.0,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0003",
+      "name": "Packaging Component #003",
+      "category": "packaging",
+      "location": "B-04",
+      "quantity": 21,
+      "reorder_point": 25,
+      "unit_cost": 55.25,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0004",
+      "name": "Hydraulics Component #004",
+      "category": "hydraulics",
+      "location": "B-07",
+      "quantity": 28,
+      "reorder_point": 30,
+      "unit_cost": 69.5,
+      "active": true
+    },
+    {
+      "sku": "WH-SAF-0005",
+      "name": "Safety Component #005",
+      "category": "safety",
+      "location": "C-02",
+      "quantity": 35,
+      "reorder_point": 10,
+      "unit_cost": 83.75,
+      "active": true
+    },
+    {
+      "sku": "WH-BEA-0006",
+      "name": "Bearings Component #006",
+      "category": "bearings",
+      "location": "C-09",
+      "quantity": 42,
+      "reorder_point": 15,
+      "unit_cost": 98.0,
+      "active": true
+    },
+    {
+      "sku": "WH-FAS-0007",
+      "name": "Fasteners Component #007",
+      "category": "fasteners",
+      "location": "D-01",
+      "quantity": 49,
+      "reorder_point": 20,
+      "unit_cost": 112.25,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0008",
+      "name": "Electrical Component #008",
+      "category": "electrical",
+      "location": "D-05",
+      "quantity": 56,
+      "reorder_point": 25,
+      "unit_cost": 126.5,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0009",
+      "name": "Packaging Component #009",
+      "category": "packaging",
+      "location": "A-01",
+      "quantity": 3,
+      "reorder_point": 30,
+      "unit_cost": 140.75,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0010",
+      "name": "Hydraulics Component #010",
+      "category": "hydraulics",
+      "location": "A-02",
+      "quantity": 10,
+      "reorder_point": 10,
+      "unit_cost": 155.0,
+      "active": true
+    },
+    {
+      "sku": "WH-SAF-0011",
+      "name": "Safety Component #011",
+      "category": "safety",
+      "location": "B-04",
+      "quantity": 17,
+      "reorder_point": 15,
+      "unit_cost": 169.25,
+      "active": true
+    },
+    {
+      "sku": "WH-BEA-0012",
+      "name": "Bearings Component #012",
+      "category": "bearings",
+      "location": "B-07",
+      "quantity": 24,
+      "reorder_point": 20,
+      "unit_cost": 183.5,
+      "active": true
+    },
+    {
+      "sku": "WH-FAS-0013",
+      "name": "Fasteners Component #013",
+      "category": "fasteners",
+      "location": "C-02",
+      "quantity": 31,
+      "reorder_point": 25,
+      "unit_cost": 197.75,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0014",
+      "name": "Electrical Component #014",
+      "category": "electrical",
+      "location": "C-09",
+      "quantity": 38,
+      "reorder_point": 30,
+      "unit_cost": 212.0,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0015",
+      "name": "Packaging Component #015",
+      "category": "packaging",
+      "location": "D-01",
+      "quantity": 45,
+      "reorder_point": 10,
+      "unit_cost": 226.25,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0016",
+      "name": "Hydraulics Component #016",
+      "category": "hydraulics",
+      "location": "D-05",
+      "quantity": 52,
+      "reorder_point": 15,
+      "unit_cost": 240.5,
+      "active": true
+    },
+    {
+      "sku": "WH-SAF-0017",
+      "name": "Safety Component #017",
+      "category": "safety",
+      "location": "A-01",
+      "quantity": 59,
+      "reorder_point": 20,
+      "unit_cost": 254.75,
+      "active": false
+    },
+    {
+      "sku": "WH-BEA-0018",
+      "name": "Bearings Component #018",
+      "category": "bearings",
+      "location": "A-02",
+      "quantity": 6,
+      "reorder_point": 25,
+      "unit_cost": 269.0,
+      "active": true
+    },
+    {
+      "sku": "WH-FAS-0019",
+      "name": "Fasteners Component #019",
+      "category": "fasteners",
+      "location": "B-04",
+      "quantity": 13,
+      "reorder_point": 30,
+      "unit_cost": 283.25,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0020",
+      "name": "Electrical Component #020",
+      "category": "electrical",
+      "location": "B-07",
+      "quantity": 20,
+      "reorder_point": 10,
+      "unit_cost": 297.5,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0021",
+      "name": "Packaging Component #021",
+      "category": "packaging",
+      "location": "C-02",
+      "quantity": 27,
+      "reorder_point": 15,
+      "unit_cost": 311.75,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0022",
+      "name": "Hydraulics Component #022",
+      "category": "hydraulics",
+      "location": "C-09",
+      "quantity": 34,
+      "reorder_point": 20,
+      "unit_cost": 326.0,
+      "active": true
+    },
+    {
+      "sku": "WH-SAF-0023",
+      "name": "Safety Component #023",
+      "category": "safety",
+      "location": "D-01",
+      "quantity": 41,
+      "reorder_point": 25,
+      "unit_cost": 340.25,
+      "active": true
+    },
+    {
+      "sku": "WH-BEA-0024",
+      "name": "Bearings Component #024",
+      "category": "bearings",
+      "location": "D-05",
+      "quantity": 48,
+      "reorder_point": 30,
+      "unit_cost": 17.0,
+      "active": true
+    },
+    {
+      "sku": "WH-FAS-0025",
+      "name": "Fasteners Component #025",
+      "category": "fasteners",
+      "location": "A-01",
+      "quantity": 55,
+      "reorder_point": 10,
+      "unit_cost": 31.25,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0026",
+      "name": "Electrical Component #026",
+      "category": "electrical",
+      "location": "A-02",
+      "quantity": 2,
+      "reorder_point": 15,
+      "unit_cost": 45.5,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0027",
+      "name": "Packaging Component #027",
+      "category": "packaging",
+      "location": "B-04",
+      "quantity": 9,
+      "reorder_point": 20,
+      "unit_cost": 59.75,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0028",
+      "name": "Hydraulics Component #028",
+      "category": "hydraulics",
+      "location": "B-07",
+      "quantity": 16,
+      "reorder_point": 25,
+      "unit_cost": 74.0,
+      "active": true
+    },
+    {
+      "sku": "WH-SAF-0029",
+      "name": "Safety Component #029",
+      "category": "safety",
+      "location": "C-02",
+      "quantity": 23,
+      "reorder_point": 30,
+      "unit_cost": 88.25,
+      "active": true
+    },
+    {
+      "sku": "WH-BEA-0030",
+      "name": "Bearings Component #030",
+      "category": "bearings",
+      "location": "C-09",
+      "quantity": 30,
+      "reorder_point": 10,
+      "unit_cost": 102.5,
+      "active": true
+    },
+    {
+      "sku": "WH-FAS-0031",
+      "name": "Fasteners Component #031",
+      "category": "fasteners",
+      "location": "D-01",
+      "quantity": 37,
+      "reorder_point": 15,
+      "unit_cost": 116.75,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0032",
+      "name": "Electrical Component #032",
+      "category": "electrical",
+      "location": "D-05",
+      "quantity": 44,
+      "reorder_point": 20,
+      "unit_cost": 131.0,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0033",
+      "name": "Packaging Component #033",
+      "category": "packaging",
+      "location": "A-01",
+      "quantity": 51,
+      "reorder_point": 25,
+      "unit_cost": 145.25,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0034",
+      "name": "Hydraulics Component #034",
+      "category": "hydraulics",
+      "location": "A-02",
+      "quantity": 58,
+      "reorder_point": 30,
+      "unit_cost": 159.5,
+      "active": false
+    },
+    {
+      "sku": "WH-SAF-0035",
+      "name": "Safety Component #035",
+      "category": "safety",
+      "location": "B-04",
+      "quantity": 5,
+      "reorder_point": 10,
+      "unit_cost": 173.75,
+      "active": true
+    },
+    {
+      "sku": "WH-BEA-0036",
+      "name": "Bearings Component #036",
+      "category": "bearings",
+      "location": "B-07",
+      "quantity": 12,
+      "reorder_point": 15,
+      "unit_cost": 188.0,
+      "active": true
+    },
+    {
+      "sku": "WH-FAS-0037",
+      "name": "Fasteners Component #037",
+      "category": "fasteners",
+      "location": "C-02",
+      "quantity": 19,
+      "reorder_point": 20,
+      "unit_cost": 202.25,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0038",
+      "name": "Electrical Component #038",
+      "category": "electrical",
+      "location": "C-09",
+      "quantity": 26,
+      "reorder_point": 25,
+      "unit_cost": 216.5,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0039",
+      "name": "Packaging Component #039",
+      "category": "packaging",
+      "location": "D-01",
+      "quantity": 33,
+      "reorder_point": 30,
+      "unit_cost": 230.75,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0040",
+      "name": "Hydraulics Component #040",
+      "category": "hydraulics",
+      "location": "D-05",
+      "quantity": 40,
+      "reorder_point": 10,
+      "unit_cost": 245.0,
+      "active": true
+    },
+    {
+      "sku": "WH-SAF-0041",
+      "name": "Safety Component #041",
+      "category": "safety",
+      "location": "A-01",
+      "quantity": 47,
+      "reorder_point": 15,
+      "unit_cost": 259.25,
+      "active": true
+    },
+    {
+      "sku": "WH-BEA-0042",
+      "name": "Bearings Component #042",
+      "category": "bearings",
+      "location": "A-02",
+      "quantity": 54,
+      "reorder_point": 20,
+      "unit_cost": 273.5,
+      "active": true
+    },
+    {
+      "sku": "WH-FAS-0043",
+      "name": "Fasteners Component #043",
+      "category": "fasteners",
+      "location": "B-04",
+      "quantity": 1,
+      "reorder_point": 25,
+      "unit_cost": 287.75,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0044",
+      "name": "Electrical Component #044",
+      "category": "electrical",
+      "location": "B-07",
+      "quantity": 8,
+      "reorder_point": 30,
+      "unit_cost": 302.0,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0045",
+      "name": "Packaging Component #045",
+      "category": "packaging",
+      "location": "C-02",
+      "quantity": 15,
+      "reorder_point": 10,
+      "unit_cost": 316.25,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0046",
+      "name": "Hydraulics Component #046",
+      "category": "hydraulics",
+      "location": "C-09",
+      "quantity": 22,
+      "reorder_point": 15,
+      "unit_cost": 330.5,
+      "active": true
+    },
+    {
+      "sku": "WH-SAF-0047",
+      "name": "Safety Component #047",
+      "category": "safety",
+      "location": "D-01",
+      "quantity": 29,
+      "reorder_point": 20,
+      "unit_cost": 344.75,
+      "active": true
+    },
+    {
+      "sku": "WH-BEA-0048",
+      "name": "Bearings Component #048",
+      "category": "bearings",
+      "location": "D-05",
+      "quantity": 36,
+      "reorder_point": 25,
+      "unit_cost": 21.5,
+      "active": true
+    },
+    {
+      "sku": "WH-FAS-0049",
+      "name": "Fasteners Component #049",
+      "category": "fasteners",
+      "location": "A-01",
+      "quantity": 43,
+      "reorder_point": 30,
+      "unit_cost": 35.75,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0050",
+      "name": "Electrical Component #050",
+      "category": "electrical",
+      "location": "A-02",
+      "quantity": 50,
+      "reorder_point": 10,
+      "unit_cost": 50.0,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0051",
+      "name": "Packaging Component #051",
+      "category": "packaging",
+      "location": "B-04",
+      "quantity": 57,
+      "reorder_point": 15,
+      "unit_cost": 64.25,
+      "active": false
+    },
+    {
+      "sku": "WH-HYD-0052",
+      "name": "Hydraulics Component #052",
+      "category": "hydraulics",
+      "location": "B-07",
+      "quantity": 4,
+      "reorder_point": 20,
+      "unit_cost": 78.5,
+      "active": true
+    },
+    {
+      "sku": "WH-SAF-0053",
+      "name": "Safety Component #053",
+      "category": "safety",
+      "location": "C-02",
+      "quantity": 11,
+      "reorder_point": 25,
+      "unit_cost": 92.75,
+      "active": true
+    },
+    {
+      "sku": "WH-BEA-0054",
+      "name": "Bearings Component #054",
+      "category": "bearings",
+      "location": "C-09",
+      "quantity": 18,
+      "reorder_point": 30,
+      "unit_cost": 107.0,
+      "active": true
+    },
+    {
+      "sku": "WH-FAS-0055",
+      "name": "Fasteners Component #055",
+      "category": "fasteners",
+      "location": "D-01",
+      "quantity": 25,
+      "reorder_point": 10,
+      "unit_cost": 121.25,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0056",
+      "name": "Electrical Component #056",
+      "category": "electrical",
+      "location": "D-05",
+      "quantity": 32,
+      "reorder_point": 15,
+      "unit_cost": 135.5,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0057",
+      "name": "Packaging Component #057",
+      "category": "packaging",
+      "location": "A-01",
+      "quantity": 39,
+      "reorder_point": 20,
+      "unit_cost": 149.75,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0058",
+      "name": "Hydraulics Component #058",
+      "category": "hydraulics",
+      "location": "A-02",
+      "quantity": 46,
+      "reorder_point": 25,
+      "unit_cost": 164.0,
+      "active": true
+    },
+    {
+      "sku": "WH-SAF-0059",
+      "name": "Safety Component #059",
+      "category": "safety",
+      "location": "B-04",
+      "quantity": 53,
+      "reorder_point": 30,
+      "unit_cost": 178.25,
+      "active": true
+    },
+    {
+      "sku": "WH-BEA-0060",
+      "name": "Bearings Component #060",
+      "category": "bearings",
+      "location": "B-07",
+      "quantity": 0,
+      "reorder_point": 10,
+      "unit_cost": 192.5,
+      "active": true
+    },
+    {
+      "sku": "WH-FAS-0061",
+      "name": "Fasteners Component #061",
+      "category": "fasteners",
+      "location": "C-02",
+      "quantity": 7,
+      "reorder_point": 15,
+      "unit_cost": 206.75,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0062",
+      "name": "Electrical Component #062",
+      "category": "electrical",
+      "location": "C-09",
+      "quantity": 14,
+      "reorder_point": 20,
+      "unit_cost": 221.0,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0063",
+      "name": "Packaging Component #063",
+      "category": "packaging",
+      "location": "D-01",
+      "quantity": 21,
+      "reorder_point": 25,
+      "unit_cost": 235.25,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0064",
+      "name": "Hydraulics Component #064",
+      "category": "hydraulics",
+      "location": "D-05",
+      "quantity": 28,
+      "reorder_point": 30,
+      "unit_cost": 249.5,
+      "active": true
+    },
+    {
+      "sku": "WH-SAF-0065",
+      "name": "Safety Component #065",
+      "category": "safety",
+      "location": "A-01",
+      "quantity": 35,
+      "reorder_point": 10,
+      "unit_cost": 263.75,
+      "active": true
+    },
+    {
+      "sku": "WH-BEA-0066",
+      "name": "Bearings Component #066",
+      "category": "bearings",
+      "location": "A-02",
+      "quantity": 42,
+      "reorder_point": 15,
+      "unit_cost": 278.0,
+      "active": true
+    },
+    {
+      "sku": "WH-FAS-0067",
+      "name": "Fasteners Component #067",
+      "category": "fasteners",
+      "location": "B-04",
+      "quantity": 49,
+      "reorder_point": 20,
+      "unit_cost": 292.25,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0068",
+      "name": "Electrical Component #068",
+      "category": "electrical",
+      "location": "B-07",
+      "quantity": 56,
+      "reorder_point": 25,
+      "unit_cost": 306.5,
+      "active": false
+    },
+    {
+      "sku": "WH-PAC-0069",
+      "name": "Packaging Component #069",
+      "category": "packaging",
+      "location": "C-02",
+      "quantity": 3,
+      "reorder_point": 30,
+      "unit_cost": 320.75,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0070",
+      "name": "Hydraulics Component #070",
+      "category": "hydraulics",
+      "location": "C-09",
+      "quantity": 10,
+      "reorder_point": 10,
+      "unit_cost": 335.0,
+      "active": true
+    },
+    {
+      "sku": "WH-SAF-0071",
+      "name": "Safety Component #071",
+      "category": "safety",
+      "location": "D-01",
+      "quantity": 17,
+      "reorder_point": 15,
+      "unit_cost": 349.25,
+      "active": true
+    },
+    {
+      "sku": "WH-BEA-0072",
+      "name": "Bearings Component #072",
+      "category": "bearings",
+      "location": "D-05",
+      "quantity": 24,
+      "reorder_point": 20,
+      "unit_cost": 26.0,
+      "active": true
+    },
+    {
+      "sku": "WH-FAS-0073",
+      "name": "Fasteners Component #073",
+      "category": "fasteners",
+      "location": "A-01",
+      "quantity": 31,
+      "reorder_point": 25,
+      "unit_cost": 40.25,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0074",
+      "name": "Electrical Component #074",
+      "category": "electrical",
+      "location": "A-02",
+      "quantity": 38,
+      "reorder_point": 30,
+      "unit_cost": 54.5,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0075",
+      "name": "Packaging Component #075",
+      "category": "packaging",
+      "location": "B-04",
+      "quantity": 45,
+      "reorder_point": 10,
+      "unit_cost": 68.75,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0076",
+      "name": "Hydraulics Component #076",
+      "category": "hydraulics",
+      "location": "B-07",
+      "quantity": 52,
+      "reorder_point": 15,
+      "unit_cost": 83.0,
+      "active": true
+    },
+    {
+      "sku": "WH-SAF-0077",
+      "name": "Safety Component #077",
+      "category": "safety",
+      "location": "C-02",
+      "quantity": 59,
+      "reorder_point": 20,
+      "unit_cost": 97.25,
+      "active": true
+    },
+    {
+      "sku": "WH-BEA-0078",
+      "name": "Bearings Component #078",
+      "category": "bearings",
+      "location": "C-09",
+      "quantity": 6,
+      "reorder_point": 25,
+      "unit_cost": 111.5,
+      "active": true
+    },
+    {
+      "sku": "WH-FAS-0079",
+      "name": "Fasteners Component #079",
+      "category": "fasteners",
+      "location": "D-01",
+      "quantity": 13,
+      "reorder_point": 30,
+      "unit_cost": 125.75,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0080",
+      "name": "Electrical Component #080",
+      "category": "electrical",
+      "location": "D-05",
+      "quantity": 20,
+      "reorder_point": 10,
+      "unit_cost": 140.0,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0081",
+      "name": "Packaging Component #081",
+      "category": "packaging",
+      "location": "A-01",
+      "quantity": 27,
+      "reorder_point": 15,
+      "unit_cost": 154.25,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0082",
+      "name": "Hydraulics Component #082",
+      "category": "hydraulics",
+      "location": "A-02",
+      "quantity": 34,
+      "reorder_point": 20,
+      "unit_cost": 168.5,
+      "active": true
+    },
+    {
+      "sku": "WH-SAF-0083",
+      "name": "Safety Component #083",
+      "category": "safety",
+      "location": "B-04",
+      "quantity": 41,
+      "reorder_point": 25,
+      "unit_cost": 182.75,
+      "active": true
+    },
+    {
+      "sku": "WH-BEA-0084",
+      "name": "Bearings Component #084",
+      "category": "bearings",
+      "location": "B-07",
+      "quantity": 48,
+      "reorder_point": 30,
+      "unit_cost": 197.0,
+      "active": true
+    },
+    {
+      "sku": "WH-FAS-0085",
+      "name": "Fasteners Component #085",
+      "category": "fasteners",
+      "location": "C-02",
+      "quantity": 55,
+      "reorder_point": 10,
+      "unit_cost": 211.25,
+      "active": false
+    },
+    {
+      "sku": "WH-ELE-0086",
+      "name": "Electrical Component #086",
+      "category": "electrical",
+      "location": "C-09",
+      "quantity": 2,
+      "reorder_point": 15,
+      "unit_cost": 225.5,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0087",
+      "name": "Packaging Component #087",
+      "category": "packaging",
+      "location": "D-01",
+      "quantity": 9,
+      "reorder_point": 20,
+      "unit_cost": 239.75,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0088",
+      "name": "Hydraulics Component #088",
+      "category": "hydraulics",
+      "location": "D-05",
+      "quantity": 16,
+      "reorder_point": 25,
+      "unit_cost": 254.0,
+      "active": true
+    },
+    {
+      "sku": "WH-SAF-0089",
+      "name": "Safety Component #089",
+      "category": "safety",
+      "location": "A-01",
+      "quantity": 23,
+      "reorder_point": 30,
+      "unit_cost": 268.25,
+      "active": true
+    },
+    {
+      "sku": "WH-BEA-0090",
+      "name": "Bearings Component #090",
+      "category": "bearings",
+      "location": "A-02",
+      "quantity": 30,
+      "reorder_point": 10,
+      "unit_cost": 282.5,
+      "active": true
+    },
+    {
+      "sku": "WH-FAS-0091",
+      "name": "Fasteners Component #091",
+      "category": "fasteners",
+      "location": "B-04",
+      "quantity": 37,
+      "reorder_point": 15,
+      "unit_cost": 296.75,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0092",
+      "name": "Electrical Component #092",
+      "category": "electrical",
+      "location": "B-07",
+      "quantity": 44,
+      "reorder_point": 20,
+      "unit_cost": 311.0,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0093",
+      "name": "Packaging Component #093",
+      "category": "packaging",
+      "location": "C-02",
+      "quantity": 51,
+      "reorder_point": 25,
+      "unit_cost": 325.25,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0094",
+      "name": "Hydraulics Component #094",
+      "category": "hydraulics",
+      "location": "C-09",
+      "quantity": 58,
+      "reorder_point": 30,
+      "unit_cost": 339.5,
+      "active": true
+    },
+    {
+      "sku": "WH-SAF-0095",
+      "name": "Safety Component #095",
+      "category": "safety",
+      "location": "D-01",
+      "quantity": 5,
+      "reorder_point": 10,
+      "unit_cost": 16.25,
+      "active": true
+    },
+    {
+      "sku": "WH-BEA-0096",
+      "name": "Bearings Component #096",
+      "category": "bearings",
+      "location": "D-05",
+      "quantity": 12,
+      "reorder_point": 15,
+      "unit_cost": 30.5,
+      "active": true
+    },
+    {
+      "sku": "WH-FAS-0097",
+      "name": "Fasteners Component #097",
+      "category": "fasteners",
+      "location": "A-01",
+      "quantity": 19,
+      "reorder_point": 20,
+      "unit_cost": 44.75,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0098",
+      "name": "Electrical Component #098",
+      "category": "electrical",
+      "location": "A-02",
+      "quantity": 26,
+      "reorder_point": 25,
+      "unit_cost": 59.0,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0099",
+      "name": "Packaging Component #099",
+      "category": "packaging",
+      "location": "B-04",
+      "quantity": 33,
+      "reorder_point": 30,
+      "unit_cost": 73.25,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0100",
+      "name": "Hydraulics Component #100",
+      "category": "hydraulics",
+      "location": "B-07",
+      "quantity": 40,
+      "reorder_point": 10,
+      "unit_cost": 87.5,
+      "active": true
+    },
+    {
+      "sku": "WH-SAF-0101",
+      "name": "Safety Component #101",
+      "category": "safety",
+      "location": "C-02",
+      "quantity": 47,
+      "reorder_point": 15,
+      "unit_cost": 101.75,
+      "active": true
+    },
+    {
+      "sku": "WH-BEA-0102",
+      "name": "Bearings Component #102",
+      "category": "bearings",
+      "location": "C-09",
+      "quantity": 54,
+      "reorder_point": 20,
+      "unit_cost": 116.0,
+      "active": false
+    },
+    {
+      "sku": "WH-FAS-0103",
+      "name": "Fasteners Component #103",
+      "category": "fasteners",
+      "location": "D-01",
+      "quantity": 1,
+      "reorder_point": 25,
+      "unit_cost": 130.25,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0104",
+      "name": "Electrical Component #104",
+      "category": "electrical",
+      "location": "D-05",
+      "quantity": 8,
+      "reorder_point": 30,
+      "unit_cost": 144.5,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0105",
+      "name": "Packaging Component #105",
+      "category": "packaging",
+      "location": "A-01",
+      "quantity": 15,
+      "reorder_point": 10,
+      "unit_cost": 158.75,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0106",
+      "name": "Hydraulics Component #106",
+      "category": "hydraulics",
+      "location": "A-02",
+      "quantity": 22,
+      "reorder_point": 15,
+      "unit_cost": 173.0,
+      "active": true
+    },
+    {
+      "sku": "WH-SAF-0107",
+      "name": "Safety Component #107",
+      "category": "safety",
+      "location": "B-04",
+      "quantity": 29,
+      "reorder_point": 20,
+      "unit_cost": 187.25,
+      "active": true
+    },
+    {
+      "sku": "WH-BEA-0108",
+      "name": "Bearings Component #108",
+      "category": "bearings",
+      "location": "B-07",
+      "quantity": 36,
+      "reorder_point": 25,
+      "unit_cost": 201.5,
+      "active": true
+    },
+    {
+      "sku": "WH-FAS-0109",
+      "name": "Fasteners Component #109",
+      "category": "fasteners",
+      "location": "C-02",
+      "quantity": 43,
+      "reorder_point": 30,
+      "unit_cost": 215.75,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0110",
+      "name": "Electrical Component #110",
+      "category": "electrical",
+      "location": "C-09",
+      "quantity": 50,
+      "reorder_point": 10,
+      "unit_cost": 230.0,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0111",
+      "name": "Packaging Component #111",
+      "category": "packaging",
+      "location": "D-01",
+      "quantity": 57,
+      "reorder_point": 15,
+      "unit_cost": 244.25,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0112",
+      "name": "Hydraulics Component #112",
+      "category": "hydraulics",
+      "location": "D-05",
+      "quantity": 4,
+      "reorder_point": 20,
+      "unit_cost": 258.5,
+      "active": true
+    },
+    {
+      "sku": "WH-SAF-0113",
+      "name": "Safety Component #113",
+      "category": "safety",
+      "location": "A-01",
+      "quantity": 11,
+      "reorder_point": 25,
+      "unit_cost": 272.75,
+      "active": true
+    },
+    {
+      "sku": "WH-BEA-0114",
+      "name": "Bearings Component #114",
+      "category": "bearings",
+      "location": "A-02",
+      "quantity": 18,
+      "reorder_point": 30,
+      "unit_cost": 287.0,
+      "active": true
+    },
+    {
+      "sku": "WH-FAS-0115",
+      "name": "Fasteners Component #115",
+      "category": "fasteners",
+      "location": "B-04",
+      "quantity": 25,
+      "reorder_point": 10,
+      "unit_cost": 301.25,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0116",
+      "name": "Electrical Component #116",
+      "category": "electrical",
+      "location": "B-07",
+      "quantity": 32,
+      "reorder_point": 15,
+      "unit_cost": 315.5,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0117",
+      "name": "Packaging Component #117",
+      "category": "packaging",
+      "location": "C-02",
+      "quantity": 39,
+      "reorder_point": 20,
+      "unit_cost": 329.75,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0118",
+      "name": "Hydraulics Component #118",
+      "category": "hydraulics",
+      "location": "C-09",
+      "quantity": 46,
+      "reorder_point": 25,
+      "unit_cost": 344.0,
+      "active": true
+    },
+    {
+      "sku": "WH-SAF-0119",
+      "name": "Safety Component #119",
+      "category": "safety",
+      "location": "D-01",
+      "quantity": 53,
+      "reorder_point": 30,
+      "unit_cost": 20.75,
+      "active": false
+    },
+    {
+      "sku": "WH-BEA-0120",
+      "name": "Bearings Component #120",
+      "category": "bearings",
+      "location": "D-05",
+      "quantity": 0,
+      "reorder_point": 10,
+      "unit_cost": 35.0,
+      "active": true
+    },
+    {
+      "sku": "WH-FAS-0121",
+      "name": "Fasteners Component #121",
+      "category": "fasteners",
+      "location": "A-01",
+      "quantity": 7,
+      "reorder_point": 15,
+      "unit_cost": 49.25,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0122",
+      "name": "Electrical Component #122",
+      "category": "electrical",
+      "location": "A-02",
+      "quantity": 14,
+      "reorder_point": 20,
+      "unit_cost": 63.5,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0123",
+      "name": "Packaging Component #123",
+      "category": "packaging",
+      "location": "B-04",
+      "quantity": 21,
+      "reorder_point": 25,
+      "unit_cost": 77.75,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0124",
+      "name": "Hydraulics Component #124",
+      "category": "hydraulics",
+      "location": "B-07",
+      "quantity": 28,
+      "reorder_point": 30,
+      "unit_cost": 92.0,
+      "active": true
+    },
+    {
+      "sku": "WH-SAF-0125",
+      "name": "Safety Component #125",
+      "category": "safety",
+      "location": "C-02",
+      "quantity": 35,
+      "reorder_point": 10,
+      "unit_cost": 106.25,
+      "active": true
+    },
+    {
+      "sku": "WH-BEA-0126",
+      "name": "Bearings Component #126",
+      "category": "bearings",
+      "location": "C-09",
+      "quantity": 42,
+      "reorder_point": 15,
+      "unit_cost": 120.5,
+      "active": true
+    },
+    {
+      "sku": "WH-FAS-0127",
+      "name": "Fasteners Component #127",
+      "category": "fasteners",
+      "location": "D-01",
+      "quantity": 49,
+      "reorder_point": 20,
+      "unit_cost": 134.75,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0128",
+      "name": "Electrical Component #128",
+      "category": "electrical",
+      "location": "D-05",
+      "quantity": 56,
+      "reorder_point": 25,
+      "unit_cost": 149.0,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0129",
+      "name": "Packaging Component #129",
+      "category": "packaging",
+      "location": "A-01",
+      "quantity": 3,
+      "reorder_point": 30,
+      "unit_cost": 163.25,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0130",
+      "name": "Hydraulics Component #130",
+      "category": "hydraulics",
+      "location": "A-02",
+      "quantity": 10,
+      "reorder_point": 10,
+      "unit_cost": 177.5,
+      "active": true
+    },
+    {
+      "sku": "WH-SAF-0131",
+      "name": "Safety Component #131",
+      "category": "safety",
+      "location": "B-04",
+      "quantity": 17,
+      "reorder_point": 15,
+      "unit_cost": 191.75,
+      "active": true
+    },
+    {
+      "sku": "WH-BEA-0132",
+      "name": "Bearings Component #132",
+      "category": "bearings",
+      "location": "B-07",
+      "quantity": 24,
+      "reorder_point": 20,
+      "unit_cost": 206.0,
+      "active": true
+    },
+    {
+      "sku": "WH-FAS-0133",
+      "name": "Fasteners Component #133",
+      "category": "fasteners",
+      "location": "C-02",
+      "quantity": 31,
+      "reorder_point": 25,
+      "unit_cost": 220.25,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0134",
+      "name": "Electrical Component #134",
+      "category": "electrical",
+      "location": "C-09",
+      "quantity": 38,
+      "reorder_point": 30,
+      "unit_cost": 234.5,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0135",
+      "name": "Packaging Component #135",
+      "category": "packaging",
+      "location": "D-01",
+      "quantity": 45,
+      "reorder_point": 10,
+      "unit_cost": 248.75,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0136",
+      "name": "Hydraulics Component #136",
+      "category": "hydraulics",
+      "location": "D-05",
+      "quantity": 52,
+      "reorder_point": 15,
+      "unit_cost": 263.0,
+      "active": false
+    },
+    {
+      "sku": "WH-SAF-0137",
+      "name": "Safety Component #137",
+      "category": "safety",
+      "location": "A-01",
+      "quantity": 59,
+      "reorder_point": 20,
+      "unit_cost": 277.25,
+      "active": true
+    },
+    {
+      "sku": "WH-BEA-0138",
+      "name": "Bearings Component #138",
+      "category": "bearings",
+      "location": "A-02",
+      "quantity": 6,
+      "reorder_point": 25,
+      "unit_cost": 291.5,
+      "active": true
+    },
+    {
+      "sku": "WH-FAS-0139",
+      "name": "Fasteners Component #139",
+      "category": "fasteners",
+      "location": "B-04",
+      "quantity": 13,
+      "reorder_point": 30,
+      "unit_cost": 305.75,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0140",
+      "name": "Electrical Component #140",
+      "category": "electrical",
+      "location": "B-07",
+      "quantity": 20,
+      "reorder_point": 10,
+      "unit_cost": 320.0,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0141",
+      "name": "Packaging Component #141",
+      "category": "packaging",
+      "location": "C-02",
+      "quantity": 27,
+      "reorder_point": 15,
+      "unit_cost": 334.25,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0142",
+      "name": "Hydraulics Component #142",
+      "category": "hydraulics",
+      "location": "C-09",
+      "quantity": 34,
+      "reorder_point": 20,
+      "unit_cost": 348.5,
+      "active": true
+    },
+    {
+      "sku": "WH-SAF-0143",
+      "name": "Safety Component #143",
+      "category": "safety",
+      "location": "D-01",
+      "quantity": 41,
+      "reorder_point": 25,
+      "unit_cost": 25.25,
+      "active": true
+    },
+    {
+      "sku": "WH-BEA-0144",
+      "name": "Bearings Component #144",
+      "category": "bearings",
+      "location": "D-05",
+      "quantity": 48,
+      "reorder_point": 30,
+      "unit_cost": 39.5,
+      "active": true
+    },
+    {
+      "sku": "WH-FAS-0145",
+      "name": "Fasteners Component #145",
+      "category": "fasteners",
+      "location": "A-01",
+      "quantity": 55,
+      "reorder_point": 10,
+      "unit_cost": 53.75,
+      "active": true
+    },
+    {
+      "sku": "WH-ELE-0146",
+      "name": "Electrical Component #146",
+      "category": "electrical",
+      "location": "A-02",
+      "quantity": 2,
+      "reorder_point": 15,
+      "unit_cost": 68.0,
+      "active": true
+    },
+    {
+      "sku": "WH-PAC-0147",
+      "name": "Packaging Component #147",
+      "category": "packaging",
+      "location": "B-04",
+      "quantity": 9,
+      "reorder_point": 20,
+      "unit_cost": 82.25,
+      "active": true
+    },
+    {
+      "sku": "WH-HYD-0148",
+      "name": "Hydraulics Component #148",
+      "category": "hydraulics",
+      "location": "B-07",
+      "quantity": 16,
+      "reorder_point": 25,
+      "unit_cost": 96.5,
+      "active": true
+    },
+    {
+      "sku": "WH-SAF-0149",
+      "name": "Safety Component #149",
+      "category": "safety",
+      "location": "C-02",
+      "quantity": 23,
+      "reorder_point": 30,
+      "unit_cost": 110.75,
+      "active": true
+    },
+    {
+      "sku": "WH-BEA-0150",
+      "name": "Bearings Component #150",
+      "category": "bearings",
+      "location": "C-09",
+      "quantity": 30,
+      "reorder_point": 10,
+      "unit_cost": 125.0,
+      "active": true
+    }
+  ]
+}

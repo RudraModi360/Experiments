@@ -1,0 +1,4 @@
+service: svc-10
+port: 9010
+token: TOK-10
+replicas: 2

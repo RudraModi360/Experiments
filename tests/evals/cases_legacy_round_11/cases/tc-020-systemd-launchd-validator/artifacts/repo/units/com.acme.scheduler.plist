@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.acme.scheduler</string>
+    <key>UserName</key>
+    <string>acme-svc</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/acme/bin/job-scheduler</string>
+        <string>--port</string>
+        <string>9200</string>
+    </array>
+    <key>StandardOutPath</key>
+    <string>/tmp/scheduler.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>/var/log/acme/scheduler.err.log</string>
+    <key>KeepAlive</key>
+    <true/>
+</dict>
+</plist>

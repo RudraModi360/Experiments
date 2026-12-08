@@ -1,0 +1,4 @@
+service: svc-19
+port: 9019
+token: TOK-19
+replicas: 2

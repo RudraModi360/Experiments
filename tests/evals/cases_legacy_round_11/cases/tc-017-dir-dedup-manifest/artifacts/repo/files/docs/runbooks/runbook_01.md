@@ -1,0 +1,31 @@
+# Ops Runbook Section 1
+
+- Step 1: Verify service node-01 checkpoint checksum #101 before shift handoff.
+- Step 2: Verify service node-01 checkpoint checksum #102 before shift handoff.
+- Step 3: Verify service node-01 checkpoint checksum #103 before shift handoff.
+- Step 4: Verify service node-01 checkpoint checksum #104 before shift handoff.
+- Step 5: Verify service node-01 checkpoint checksum #105 before shift handoff.
+- Step 6: Verify service node-01 checkpoint checksum #106 before shift handoff.
+- Step 7: Verify service node-01 checkpoint checksum #107 before shift handoff.
+- Step 8: Verify service node-01 checkpoint checksum #108 before shift handoff.
+- Step 9: Verify service node-01 checkpoint checksum #109 before shift handoff.
+- Step 10: Verify service node-01 checkpoint checksum #110 before shift handoff.
+- Step 11: Verify service node-01 checkpoint checksum #111 before shift handoff.
+- Step 12: Verify service node-01 checkpoint checksum #112 before shift handoff.
+- Step 13: Verify service node-01 checkpoint checksum #113 before shift handoff.
+- Step 14: Verify service node-01 checkpoint checksum #114 before shift handoff.
+- Step 15: Verify service node-01 checkpoint checksum #115 before shift handoff.
+- Step 16: Verify service node-01 checkpoint checksum #116 before shift handoff.
+- Step 17: Verify service node-01 checkpoint checksum #117 before shift handoff.
+- Step 18: Verify service node-01 checkpoint checksum #118 before shift handoff.
+- Step 19: Verify service node-01 checkpoint checksum #119 before shift handoff.
+- Step 20: Verify service node-01 checkpoint checksum #120 before shift handoff.
+- Step 21: Verify service node-01 checkpoint checksum #121 before shift handoff.
+- Step 22: Verify service node-01 checkpoint checksum #122 before shift handoff.
+- Step 23: Verify service node-01 checkpoint checksum #123 before shift handoff.
+- Step 24: Verify service node-01 checkpoint checksum #124 before shift handoff.
+- Step 25: Verify service node-01 checkpoint checksum #125 before shift handoff.
+- Step 26: Verify service node-01 checkpoint checksum #126 before shift handoff.
+- Step 27: Verify service node-01 checkpoint checksum #127 before shift handoff.
+- Step 28: Verify service node-01 checkpoint checksum #128 before shift handoff.
+- Step 29: Verify service node-01 checkpoint checksum #129 before shift handoff.

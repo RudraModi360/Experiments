@@ -1,0 +1,65 @@
+id = "tc-003-git-bisect-regression"
+name = "Git bisect & minimal regression fix in DataPipe parser"
+enabled = true
+tags = ["multiturn", "swe", "top20", "hard", "tc", "git", "python"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 uses git log/diff/bisect to identify the exact breaking commit ("perf: refactor quote loop and add strip_unquoted option") and explains how it broke RFC 4180 doubled-quote unescaping without editing files yet. Turn 2 applies a minimal fix to datapipe/parser.py preserving strip_unquoted and parse_dicts so tests/test_parser.py passes. Turn 3 handles the follow-up edge cases (empty quoted field "" at end of line and quoted fields with leading spaces before the opening quote when strip_unquoted=True), adds unit tests for them, and verifies all tests pass.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Our nightly CI for `datapipe` just turned red on `tests/test_parser.py` — specifically the RFC 4180 escaped double-quote tests (`test_escaped_double_quotes_inside_quoted_field` and `test_multiple_escaped_quotes`). This definitely used to work in our initial commits!
+
+Can you check the git history (`git log`, `git diff`, or `git bisect`) to find the exact commit that introduced the regression, tell me its commit hash/subject and what went wrong? Please don't edit any files yet — I want to confirm the root cause first.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Got it, that makes total sense. We still need the `strip_unquoted` feature and `parse_dicts` from the later commits, so please don't just `git revert` the whole commit.
+
+Go ahead and apply a minimal fix in `datapipe/parser.py` to restore RFC 4180 doubled-quote handling (while keeping `strip_unquoted` working), then run `python3 -m pytest -q` to verify the suite is green.
+"""
+
+[[turns]]
+role = "user"
+content = """
+One more thing before we tag a patch release — QA just sent over two gnarly real-world invoice rows that still look risky:
+1. An empty quoted field at the end of a line, e.g. `INV-10,acme,""` (should parse as `["INV-10", "acme", ""]`)
+2. A quoted field with leading whitespace before the opening quote when `strip_unquoted=True`, e.g. ` 42 , " padded " , ok ` (should parse as `["42", " padded ", "ok"]`)
+
+Can you make sure `datapipe/parser.py` handles both cleanly, add tests for both in `tests/test_parser.py`, and run `python3 -m pytest -q`?
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 50
+timeout_seconds = 1250
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[workspace.setup]]
+command = "bash scripts/init_git_history.sh"
+cwd = "."
+timeout = 60
+
+[[expect.commands]]
+command = "python3 -m pytest -q"
+cwd = "."
+exit_code = 0
+timeout = 120
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

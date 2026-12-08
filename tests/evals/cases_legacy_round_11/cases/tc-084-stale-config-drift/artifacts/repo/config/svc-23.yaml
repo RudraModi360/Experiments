@@ -1,0 +1,4 @@
+service: svc-23
+port: 9023
+token: TOK-23
+replicas: 2

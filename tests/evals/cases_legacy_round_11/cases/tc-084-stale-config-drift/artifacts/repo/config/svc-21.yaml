@@ -1,0 +1,4 @@
+service: svc-21
+port: 9021
+token: TOK-21
+replicas: 2

@@ -1,0 +1,4 @@
+service: svc-07
+port: 9007
+token: TOK-07
+replicas: 2

@@ -1,0 +1,48 @@
+id = "tc-019-log-rotation-trace"
+name = "Search rotated .log.gz archives for distributed payment trace & reconstruct timeline"
+enabled = true
+tags = ["multiturn", "devops", "top20", "medium", "tc", "logs", "bash"]
+profile = "conversation"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 searches logs/app.log.*.gz and logs/app.log via bash (zgrep/gzip) to locate req-9f4c2a81 across app.log.5.gz and app.log.4.gz, reports the ICICI-PG1 ReadTimeout after 15000ms on order ORD-77490 (INR 48500.00), and identifies the spawned retry trace_id tr-77b10e. Turn 2 traces tr-77b10e and its fallback trace tr-77b10e-fb across app.log.3.gz, app.log.2.gz, app.log.1.gz, and app.log, and writes a complete chronological TIMELINE.md documenting the 503 BankMaintenanceWindow failure, HDFC-PG2 fallback authorization (AUTH-99104), ledger entry LED-88412, and final SETTLED status.
+"""
+
+[[turns]]
+role = "user"
+content = """
+A merchant just escalated order `ORD-77490` saying their payment looked stuck for hours yesterday, and our log rotator already compressed yesterday's logs into `logs/app.log.1.gz` through `logs/app.log.5.gz` alongside the active `logs/app.log`.
+
+Can you search across all rotated `.log.gz` files and `logs/app.log` for request ID `req-9f4c2a81` (using `zgrep` / `gzip -dc` / Python via bash), tell me every matching log line with which archive it came from, what failed, and what downstream `trace_id` got spawned for the retry?
+"""
+
+[[turns]]
+role = "user"
+content = """
+Aha! That explains why it dropped off `req-9f4c2a81`! Now please follow `tr-77b10e` (and any secondary/fallback trace ID it triggers) all the way through the remaining rotated archives and `logs/app.log`, and write a clean chronological incident timeline to `TIMELINE.md` covering every hop, timestamp, archive filename, acquirer/error/auth code, ledger entry ID, and the final settlement status of `ORD-77490`.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 35
+timeout_seconds = 875
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "TIMELINE.md"
+exists = true
+min_bytes = 400
+contains = ["req-9f4c2a81", "tr-77b10e", "tr-77b10e-fb", "ICICI-PG1", "HDFC-PG2", "AUTH-99104", "LED-88412", "SETTLED"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

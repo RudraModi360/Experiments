@@ -1,0 +1,4 @@
+service: svc-18
+port: 9018
+token: TOK-18
+replicas: 2

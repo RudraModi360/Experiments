@@ -1,0 +1,4 @@
+service: svc-40
+port: 9040
+token: TOK-40
+replicas: 2

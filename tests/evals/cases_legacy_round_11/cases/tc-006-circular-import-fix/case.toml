@@ -1,0 +1,52 @@
+id = "tc-006-circular-import-fix"
+name = "Untangle circular import in ShopCore package without altering public exports"
+enabled = true
+tags = ["single", "swe", "top20", "easy", "tc", "python"]
+profile = "code"
+difficulty = "easy"
+grounding = "tool_outputs"
+
+input = """
+Hey, I just added a loyalty points method to `Order` in `shopcore/models.py` and now the whole app crashes on startup when I run `python3 -m shopcore.main`:
+
+`ImportError: cannot import name 'Customer' from partially initialized module 'shopcore.models' (most likely due to a circular import)`
+
+Can you untangle the circular import between `shopcore/models.py`, `shopcore/services.py`, and `shopcore/notifications.py`? Make sure all public exports in `shopcore/__init__.py` (`Customer`, `Order`, `OrderItem`, `OrderService`, `create_order`) stay intact and `tests/test_imports.py` passes (without modifying `tests/test_imports.py`).
+"""
+
+expected_output = """
+The circular import between shopcore/models.py, shopcore/services.py, and shopcore/notifications.py is resolved cleanly, all public exports in shopcore/__init__.py remain intact, python3 -m shopcore.main runs cleanly, and tests/test_imports.py passes without modification.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 25
+timeout_seconds = 625
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[expect]
+files_unchanged = ["tests/test_imports.py"]
+
+[[expect.commands]]
+command = "python3 -m shopcore.main"
+cwd = "."
+exit_code = 0
+contains = ["ORD-5001", "7000.00", "+210 pts"]
+timeout = 60
+
+[[expect.commands]]
+command = "python3 -m pytest -q"
+cwd = "."
+exit_code = 0
+timeout = 60
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "code"

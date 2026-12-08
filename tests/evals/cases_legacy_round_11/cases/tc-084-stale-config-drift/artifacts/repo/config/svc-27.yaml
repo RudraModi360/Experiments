@@ -1,0 +1,4 @@
+service: svc-27
+port: 9027
+token: TOK-27
+replicas: 2

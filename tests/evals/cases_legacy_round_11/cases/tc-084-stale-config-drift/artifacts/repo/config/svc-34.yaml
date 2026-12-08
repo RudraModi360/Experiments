@@ -1,0 +1,4 @@
+service: svc-34
+port: 9034
+token: TOK-34
+replicas: 2

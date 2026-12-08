@@ -1,0 +1,4 @@
+service: svc-29
+port: 9029
+token: TOK-29
+replicas: 2

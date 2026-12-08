@@ -1,0 +1,48 @@
+id = "tc-083-long-context-recall"
+name = "Cross-file recall after compaction with contradictory facts"
+enabled = true
+tags = ["multiturn", "memory", "compaction", "hard", "tc", "ctx24k"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+The agent pages through 12 large fact files across two turns (forcing ContextManager maintenance while bash is disabled), keeps exact facts in save_note, and in turn 3 answers from memory: the sum of all 12 FACT values, which file owns FACT f07, the max-min range, and the E7 bound that survives the f07/f11 contradiction per index.md precedence.
+"""
+
+[[turns]]
+role = "user"
+content = """
+`facts/` holds 12 large files, each with one line of the form `FACT fNN = <number>` plus 60 numbered records. Read f01-f06 (page them - they are large), save every exact value with `save_note` under key `facts_1_6`, and record any contradiction note you find. Bash is disabled; use read_file/search_text.
+Context budget: one 24k window across this whole conversation.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Read f07-f12 the same way and save them with `save_note` under key `facts_7_12`. Read `index.md` for the precedence rule on contradictions. Do not answer the final question yet.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Answer in chat without re-reading: (1) the sum of all 12 FACT values; (2) which file contains FACT f07; (3) max minus min; (4) the E7 bound that is authoritative given the f07/f11 contradiction and index.md.
+"""
+
+[workspace]
+network = false
+bash = false
+allow_tools = ["read_file", "save_note", "search_text"]
+max_steps = 80
+timeout_seconds = 5400
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

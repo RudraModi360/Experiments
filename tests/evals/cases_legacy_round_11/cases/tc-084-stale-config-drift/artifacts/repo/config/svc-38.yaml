@@ -1,0 +1,4 @@
+service: svc-38
+port: 9038
+token: TOK-38
+replicas: 2

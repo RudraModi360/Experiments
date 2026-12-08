@@ -1,0 +1,73 @@
+id = "tc-015-cron-schedule-validator"
+name = "Build 5-field cron parser, validator & timezone-aware overlap detector"
+enabled = true
+tags = ["multiturn", "devops", "top20", "hard", "tc", "python", "cron"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 builds the core 5-field cron parser and next_runs in croncheck.py. Turn 2 adds range/step parsing and strict validation with parse_crontab_file catching the 2 invalid entries in ops/crontab.txt. Turn 3 adds timezone-aware overlap detection (find_overlaps) using zoneinfo and writes overlap_report.json identifying the UTC/IST and UTC/EST collisions with nightly_db_backup. Turn 4 runs tests/test_acceptance.py (untouched) and verifies 100% pass.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Last month two of our nightly batch jobs accidentally ran at the exact same time because one was scheduled in IST and the other in UTC, and it tanked our database. We're building a small validator tool `croncheck.py` per `TASK.md`.
+
+Let's build it step by step. First, read `TASK.md` and `ops/crontab.txt`, and implement the core 5-field cron parser (`parse_cron`) and `next_runs(expr, start, count)` in `croncheck.py` handling `*`, single values, and comma lists.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Great start! Now let's add full range (`1-5`) and step (`*/15`, `6-18/3`) support plus strict validation (out-of-range fields, inverted ranges like `10-5`, step `<= 0`, Sunday alias `7 -> 0`), and implement `parse_crontab_file(path)` so we can scan `ops/crontab.txt` and report which entries are invalid.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Awesome — those 2 broken entries in `ops/crontab.txt` are exactly the ones I wanted caught. Now please add timezone-aware overlap detection (`find_overlaps(jobs, window_start_utc, window_hours=24)`) using `zoneinfo.ZoneInfo`, run it on `ops/crontab.txt` for the 24-hour window starting `2026-12-06T00:00:00Z`, and write the detected conflicts to `overlap_report.json`.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Now let's run the full acceptance test suite `python3 -m pytest -q tests/test_acceptance.py` (keep `tests/test_acceptance.py` untouched) and fix anything that fails until all tests pass.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 60
+timeout_seconds = 1500
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[expect]
+files_unchanged = ["tests/test_acceptance.py"]
+
+[[expect.files]]
+path = "croncheck.py"
+exists = true
+min_bytes = 1000
+
+[[expect.files]]
+path = "overlap_report.json"
+exists = true
+contains = ["nightly_db_backup", "ist_ledger_etl", "settlement_reconcile"]
+
+[[expect.commands]]
+command = "python3 -m pytest -q tests/test_acceptance.py"
+cwd = "."
+exit_code = 0
+timeout = 120
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

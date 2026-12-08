@@ -1,0 +1,48 @@
+id = "tc-007-memory-safe-streaming"
+name = "Refactor OOM-prone 50MB event processor into a memory-safe streaming generator"
+enabled = true
+tags = ["single", "swe", "top20", "hard", "tc", "python", "performance"]
+profile = "code"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+input = """
+Our nightly analytics job `stream_processor.py` started getting OOMKilled in production as soon as our daily `data/events_50mb.jsonl` export crossed 50 MB. Looking at the code, it's calling `fh.readlines()` and storing every parsed JSON dict in a giant list before aggregating.
+
+Can you refactor `stream_processor.py` to use a memory-safe streaming/chunked generator pipeline (no `readlines()`, no buffering all records in memory) while preserving the exact output dictionary schema and malformed-line handling? Keep `tests/test_memory_limit.py` untouched and verify `python3 -m pytest -q` passes under the strict memory limit.
+"""
+
+expected_output = """
+stream_processor.py is refactored to stream data/events_50mb.jsonl line-by-line via a generator without calling readlines() or retaining parsed records in memory. Peak traced memory stays well below 15 MB, all 199,992 valid events and 8 malformed lines are aggregated accurately, and tests/test_memory_limit.py passes untouched.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 30
+timeout_seconds = 750
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[workspace.setup]]
+command = "python3 scripts/generate_50mb_events.py"
+cwd = "."
+timeout = 60
+
+[expect]
+files_unchanged = ["tests/test_memory_limit.py"]
+
+[[expect.commands]]
+command = "python3 -m pytest -q"
+cwd = "."
+exit_code = 0
+timeout = 120
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "code"

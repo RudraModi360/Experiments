@@ -1,0 +1,4 @@
+service: svc-06
+port: 9006
+token: TOK-06
+replicas: 2

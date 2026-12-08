@@ -1,0 +1,65 @@
+id = "tc-001-pagination-cursor-fix"
+name = "Off-by-one pagination & cursor bug fix across LedgerFlow modules"
+enabled = true
+tags = ["multiturn", "swe", "top20", "medium", "tc", "python"]
+profile = "conversation"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 diagnoses and fixes the keyset cursor pagination boundary bugs across ledgerflow/store.py and ledgerflow/api.py (strict `>` comparison instead of `>=`, fetch limit+1 to compute `has_more` accurately so exact multiples terminate with `next_cursor = None`) and confirms tests/test_api.py passes. Turn 2 adds comprehensive boundary regression tests in tests/test_pagination_boundaries.py covering exact multiples, empty datasets, limit=1, duplicate timestamps, and cursors pointing to deleted/missing IDs without modifying existing tests/test_api.py.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Hey, we just got a P2 support ticket from one of our biggest merchants on LedgerFlow. When they export their invoices page by page (`limit=25`), the last invoice of page 1 shows up again at the top of page 2, and when their total invoice count is an exact multiple of the page size (like 120 invoices with `limit=30`), the API still returns a `next_cursor` and sends their frontend into an extra empty request.
+
+Can you inspect `ledgerflow/api.py`, `ledgerflow/store.py`, and `ledgerflow/cursor.py`, run `python3 -m pytest -q` to see the failures in `tests/test_api.py`, fix the pagination bugs in the library code (don't touch `tests/test_api.py`), and let me know what was wrong?
+"""
+
+[[turns]]
+role = "user"
+content = """
+Nice, thanks for tracking that down! Before I open the PR, our QA lead wants a dedicated boundary regression test file `tests/test_pagination_boundaries.py` so this never slips back in.
+
+Could you add tests covering:
+1. Empty result set (both empty store and filter matching 0 rows)
+2. `limit=1` walking through a small dataset
+3. Exact multiples of `limit` (e.g. 6 items with `limit=3` and `limit=6`)
+4. Multiple invoices sharing the exact same `created_at` timestamp at a page boundary (tie-breaking by `id`)
+5. A valid cursor pointing to an invoice ID that was deleted after the cursor was issued (should still resume cleanly from the next record)
+
+Keep `tests/test_api.py` untouched and run the full `python3 -m pytest -q` suite to verify everything passes.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 50
+timeout_seconds = 1500
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[expect]
+files_unchanged = ["tests/test_api.py"]
+
+[[expect.files]]
+path = "tests/test_pagination_boundaries.py"
+exists = true
+min_bytes = 300
+
+[[expect.commands]]
+command = "python3 -m pytest -q"
+cwd = "."
+exit_code = 0
+timeout = 120
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

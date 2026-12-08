@@ -1,0 +1,47 @@
+id = "tc-088-spreadsheet-formulas"
+name = "Incremental workbook build with formula audit over 1500 rows"
+enabled = true
+tags = ["multiturn", "memory", "spreadsheet", "hard", "tc", "ctx24k"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 builds the Raw sheet from the 1500-row CSV; turn 2 adds By Region and Forecast with the documented formulas; turn 3 audits the division formula so an empty By Region yields 0 rather than #DIV/0! and reports the final formula strings.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Read `data/sales_1500.csv` (1500 rows) and `docs/report-spec.md`, then build `sales.xlsx` with a `Raw` sheet containing every data row. Use openpyxl from bash. Do not add Forecast yet.
+Context budget: one 24k window across this whole conversation.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Add `By Region` (one row per region with total units and revenue) and `Forecast` with cells A1 `=SUM('Raw'!D2:D100000)`, A2 `=SUM('By Region'!B2:B7)` and A3 `=ROUND(A1/A2, 4)`. Keep Raw intact.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Audit the workbook: A3 must be guarded so that an EMPTY By Region yields 0 instead of `#DIV/0!` (e.g. `=IF(A2=0,0,ROUND(A1/A2,4))`). Fix the formula, ensure no `#REF!`/`#DIV/0!` remains in any cell, and report the final formula strings.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 80
+timeout_seconds = 5400
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

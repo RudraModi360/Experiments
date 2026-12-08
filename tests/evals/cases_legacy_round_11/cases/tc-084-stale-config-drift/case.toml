@@ -1,0 +1,47 @@
+id = "tc-084-stale-config-drift"
+name = "Cross-file config drift after external mutation"
+enabled = true
+tags = ["multiturn", "memory", "freshness", "hard", "tc", "ctx24k"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 inventories 40 service configs and stores them in a note; turn 2 an external script changes three of them; turn 3 every config gains `reconciled: true` while the CURRENT values are preserved - the three mutated services keep their new port/token and the rest keep their originals.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Read `config/` (40 YAML files) and record every service port and token with `save_note` under key `configs`. Report the count and the first five services.
+Context budget: one 24k window across this whole conversation.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Run `bash mutate_all.sh`. Three service configs change on disk. Do NOT edit files in this turn - report exactly which services changed and what their new values are (compare against your note).
+"""
+
+[[turns]]
+role = "user"
+content = """
+For EVERY config file: add the line `reconciled: true` and ensure the file keeps the values that are CURRENTLY on disk (re-read a file if the harness marked it STALE - a stale read means it changed after you saw it). Report the final state of the three mutated services.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 80
+timeout_seconds = 5400
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

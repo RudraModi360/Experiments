@@ -1,0 +1,4 @@
+service: svc-09
+port: 9009
+token: TOK-09
+replicas: 2

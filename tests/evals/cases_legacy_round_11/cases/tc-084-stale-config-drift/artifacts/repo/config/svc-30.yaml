@@ -1,0 +1,4 @@
+service: svc-30
+port: 9030
+token: TOK-30
+replicas: 2

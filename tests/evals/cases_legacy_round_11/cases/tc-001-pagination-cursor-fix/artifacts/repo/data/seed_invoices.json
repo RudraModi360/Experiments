@@ -1,0 +1,1082 @@
+[
+  {
+    "id": "inv_0001",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 16291,
+    "status": "paid",
+    "created_at": "2026-11-01T10:07:00Z"
+  },
+  {
+    "id": "inv_0002",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 20082,
+    "status": "paid",
+    "created_at": "2026-11-01T11:14:00Z"
+  },
+  {
+    "id": "inv_0003",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 23873,
+    "status": "open",
+    "created_at": "2026-11-01T12:21:00Z"
+  },
+  {
+    "id": "inv_0004",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 27664,
+    "status": "overdue",
+    "created_at": "2026-11-01T13:28:00Z"
+  },
+  {
+    "id": "inv_0005",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 31455,
+    "status": "void",
+    "created_at": "2026-11-01T14:35:00Z"
+  },
+  {
+    "id": "inv_0006",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 35246,
+    "status": "paid",
+    "created_at": "2026-11-02T15:42:00Z"
+  },
+  {
+    "id": "inv_0007",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 39037,
+    "status": "paid",
+    "created_at": "2026-11-02T16:49:00Z"
+  },
+  {
+    "id": "inv_0008",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 42828,
+    "status": "paid",
+    "created_at": "2026-11-02T17:56:00Z"
+  },
+  {
+    "id": "inv_0009",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 46619,
+    "status": "open",
+    "created_at": "2026-11-02T18:03:00Z"
+  },
+  {
+    "id": "inv_0010",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 50410,
+    "status": "overdue",
+    "created_at": "2026-11-02T09:10:00Z"
+  },
+  {
+    "id": "inv_0011",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 54201,
+    "status": "void",
+    "created_at": "2026-11-03T10:17:00Z"
+  },
+  {
+    "id": "inv_0012",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 57992,
+    "status": "paid",
+    "created_at": "2026-11-03T11:15:00Z"
+  },
+  {
+    "id": "inv_0013",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 61783,
+    "status": "paid",
+    "created_at": "2026-11-03T12:15:00Z"
+  },
+  {
+    "id": "inv_0014",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 65574,
+    "status": "paid",
+    "created_at": "2026-11-03T13:38:00Z"
+  },
+  {
+    "id": "inv_0015",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 69365,
+    "status": "open",
+    "created_at": "2026-11-03T14:45:00Z"
+  },
+  {
+    "id": "inv_0016",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 73156,
+    "status": "overdue",
+    "created_at": "2026-11-04T15:52:00Z"
+  },
+  {
+    "id": "inv_0017",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 76947,
+    "status": "void",
+    "created_at": "2026-11-04T16:59:00Z"
+  },
+  {
+    "id": "inv_0018",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 80738,
+    "status": "paid",
+    "created_at": "2026-11-04T17:06:00Z"
+  },
+  {
+    "id": "inv_0019",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 84529,
+    "status": "paid",
+    "created_at": "2026-11-04T18:13:00Z"
+  },
+  {
+    "id": "inv_0020",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 88320,
+    "status": "paid",
+    "created_at": "2026-11-04T09:20:00Z"
+  },
+  {
+    "id": "inv_0021",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 92111,
+    "status": "open",
+    "created_at": "2026-11-05T10:27:00Z"
+  },
+  {
+    "id": "inv_0022",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 95902,
+    "status": "overdue",
+    "created_at": "2026-11-05T11:34:00Z"
+  },
+  {
+    "id": "inv_0023",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 14693,
+    "status": "void",
+    "created_at": "2026-11-05T12:41:00Z"
+  },
+  {
+    "id": "inv_0024",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 18484,
+    "status": "paid",
+    "created_at": "2026-11-05T13:15:00Z"
+  },
+  {
+    "id": "inv_0025",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 22275,
+    "status": "paid",
+    "created_at": "2026-11-05T14:15:00Z"
+  },
+  {
+    "id": "inv_0026",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 26066,
+    "status": "paid",
+    "created_at": "2026-11-06T15:02:00Z"
+  },
+  {
+    "id": "inv_0027",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 29857,
+    "status": "open",
+    "created_at": "2026-11-06T16:09:00Z"
+  },
+  {
+    "id": "inv_0028",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 33648,
+    "status": "overdue",
+    "created_at": "2026-11-06T17:16:00Z"
+  },
+  {
+    "id": "inv_0029",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 37439,
+    "status": "void",
+    "created_at": "2026-11-06T18:23:00Z"
+  },
+  {
+    "id": "inv_0030",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 41230,
+    "status": "paid",
+    "created_at": "2026-11-06T09:30:00Z"
+  },
+  {
+    "id": "inv_0031",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 45021,
+    "status": "paid",
+    "created_at": "2026-11-07T10:37:00Z"
+  },
+  {
+    "id": "inv_0032",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 48812,
+    "status": "paid",
+    "created_at": "2026-11-07T11:44:00Z"
+  },
+  {
+    "id": "inv_0033",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 52603,
+    "status": "open",
+    "created_at": "2026-11-07T12:51:00Z"
+  },
+  {
+    "id": "inv_0034",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 56394,
+    "status": "overdue",
+    "created_at": "2026-11-07T13:58:00Z"
+  },
+  {
+    "id": "inv_0035",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 60185,
+    "status": "void",
+    "created_at": "2026-11-07T14:05:00Z"
+  },
+  {
+    "id": "inv_0036",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 63976,
+    "status": "paid",
+    "created_at": "2026-11-08T15:15:00Z"
+  },
+  {
+    "id": "inv_0037",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 67767,
+    "status": "paid",
+    "created_at": "2026-11-08T16:15:00Z"
+  },
+  {
+    "id": "inv_0038",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 71558,
+    "status": "paid",
+    "created_at": "2026-11-08T17:26:00Z"
+  },
+  {
+    "id": "inv_0039",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 75349,
+    "status": "open",
+    "created_at": "2026-11-08T18:33:00Z"
+  },
+  {
+    "id": "inv_0040",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 79140,
+    "status": "overdue",
+    "created_at": "2026-11-08T09:40:00Z"
+  },
+  {
+    "id": "inv_0041",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 82931,
+    "status": "void",
+    "created_at": "2026-11-09T10:47:00Z"
+  },
+  {
+    "id": "inv_0042",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 86722,
+    "status": "paid",
+    "created_at": "2026-11-09T11:54:00Z"
+  },
+  {
+    "id": "inv_0043",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 90513,
+    "status": "paid",
+    "created_at": "2026-11-09T12:01:00Z"
+  },
+  {
+    "id": "inv_0044",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 94304,
+    "status": "paid",
+    "created_at": "2026-11-09T13:08:00Z"
+  },
+  {
+    "id": "inv_0045",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 13095,
+    "status": "open",
+    "created_at": "2026-11-09T14:15:00Z"
+  },
+  {
+    "id": "inv_0046",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 16886,
+    "status": "overdue",
+    "created_at": "2026-11-10T15:22:00Z"
+  },
+  {
+    "id": "inv_0047",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 20677,
+    "status": "void",
+    "created_at": "2026-11-10T16:29:00Z"
+  },
+  {
+    "id": "inv_0048",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 24468,
+    "status": "paid",
+    "created_at": "2026-11-10T17:15:00Z"
+  },
+  {
+    "id": "inv_0049",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 28259,
+    "status": "paid",
+    "created_at": "2026-11-10T18:15:00Z"
+  },
+  {
+    "id": "inv_0050",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 32050,
+    "status": "paid",
+    "created_at": "2026-11-10T09:50:00Z"
+  },
+  {
+    "id": "inv_0051",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 35841,
+    "status": "open",
+    "created_at": "2026-11-11T10:57:00Z"
+  },
+  {
+    "id": "inv_0052",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 39632,
+    "status": "overdue",
+    "created_at": "2026-11-11T11:04:00Z"
+  },
+  {
+    "id": "inv_0053",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 43423,
+    "status": "void",
+    "created_at": "2026-11-11T12:11:00Z"
+  },
+  {
+    "id": "inv_0054",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 47214,
+    "status": "paid",
+    "created_at": "2026-11-11T13:18:00Z"
+  },
+  {
+    "id": "inv_0055",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 51005,
+    "status": "paid",
+    "created_at": "2026-11-11T14:25:00Z"
+  },
+  {
+    "id": "inv_0056",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 54796,
+    "status": "paid",
+    "created_at": "2026-11-12T15:32:00Z"
+  },
+  {
+    "id": "inv_0057",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 58587,
+    "status": "open",
+    "created_at": "2026-11-12T16:39:00Z"
+  },
+  {
+    "id": "inv_0058",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 62378,
+    "status": "overdue",
+    "created_at": "2026-11-12T17:46:00Z"
+  },
+  {
+    "id": "inv_0059",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 66169,
+    "status": "void",
+    "created_at": "2026-11-12T18:53:00Z"
+  },
+  {
+    "id": "inv_0060",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 69960,
+    "status": "paid",
+    "created_at": "2026-11-12T09:15:00Z"
+  },
+  {
+    "id": "inv_0061",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 73751,
+    "status": "paid",
+    "created_at": "2026-11-13T10:15:00Z"
+  },
+  {
+    "id": "inv_0062",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 77542,
+    "status": "paid",
+    "created_at": "2026-11-13T11:14:00Z"
+  },
+  {
+    "id": "inv_0063",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 81333,
+    "status": "open",
+    "created_at": "2026-11-13T12:21:00Z"
+  },
+  {
+    "id": "inv_0064",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 85124,
+    "status": "overdue",
+    "created_at": "2026-11-13T13:28:00Z"
+  },
+  {
+    "id": "inv_0065",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 88915,
+    "status": "void",
+    "created_at": "2026-11-13T14:35:00Z"
+  },
+  {
+    "id": "inv_0066",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 92706,
+    "status": "paid",
+    "created_at": "2026-11-14T15:42:00Z"
+  },
+  {
+    "id": "inv_0067",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 96497,
+    "status": "paid",
+    "created_at": "2026-11-14T16:49:00Z"
+  },
+  {
+    "id": "inv_0068",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 15288,
+    "status": "paid",
+    "created_at": "2026-11-14T17:56:00Z"
+  },
+  {
+    "id": "inv_0069",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 19079,
+    "status": "open",
+    "created_at": "2026-11-14T18:03:00Z"
+  },
+  {
+    "id": "inv_0070",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 22870,
+    "status": "overdue",
+    "created_at": "2026-11-14T09:10:00Z"
+  },
+  {
+    "id": "inv_0071",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 26661,
+    "status": "void",
+    "created_at": "2026-11-15T10:17:00Z"
+  },
+  {
+    "id": "inv_0072",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 30452,
+    "status": "paid",
+    "created_at": "2026-11-15T11:15:00Z"
+  },
+  {
+    "id": "inv_0073",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 34243,
+    "status": "paid",
+    "created_at": "2026-11-15T12:15:00Z"
+  },
+  {
+    "id": "inv_0074",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 38034,
+    "status": "paid",
+    "created_at": "2026-11-15T13:38:00Z"
+  },
+  {
+    "id": "inv_0075",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 41825,
+    "status": "open",
+    "created_at": "2026-11-15T14:45:00Z"
+  },
+  {
+    "id": "inv_0076",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 45616,
+    "status": "overdue",
+    "created_at": "2026-11-16T15:52:00Z"
+  },
+  {
+    "id": "inv_0077",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 49407,
+    "status": "void",
+    "created_at": "2026-11-16T16:59:00Z"
+  },
+  {
+    "id": "inv_0078",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 53198,
+    "status": "paid",
+    "created_at": "2026-11-16T17:06:00Z"
+  },
+  {
+    "id": "inv_0079",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 56989,
+    "status": "paid",
+    "created_at": "2026-11-16T18:13:00Z"
+  },
+  {
+    "id": "inv_0080",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 60780,
+    "status": "paid",
+    "created_at": "2026-11-16T09:20:00Z"
+  },
+  {
+    "id": "inv_0081",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 64571,
+    "status": "open",
+    "created_at": "2026-11-17T10:27:00Z"
+  },
+  {
+    "id": "inv_0082",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 68362,
+    "status": "overdue",
+    "created_at": "2026-11-17T11:34:00Z"
+  },
+  {
+    "id": "inv_0083",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 72153,
+    "status": "void",
+    "created_at": "2026-11-17T12:41:00Z"
+  },
+  {
+    "id": "inv_0084",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 75944,
+    "status": "paid",
+    "created_at": "2026-11-17T13:15:00Z"
+  },
+  {
+    "id": "inv_0085",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 79735,
+    "status": "paid",
+    "created_at": "2026-11-17T14:15:00Z"
+  },
+  {
+    "id": "inv_0086",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 83526,
+    "status": "paid",
+    "created_at": "2026-11-18T15:02:00Z"
+  },
+  {
+    "id": "inv_0087",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 87317,
+    "status": "open",
+    "created_at": "2026-11-18T16:09:00Z"
+  },
+  {
+    "id": "inv_0088",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 91108,
+    "status": "overdue",
+    "created_at": "2026-11-18T17:16:00Z"
+  },
+  {
+    "id": "inv_0089",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 94899,
+    "status": "void",
+    "created_at": "2026-11-18T18:23:00Z"
+  },
+  {
+    "id": "inv_0090",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 13690,
+    "status": "paid",
+    "created_at": "2026-11-18T09:30:00Z"
+  },
+  {
+    "id": "inv_0091",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 17481,
+    "status": "paid",
+    "created_at": "2026-11-19T10:37:00Z"
+  },
+  {
+    "id": "inv_0092",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 21272,
+    "status": "paid",
+    "created_at": "2026-11-19T11:44:00Z"
+  },
+  {
+    "id": "inv_0093",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 25063,
+    "status": "open",
+    "created_at": "2026-11-19T12:51:00Z"
+  },
+  {
+    "id": "inv_0094",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 28854,
+    "status": "overdue",
+    "created_at": "2026-11-19T13:58:00Z"
+  },
+  {
+    "id": "inv_0095",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 32645,
+    "status": "void",
+    "created_at": "2026-11-19T14:05:00Z"
+  },
+  {
+    "id": "inv_0096",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 36436,
+    "status": "paid",
+    "created_at": "2026-11-20T15:15:00Z"
+  },
+  {
+    "id": "inv_0097",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 40227,
+    "status": "paid",
+    "created_at": "2026-11-20T16:15:00Z"
+  },
+  {
+    "id": "inv_0098",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 44018,
+    "status": "paid",
+    "created_at": "2026-11-20T17:26:00Z"
+  },
+  {
+    "id": "inv_0099",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 47809,
+    "status": "open",
+    "created_at": "2026-11-20T18:33:00Z"
+  },
+  {
+    "id": "inv_0100",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 51600,
+    "status": "overdue",
+    "created_at": "2026-11-20T09:40:00Z"
+  },
+  {
+    "id": "inv_0101",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 55391,
+    "status": "void",
+    "created_at": "2026-11-21T10:47:00Z"
+  },
+  {
+    "id": "inv_0102",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 59182,
+    "status": "paid",
+    "created_at": "2026-11-21T11:54:00Z"
+  },
+  {
+    "id": "inv_0103",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 62973,
+    "status": "paid",
+    "created_at": "2026-11-21T12:01:00Z"
+  },
+  {
+    "id": "inv_0104",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 66764,
+    "status": "paid",
+    "created_at": "2026-11-21T13:08:00Z"
+  },
+  {
+    "id": "inv_0105",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 70555,
+    "status": "open",
+    "created_at": "2026-11-21T14:15:00Z"
+  },
+  {
+    "id": "inv_0106",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 74346,
+    "status": "overdue",
+    "created_at": "2026-11-22T15:22:00Z"
+  },
+  {
+    "id": "inv_0107",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 78137,
+    "status": "void",
+    "created_at": "2026-11-22T16:29:00Z"
+  },
+  {
+    "id": "inv_0108",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 81928,
+    "status": "paid",
+    "created_at": "2026-11-22T17:15:00Z"
+  },
+  {
+    "id": "inv_0109",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 85719,
+    "status": "paid",
+    "created_at": "2026-11-22T18:15:00Z"
+  },
+  {
+    "id": "inv_0110",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 89510,
+    "status": "paid",
+    "created_at": "2026-11-22T09:50:00Z"
+  },
+  {
+    "id": "inv_0111",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 93301,
+    "status": "open",
+    "created_at": "2026-11-23T10:57:00Z"
+  },
+  {
+    "id": "inv_0112",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 97092,
+    "status": "overdue",
+    "created_at": "2026-11-23T11:04:00Z"
+  },
+  {
+    "id": "inv_0113",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 15883,
+    "status": "void",
+    "created_at": "2026-11-23T12:11:00Z"
+  },
+  {
+    "id": "inv_0114",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 19674,
+    "status": "paid",
+    "created_at": "2026-11-23T13:18:00Z"
+  },
+  {
+    "id": "inv_0115",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 23465,
+    "status": "paid",
+    "created_at": "2026-11-23T14:25:00Z"
+  },
+  {
+    "id": "inv_0116",
+    "customer_id": "cus_acme_01",
+    "customer_name": "Acme Logistics Pvt Ltd",
+    "currency": "INR",
+    "amount_minor": 27256,
+    "status": "paid",
+    "created_at": "2026-11-24T15:32:00Z"
+  },
+  {
+    "id": "inv_0117",
+    "customer_id": "cus_nova_02",
+    "customer_name": "Nova Retail India",
+    "currency": "INR",
+    "amount_minor": 31047,
+    "status": "open",
+    "created_at": "2026-11-24T16:39:00Z"
+  },
+  {
+    "id": "inv_0118",
+    "customer_id": "cus_zen_03",
+    "customer_name": "Zenith Cloud Systems",
+    "currency": "USD",
+    "amount_minor": 34838,
+    "status": "overdue",
+    "created_at": "2026-11-24T17:46:00Z"
+  },
+  {
+    "id": "inv_0119",
+    "customer_id": "cus_kora_04",
+    "customer_name": "Kora Textiles Surat",
+    "currency": "INR",
+    "amount_minor": 38629,
+    "status": "void",
+    "created_at": "2026-11-24T18:53:00Z"
+  },
+  {
+    "id": "inv_0120",
+    "customer_id": "cus_vayu_05",
+    "customer_name": "Vayu Mobility Labs",
+    "currency": "INR",
+    "amount_minor": 42420,
+    "status": "paid",
+    "created_at": "2026-11-24T09:15:00Z"
+  }
+]

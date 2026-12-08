@@ -1,0 +1,63 @@
+id = "tc-016-github-actions-ci-debug"
+name = "Debug GitHub Actions CI matrix/cache syntax and deploy.yml secret handling"
+enabled = true
+tags = ["multiturn", "devops", "top20", "medium", "tc", "ci", "yaml", "security"]
+profile = "conversation"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 fixes .github/workflows/ci.yml (nests matrix under strategy:, fixes malformed cache key closing braces, and fixes package.needs to reference 'test' instead of 'unit_test'). Turn 2 hardens .github/workflows/deploy.yml (removes token echo, moves secrets into step/job env: blocks instead of shell interpolation, adds top-level concurrency group and environment: production, and adds secret masking if appropriate). Turn 3 runs scripts/validate_workflows.py (untouched) and confirms exit code 0 with zero errors.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Our GitHub Actions CI just started failing on PRs with syntax errors in `.github/workflows/ci.yml` — the Python matrix isn't expanding, the `uv` cache key fails to parse, and the `package` job complains about an unknown dependency.
+
+Can you inspect `.github/workflows/ci.yml` (and check `scripts/validate_workflows.py` if helpful, without editing the validator), and fix the matrix strategy syntax, cache key expression, and job dependency graph in `.github/workflows/ci.yml`?
+"""
+
+[[turns]]
+role = "user"
+content = """
+Nice, `ci.yml` looks clean now! Before we cut the release tag, our security engineer just blocked `.github/workflows/deploy.yml` in review:
+- It echoes `DEPLOY_TOKEN` in a debug step
+- It interpolates `${{ secrets.* }}` directly inside `run:` shell commands instead of passing them via `env:`
+- It has no `concurrency:` block (so two tag pushes can deploy over each other) and no `environment: production` gate
+
+Please harden `.github/workflows/deploy.yml` to fix all of those security and reliability issues.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Awesome — now please run `python3 scripts/validate_workflows.py` to validate both `.github/workflows/ci.yml` and `.github/workflows/deploy.yml` and confirm everything passes with zero errors.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 40
+timeout_seconds = 1000
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[expect]
+files_unchanged = ["scripts/validate_workflows.py"]
+
+[[expect.commands]]
+command = "python3 scripts/validate_workflows.py"
+cwd = "."
+exit_code = 0
+contains = ["OK"]
+timeout = 60
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

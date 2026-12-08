@@ -1,0 +1,53 @@
+id = "tc-012-csv-normalization-pipeline"
+name = "Build bash CSV normalization & regional summary pipeline for 1,200 messy order rows"
+enabled = true
+tags = ["single", "devops", "top20", "medium", "tc", "bash", "csv"]
+profile = "code"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+input = """
+Our ops team exported 1,200 order events from three legacy regional systems into `data/raw_events.csv`, and it's completely breaking our weekly dashboard imports:
+- Dates are in 4 different formats (`YYYY-MM-DD`, `DD/MM/YYYY`, `YYYY.MM.DD`, `DD-Mon-YYYY`)
+- Several `notes` cells have quoted commas AND embedded newlines splitting records across lines
+- Amounts have mixed `₹`, `INR `, thousand-separator commas, and extra spaces
+- Statuses have random capitalization and trailing spaces, plus blank rows scattered in the file
+
+Please read `schema/expected_schema.md`, write an executable bash script `scripts/normalize_events.sh` (accepting `<input_csv> <clean_csv> <summary_csv>` arguments), run it on `data/raw_events.csv` to generate `output/clean_events.csv` and `output/summary_by_region.csv`, and verify the row counts and regional totals match the spec.
+"""
+
+expected_output = """
+Executable script scripts/normalize_events.sh cleans all 1,200 records from data/raw_events.csv into output/clean_events.csv (strictly 1,201 lines including header, ISO YYYY-MM-DD dates, plain 2-decimal amounts, lowercase statuses, single-line trimmed notes) and generates output/summary_by_region.csv sorted alphabetically by region with exact order counts and completed_revenue totals.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 30
+timeout_seconds = 750
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "scripts/normalize_events.sh"
+exists = true
+min_bytes = 150
+
+[[expect.files]]
+path = "output/clean_events.csv"
+exists = true
+min_bytes = 20000
+
+[[expect.files]]
+path = "output/summary_by_region.csv"
+exists = true
+contains = ["region,total_orders,completed_orders,completed_revenue,refunded_orders", "East-IN", "North-IN", "South-IN", "West-IN"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "code"

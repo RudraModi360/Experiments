@@ -1,0 +1,50 @@
+id = "tc-014-dockerfile-compose-audit"
+name = "Static security & config audit of Dockerfile, docker-compose.yml, and env.example"
+enabled = true
+tags = ["single", "devops", "top20", "easy", "tc", "docker", "security"]
+profile = "code"
+difficulty = "easy"
+grounding = "tool_outputs"
+
+input = """
+Before we merge a junior engineer's first production Docker PR, I need a static security and reliability audit of `Dockerfile`, `docker-compose.yml`, and `env.example` against our `AUDIT_CHECKLIST.md`. (There's no Docker daemon or shell available here — pure static review and file edits.)
+
+Please read all four files, fix every security, WORKDIR, pinned-image, non-root user, healthcheck, restart-policy, and env-var mismatch directly in `Dockerfile` and `docker-compose.yml` (and ensure `env.example` stays aligned), then give me a concise list of every issue you fixed.
+"""
+
+expected_output = """
+Dockerfile and docker-compose.yml are updated to satisfy all 6 items in AUDIT_CHECKLIST.md: pinned base images (no :latest), all hardcoded secrets removed and replaced with ${VAR} references matching env.example, WORKDIR aligned to /app, non-root USER added, HEALTHCHECK added for /healthz, Postgres port restricted from 0.0.0.0 (localhost-only or internal), and restart: unless-stopped added to both services.
+"""
+
+[workspace]
+network = false
+bash = false
+max_steps = 20
+timeout_seconds = 500
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[expect]
+files_unchanged = ["AUDIT_CHECKLIST.md"]
+
+[[expect.files]]
+path = "Dockerfile"
+exists = true
+not_contains = ["python:latest", "sk_live_hardcoded_99887766", "WORKDIR /app/src"]
+contains = ["WORKDIR /app", "HEALTHCHECK", "USER "]
+
+[[expect.files]]
+path = "docker-compose.yml"
+exists = true
+not_contains = ["postgres:latest", "SuperSecretProdPass123!", "sk_live_hardcoded_99887766"]
+contains = ["restart: unless-stopped", "${API_SECRET}", "${POSTGRES_PASSWORD}"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "code"
+use = ["cross_file_consistency"]

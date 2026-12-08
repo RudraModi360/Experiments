@@ -1,0 +1,57 @@
+id = "tc-017-dir-dedup-manifest"
+name = "SHA-256 directory tree deduplication & safe non-destructive cleanup manifest"
+enabled = true
+tags = ["single", "devops", "top20", "medium", "tc", "bash", "files"]
+profile = "tools"
+difficulty = "medium"
+grounding = "tool_outputs"
+expected_tools = ["bash", "write_file"]
+
+input = """
+Our shared studio folder `files/` has gotten messy with copied backups and exports, and I'm worried we're wasting space — but I definitely do NOT want anything deleted automatically because we also have symlinks in `files/links/` and some revised files that look almost identical to originals.
+
+Can you scan `files/` using SHA-256 content hashing (skipping symlinks safely and NEVER deleting or modifying any file inside `files/`), and generate:
+1. `cleanup_manifest.json` with:
+   - `total_regular_files_scanned` (int, excluding symlinks)
+   - `symlinks_skipped` (int)
+   - `duplicate_groups`: list of objects, each with `sha256`, `size_bytes`, `keep` (canonical relative path, preferring original folders like `invoices/`, `clients/`, `docs/` over `backups/`/`exports/`), and `duplicates` (list of safe-to-delete relative paths)
+   - `total_duplicate_files` (int)
+   - `reclaimable_bytes` (int)
+2. A short human-readable summary in `cleanup_summary.md` so our office manager can review it before approving any deletions.
+"""
+
+expected_output = """
+cleanup_manifest.json and cleanup_summary.md are generated without deleting or modifying any file in files/. Exactly 40 regular files are scanned, 3 symlinks are skipped, 5 duplicate groups totaling 8 exact duplicate files (excluding the 2 near-duplicates that differ by 1 byte) are identified by SHA-256 with accurate reclaimable_bytes.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 25
+timeout_seconds = 625
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[workspace.setup]]
+command = "bash scripts/create_symlinks.sh"
+cwd = "."
+timeout = 30
+
+[[expect.files]]
+path = "cleanup_manifest.json"
+exists = true
+min_bytes = 300
+
+[[expect.files]]
+path = "cleanup_summary.md"
+exists = true
+min_bytes = 150
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "tools"

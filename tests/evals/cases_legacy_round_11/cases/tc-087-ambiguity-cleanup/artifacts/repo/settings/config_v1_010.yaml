@@ -1,0 +1,3 @@
+version: 1
+service: svc-10
+setting_10: value-10

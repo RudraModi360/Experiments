@@ -1,0 +1,4 @@
+service: svc-01
+port: 9001
+token: TOK-01
+replicas: 2

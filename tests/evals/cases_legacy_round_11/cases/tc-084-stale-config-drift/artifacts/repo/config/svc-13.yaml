@@ -1,0 +1,4 @@
+service: svc-13
+port: 9013
+token: TOK-13
+replicas: 2

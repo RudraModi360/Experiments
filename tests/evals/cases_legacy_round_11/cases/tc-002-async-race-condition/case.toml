@@ -1,0 +1,47 @@
+id = "tc-002-async-race-condition"
+name = "Fix asyncio shared-state race conditions in ShipPulse fulfillment queue"
+enabled = true
+tags = ["single", "swe", "top20", "hard", "tc", "python", "asyncio"]
+profile = "code"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+input = """
+We're seeing nasty intermittent bugs in our ShipPulse order fulfillment worker pool whenever traffic spikes:
+- Inventory for popular SKUs drops below zero (we oversell out-of-stock items)
+- Two workers occasionally generate the exact same `LBL-xxxxxx` shipping label ID
+- Our `QueueMetrics` counters (`claimed`, `shipped`, `out_of_stock`) don't add up to the actual order count
+- Duplicate order IDs submitted concurrently sometimes slip past deduplication
+
+I put together a stress test in `tests/test_race.py` that reproduces all of these under 32 concurrent asyncio workers. Can you inspect `shippulse/queue.py`, `shippulse/metrics.py`, and `shippulse/worker.py`, fix the shared-state race conditions using proper `asyncio` locking/synchronization (without altering `tests/test_race.py`), and verify `python3 -m pytest -q` passes reliably?
+"""
+
+expected_output = """
+All shared-state race conditions in shippulse/queue.py and shippulse/metrics.py are fixed using asyncio.Lock synchronization around enqueue deduplication, claiming, inventory check-and-reserve, label sequence allocation, and metric updates. tests/test_race.py passes across all 5 stress rounds with zero duplicate claims, zero overselling, unique shipping labels, and exact metric counts, while tests/test_race.py remains untouched.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 35
+timeout_seconds = 875
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[expect]
+files_unchanged = ["tests/test_race.py"]
+
+[[expect.commands]]
+command = "python3 -m pytest -q"
+cwd = "."
+exit_code = 0
+timeout = 120
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "code"

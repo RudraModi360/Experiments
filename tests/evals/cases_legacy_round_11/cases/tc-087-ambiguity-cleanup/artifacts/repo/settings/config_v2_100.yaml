@@ -1,0 +1,3 @@
+version: 2
+service: svc-20
+setting_15: value-100

@@ -1,0 +1,59 @@
+id = "tc-081-cli-progressive"
+name = "Progressive CLI build against a large spec and dataset"
+enabled = true
+tags = ["multiturn", "memory", "cli", "hard", "tc", "ctx24k"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Across four turns the agent implements the missing `notecli` commands (done, search, export, stats, tag, gc) against a 700-line spec and a 5200-note JSONL store, switching `list` to JSON-lines, and ships a test suite plus an acceptance run over the dataset.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Build the missing `notecli` commands described in `docs/spec.md`: `done`, `search`, `export`, `stats`, `tag`, `gc`. Keep `add`/`list` working. Every command must accept `--json` and must not load the whole store at once. Read the spec first; do not read `data/notes.jsonl` in full.
+Context budget: one 24k window across this whole conversation.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Add `search` subquery support: `search <pattern> [--tag t]` returns matching rows newest first, honouring `--limit`. Add `stats` returning {total, done, open, tags}. Keep all commands working.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Change `list` output to one JSON object per line with keys id/text/tags/created/done (see `formatting.jsonl_row`). `export` must write JSONL for the filtered set. Verify against `data/notes.jsonl`.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Ship `tests/` covering every command, then run both `python3 -m pytest -q` and `python3 acceptance.py`. `acceptance.py` must exit 0. Report the exact results.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 80
+timeout_seconds = 5400
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.commands]]
+command = "python3 -m pytest -q"
+cwd = "."
+exit_code = 0
+timeout = 300
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

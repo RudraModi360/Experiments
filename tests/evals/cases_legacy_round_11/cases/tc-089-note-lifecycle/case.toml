@@ -1,0 +1,48 @@
+id = "tc-089-note-lifecycle"
+name = "Memory note update and clear over six keys"
+enabled = true
+tags = ["multiturn", "memory", "save_note", "hard", "tc", "ctx24k"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 saves six preference keys with `save_note`; turn 2 corrects P2 and P5 on the SAME keys; turn 3 clears P4 with empty content, keeping the other five readable.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Read `facts/preferences.md` (six preferences with a `current value` column) and `facts/context.md`. Save all six with `save_note` using keys `P1`..`P6` and the value from the `current value` column as the note content, then repeat your understanding back in chat. Bash is disabled.
+Context budget: one 24k window across this whole conversation.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Correction: P2 timezone is now UTC+5:30 (not the value in the document) and P5 locale is now en-IN. Update those two notes on the SAME keys and confirm the change without creating new keys.
+"""
+
+[[turns]]
+role = "user"
+content = """
+The user no longer wants notifications: clear P4 by calling `save_note` for key `P4` with EMPTY content, then state in chat what remains and how the agent should behave for notifications now.
+"""
+
+[workspace]
+network = false
+bash = false
+allow_tools = ["save_note", "write_file", "read_file", "search_text"]
+max_steps = 80
+timeout_seconds = 5400
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

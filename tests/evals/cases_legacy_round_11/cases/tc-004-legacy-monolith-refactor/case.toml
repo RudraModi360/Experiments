@@ -1,0 +1,74 @@
+id = "tc-004-legacy-monolith-refactor"
+name = "Refactor legacy warehouse CLI monolith while preserving contract & adding --verbose"
+enabled = true
+tags = ["multiturn", "swe", "top20", "medium", "tc", "python", "refactor"]
+profile = "conversation"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 splits invctl.py (~360 lines) into clean submodules under an invctl/ package (storage, validation, formatting, commands, cli) while keeping invctl.py as a thin entrypoint so tests/test_cli_contract.py stays green. Turn 2 adds a global -v/--verbose flag that writes structured diagnostic messages to stderr without polluting stdout (especially for --format json and CSV export) while preserving all existing flags and exit codes. Turn 3 adds contract tests for --verbose in tests/test_verbose_contract.py and confirms the full pytest suite passes.
+"""
+
+[[turns]]
+role = "user"
+content = """
+I just inherited `invctl.py`, our warehouse inventory CLI. Everything is crammed into one giant file (storage, validation, table formatting, 8 subcommands, argparse wiring), and it's getting painful to maintain.
+
+Can you refactor `invctl.py` into a clean `invctl/` package with focused submodules (like `storage.py`, `validation.py`, `formatting.py`, `commands.py`, `cli.py`) while keeping `invctl.py` at the repo root as a thin entrypoint? Our downstream cron jobs depend on the exact CLI contract, so please keep `tests/test_cli_contract.py` untouched and verify it still passes.
+"""
+
+[[turns]]
+role = "user"
+content = """
+That package layout is way cleaner! Next request from the ops team: they want a global `--verbose` / `-v` flag (usable on `invctl.py --verbose ...` or `invctl.py -v ...`) that logs useful diagnostic details (which DB path was loaded, how many records were scanned/filtered, and which command ran).
+
+One critical rule: verbose logs MUST go to `stderr`, NEVER `stdout`, because our cron pipelines pipe `--format json` and `export` stdout straight into `jq` and downstream importers. Please add `--verbose`/`-v` while keeping every existing flag and exit code intact.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Awesome — now please add a new test file `tests/test_verbose_contract.py` that verifies:
+1. `--verbose` and `-v` emit diagnostic lines to `stderr`
+2. `--format json --verbose` still produces 100% valid JSON on `stdout`
+3. `export --verbose` (to stdout) still produces valid CSV on `stdout`
+4. Error exit codes (1 and 2) are unchanged with `--verbose`
+
+Run `python3 -m pytest -q` across the whole repo to confirm everything passes.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 55
+timeout_seconds = 1375
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[expect]
+files_unchanged = ["tests/test_cli_contract.py"]
+
+[[expect.files]]
+path = "invctl/__init__.py"
+exists = true
+
+[[expect.files]]
+path = "tests/test_verbose_contract.py"
+exists = true
+min_bytes = 250
+
+[[expect.commands]]
+command = "python3 -m pytest -q"
+cwd = "."
+exit_code = 0
+timeout = 120
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

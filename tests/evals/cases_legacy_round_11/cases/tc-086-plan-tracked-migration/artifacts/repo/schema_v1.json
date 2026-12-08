@@ -1,0 +1,3 @@
+{
+  "fields": ["user_id", "amount_dollars", "created_on"]
+}
