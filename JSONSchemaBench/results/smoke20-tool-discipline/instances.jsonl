@@ -1,0 +1,20 @@
+{"id": "Github_trivial/test/o7488", "instance": "   https://example.com\n   ", "valid": true}
+{"id": "Github_trivial/test/o45592", "instance": {"$schema": "https://headcr4sh.github.io/irc/schema/client-preferences.schema.json#"}, "valid": true}
+{"id": "Github_trivial/test/o83689", "instance": {"National address": "{\"country\": \"CAN\", \"province\": \"AB\", \"postalCode\": \"A1B2C3\"}"}, "valid": false}
+{"id": "Github_trivial/test/o47152", "instance": "{\"links\": [{\"title\": \"regist_check\", \"href\": \"/test\", \"method\": \"GET\", \"rel\": \"self\", \"schema\": {\"properties\": {}}}, {\"title\": \"targetSchema\", \"href\": \"/test\", \"method\": \"GET\", \"rel\": \"self\", \"schema\": {\"properties\": {}}]}, \"targetSchema\": {\"properties\": {}}}", "valid": true}
+{"id": "Github_trivial/test/o2060", "instance": {}, "valid": true}
+{"id": "Github_trivial/test/o41665", "instance": "{\"dog\": \"hello\"}", "valid": true}
+{"id": "Github_trivial/test/o59673", "instance": {"message": "test"}, "valid": true}
+{"id": "Github_easy/test/o81574", "instance": null, "valid": false}
+{"id": "Github_easy/test/o79491", "instance": {"kind": "storeFrontMainPage", "uri": "https://example.com/"}, "valid": true}
+{"id": "Github_easy/test/o12087", "instance": [{"role": "user", "score": 0.95, "userId": "user123"}, {"role": "admin", "score": 1.0, "userId": "admin456"}], "valid": true}
+{"id": "Github_easy/test/o90287", "instance": "{\"interactionMode\": \"slider\", \"stopInterval\": 1}", "valid": false}
+{"id": "Github_easy/test/o63687", "instance": {"vars": {"a": [1, 2], "b": [[3, 4, 5]]}, "params": ["a", "b"], "blocks": {"out1": {"inputs": ["a"], "function": "add"}}}, "valid": true}
+{"id": "Github_easy/test/o45138", "instance": [{"id": "item1", "name": "Example Item", "description": "This is an example item.", "order": 1, "categories": [1, 2, 3]}], "valid": true}
+{"id": "Github_easy/test/o43007", "instance": {"attributes": {}, "geometry": {}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_3a71b75d", "instance": {"shape": "rectangle", "dimensions": {"base": 3, "height": 4, "length": 8, "radius": 5, "width": 6}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_shipping_cost_77ad8fa1", "instance": {"destination": "Warehouse A", "dimensions": {"length": 10.5, "width": 5.2, "height": 8.0}, "weight": 25.3}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_731fed23", "instance": {"customer_name": "Alice Johnson", "customer_email": "alice.johnson@example.com", "items": [{"item_name": "Widget", "item_price": 29.99, "quantity": 3}]}, "valid": true}
+{"id": "Glaiveai2K/test/create_playlist_d5dba9ae", "instance": {"playlist_name": "Chill Vibes", "songs": [{"title": "Song One", "artist": "Artist A"}, {"title": "Song Two", "artist": "Artist B"}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_a8bec8b0", "instance": {"shape": "circle"}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_eeeb8dbc", "instance": {"customer_name": "Alice Johnson", "billing_address": "123 Maple Street, Springfield, IL 62704", "items": [{"product": "Widget", "quantity": 3, "price": 29.99}]}, "valid": true}

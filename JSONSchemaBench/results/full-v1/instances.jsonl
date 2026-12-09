@@ -1,0 +1,1224 @@
+{"id": "Github_trivial/test/o63996", "instance": true, "valid": true}
+{"id": "Github_trivial/test/o2142", "instance": {"type": "Annotation"}, "valid": true}
+{"id": "Github_trivial/test/o34210", "instance": "123#abc", "valid": true}
+{"id": "Github_trivial/test/o90950", "instance": {"startTime": "2024-01-15T10:30:00Z"}, "valid": true}
+{"id": "Github_trivial/test/o7488", "instance": "https://example.com/client-script.py", "valid": true}
+{"id": "Github_trivial/test/o26952", "instance": 1, "valid": true}
+{"id": "Github_trivial/test/o63987", "instance": 42, "valid": true}
+{"id": "Github_trivial/test/o36264", "instance": "hello", "valid": true}
+{"id": "Github_trivial/test/o28265", "instance": 0, "valid": true}
+{"id": "Github_trivial/test/o25182", "instance": {"bar": "example_string"}, "valid": true}
+{"id": "Github_trivial/test/o17626", "instance": {"MyEnum": "0"}, "valid": false}
+{"id": "Github_trivial/test/o45592", "instance": {}, "valid": true}
+{"id": "Github_trivial/test/o10076", "instance": ["key_a", "key_b", "key_c"], "valid": true}
+{"id": "Github_trivial/test/o25741", "instance": {"_elements": "[{\"name\": \"example\", \"version\": \"1.0.0\", \"release\": \"stable\"}]", "_attributes": {}}, "valid": true}
+{"id": "Github_trivial/test/o83140", "instance": {"lock": "{\"id\": \"lock-001\", \"path\": \"/repo/main.py\", \"commit_sha\": \"a1b2c3d4\", \"locked_at\": \"2024-01-15T10:30:00Z\", \"committer\": {\"name\": \"Alice\", \"email\": \"alice@example.com\"}}"}, "valid": false}
+{"id": "Github_trivial/test/o67212", "instance": "https://example.com", "valid": true}
+{"id": "Github_trivial/test/o74489", "instance": {}, "valid": true}
+{"id": "Github_trivial/test/o83710", "instance": ["red", "yellow", "green"], "valid": true}
+{"id": "Github_trivial/test/o48162", "instance": "@article{test, title={A Sample Title}, author={John Doe}}", "valid": true}
+{"id": "Github_trivial/test/o60137", "instance": {"rows": []}, "valid": true}
+{"id": "Github_trivial/test/o51224", "instance": "2024-12-01T12:00:00.000000+00:00", "valid": true}
+{"id": "Github_trivial/test/o62379", "instance": {"text": "{\"key\": \"value\"}"}, "valid": true}
+{"id": "Github_trivial/test/o27845", "instance": {"enable": true, "snapshotsLimit": 0}, "valid": true}
+{"id": "Github_trivial/test/o73918", "instance": {"query": "aspnet", "path": "."}, "valid": true}
+{"id": "Github_trivial/test/o83689", "instance": {"country": "USA", "state": "AK", "zipCode": "99501"}, "valid": true}
+{"id": "Github_trivial/test/o58640", "instance": {}, "valid": true}
+{"id": "Github_trivial/test/o70290", "instance": "America/New_York", "valid": true}
+{"id": "Github_trivial/test/o75595", "instance": {"value": false}, "valid": true}
+{"id": "Github_trivial/test/o89680", "instance": {"value": "sample"}, "valid": true}
+{"id": "Github_trivial/test/o10026", "instance": {"key": "hello", "value": "world"}, "valid": true}
+{"id": "Github_trivial/test/o51226", "instance": {}, "valid": true}
+{"id": "Github_trivial/test/o36645", "instance": {"message": "acknowledged"}, "valid": true}
+{"id": "Github_trivial/test/o39440", "instance": {"accepted": true}, "valid": true}
+{"id": "Github_trivial/test/o44126", "instance": "morning", "valid": true}
+{"id": "Github_trivial/test/o60144", "instance": {"id": "test-doc-123", "ok": "True"}, "valid": false}
+{"id": "Github_trivial/test/o48164", "instance": "https://example.com", "valid": true}
+{"id": "Github_trivial/test/o85875", "instance": {"type": "planning-note-operation", "operation": "update", "id": "some-id", "organization_id": "some-org", "note": "Updated planning note"}, "valid": true}
+{"id": "Github_trivial/test/o73042", "instance": {"justificativa": null}, "valid": true}
+{"id": "Github_trivial/test/o42291", "instance": "example-value", "valid": true}
+{"id": "Github_trivial/test/o78129", "instance": {"checksums": "{\"00000000000000000000000000000000\": null}"}, "valid": true}
+{"id": "Github_trivial/test/o78398", "instance": [{"id": 1}, {"id": 2}, {"id": 3}], "valid": true}
+{"id": "Github_trivial/test/o76469", "instance": {"spider": "example_spider", "args": "[\"arg1\"]"}, "valid": false}
+{"id": "Github_trivial/test/o45114", "instance": {"id": "1", "count": "5", "binding": "test", "bound_to": "test", "dyes": "[1, 2, 3]"}, "valid": false}
+{"id": "Github_trivial/test/o19978", "instance": {}, "valid": true}
+{"id": "Github_trivial/test/o45029", "instance": null, "valid": false}
+{"id": "Github_trivial/test/o47152", "instance": {"test": "{}"}, "valid": true}
+{"id": "Github_trivial/test/o70473", "instance": {}, "valid": true}
+{"id": "Github_trivial/test/o58627", "instance": [{"firstName": "Alice"}], "valid": true}
+{"id": "Github_trivial/test/o46299", "instance": "Fulfilled", "valid": true}
+{"id": "Github_trivial/test/o45021", "instance": {"action": "inventory_push", "version": "1", "client_id": "497", "channel_info": "{\"id\": 21}", "integration_auth_token": "2KuxqV9rsAtAM78i47CITMvtnflUapNmgGJAvWiHqgUrk1xkeDNWlM3EsrmJEtmV", "inventory_updates": "[{\"sku\": \"S12345\", \"quantity_available\": 24, \"quantity_detail\": [{\"available_quantity\": 24, \"estimated_availability_date\": \"2024-12-31\", \"facility_name\": \"Main Warehouse\", \"po\": \"PO12345\", \"po_destination\": \"DC01\", \"quantity_type\": \"internal\", \"total_quantity\": 24}], \"total_quantity\": 24}]"}, "valid": true}
+{"id": "Github_trivial/test/o79494", "instance": ["acme"], "valid": true}
+{"id": "Github_trivial/test/o20469", "instance": {}, "valid": true}
+{"id": "Github_trivial/test/o53908", "instance": {}, "valid": true}
+{"id": "Github_trivial/test/o83688", "instance": {"size": 3}, "valid": true}
+{"id": "Github_trivial/test/o10082", "instance": {"inserted": 0}, "valid": true}
+{"id": "Github_trivial/test/o46560", "instance": 42, "valid": true}
+{"id": "Github_trivial/test/o66644", "instance": {"links": [{"rel": "example"}]}, "valid": true}
+{"id": "Github_trivial/test/o90442", "instance": {"name": "test", "version": "1.0"}, "valid": true}
+{"id": "Github_trivial/test/o65544", "instance": "HKQuantityTypeIdentifierStepCount", "valid": true}
+{"id": "Github_trivial/test/o74178", "instance": {"created": "2024-01-15T10:30:00Z", "modified": "2024-01-15T10:30:00Z"}, "valid": true}
+{"id": "Github_trivial/test/o47165", "instance": "true", "valid": true}
+{"id": "Github_trivial/test/o78089", "instance": {"response": "accept"}, "valid": true}
+{"id": "Github_trivial/test/o42161", "instance": {"errors": {"password": "test"}}, "valid": true}
+{"id": "Github_trivial/test/o2060", "instance": {}, "valid": true}
+{"id": "Github_trivial/test/o21828", "instance": "B000J8VLEC", "valid": true}
+{"id": "Github_trivial/test/o73935", "instance": {}, "valid": true}
+{"id": "Github_trivial/test/o69498", "instance": {"tags": []}, "valid": true}
+{"id": "Github_trivial/test/o60145", "instance": {"ok": "True"}, "valid": false}
+{"id": "Github_trivial/test/o41665", "instance": {"dog": "buddy"}, "valid": true}
+{"id": "Github_trivial/test/o76160", "instance": "123e4567-e89b-12d3-a456-426614174000", "valid": true}
+{"id": "Github_trivial/test/o59673", "instance": {"message": "test"}, "valid": true}
+{"id": "Github_trivial/test/o26958", "instance": 1, "valid": true}
+{"id": "Github_trivial/test/o26950", "instance": 0, "valid": true}
+{"id": "Github_trivial/test/o85930", "instance": "photograph", "valid": true}
+{"id": "Github_trivial/test/o79439", "instance": {}, "valid": true}
+{"id": "Github_trivial/test/o42156", "instance": {"status": "ok"}, "valid": true}
+{"id": "Github_trivial/test/o25195", "instance": {"bar": 3}, "valid": true}
+{"id": "Github_trivial/test/o44010", "instance": {"fileName": "output.json"}, "valid": true}
+{"id": "Github_trivial/test/o42299", "instance": {"root": {}}, "valid": true}
+{"id": "Github_trivial/test/o25982", "instance": {"foo": "..."}, "valid": true}
+{"id": "Github_trivial/test/o83723", "instance": {"error": "No error"}, "valid": true}
+{"id": "Github_trivial/test/o89135", "instance": "A1B2C3D4", "valid": true}
+{"id": "Github_trivial/test/o75109", "instance": "template", "valid": false}
+{"id": "Github_trivial/test/o45023", "instance": {"action": "order_cancel_v1", "version": "1", "client_id": "497", "channel_info": "{\"id\": 21}", "order": "{\"channel_order_refnum\": \"496\"}"}, "valid": true}
+{"id": "Github_trivial/test/o41671", "instance": {"dog": "a"}, "valid": true}
+{"id": "Github_trivial/test/o69756", "instance": {"List": "{}", "ListElement": "{}"}, "valid": false}
+{"id": "Github_trivial/test/o56137", "instance": {"project": "angular-datatables"}, "valid": true}
+{"id": "Github_trivial/test/o53909", "instance": {"example": "value"}, "valid": true}
+{"id": "Github_trivial/test/o10020", "instance": {"key": "test_value"}, "valid": true}
+{"id": "Github_trivial/test/o89088", "instance": {"number": 0}, "valid": true}
+{"id": "Github_trivial/test/o60103", "instance": "example", "valid": true}
+{"id": "Github_trivial/test/o51159", "instance": {"creditcard": "{\"provider\": \"mastercard\"}"}, "valid": false}
+{"id": "Github_trivial/test/o23153", "instance": {"foo": "hello"}, "valid": true}
+{"id": "Github_trivial/test/o79450", "instance": {"marathonJson": {}}, "valid": true}
+{"id": "Github_trivial/test/o40355", "instance": {"type": "revocation"}, "valid": true}
+{"id": "Github_trivial/test/o10089", "instance": {"data": "{}"}, "valid": true}
+{"id": "Github_trivial/test/o41673", "instance": {"dog": "Buddy"}, "valid": true}
+{"id": "Github_trivial/test/o78110", "instance": {"errors": []}, "valid": false}
+{"id": "Github_trivial/test/o34208", "instance": "https://dev.mysql.com", "valid": true}
+{"id": "Github_trivial/test/o90334", "instance": "1.19", "valid": true}
+{"id": "Github_trivial/test/o45630", "instance": [], "valid": true}
+{"id": "Github_trivial/test/o6021", "instance": {"name": "abcdefghij"}, "valid": true}
+{"id": "Github_trivial/test/o76868", "instance": [0, 0, 0, 255], "valid": true}
+{"id": "Github_trivial/test/o9365", "instance": {}, "valid": true}
+{"id": "Github_trivial/test/o83692", "instance": {"country": "Panama"}, "valid": true}
+{"id": "Github_trivial/test/o25988", "instance": "backup", "valid": true}
+{"id": "Github_trivial/test/o64859", "instance": {"state": "stopped"}, "valid": false}
+{"id": "Github_trivial/test/o79447", "instance": {}, "valid": true}
+{"id": "Github_trivial/test/o91006", "instance": {"dataStructureFormat": "simple", "stripWhitespace": true}, "valid": true}
+{"id": "Github_trivial/test/o45026", "instance": {}, "valid": true}
+{"id": "Github_trivial/test/o41773", "instance": {"id": "0"}, "valid": false}
+{"id": "Github_trivial/test/o21079", "instance": {"stillAssessment": "False", "readyToAssess": true}, "valid": true}
+{"id": "Github_trivial/test/o67600", "instance": "example description", "valid": true}
+{"id": "Github_trivial/test/o67205", "instance": 0, "valid": true}
+{"id": "Github_trivial/test/o12240", "instance": {"content": "{}"}, "valid": true}
+{"id": "Github_trivial/test/o36788", "instance": ["example"], "valid": true}
+{"id": "Github_trivial/test/o25942", "instance": ["example"], "valid": true}
+{"id": "Github_trivial/test/o44972", "instance": {"name": "test", "maxValue": 100, "minValue": 0}, "valid": true}
+{"id": "Github_trivial/test/o25751", "instance": {"_attributes": "{\"type\": \"object\", \"required\": [\"repository_system\"], \"properties\": {\"repository_system\": {\"enum\": [\"apt\"]}}}", "_elements": "[{\"url\": \"https://deb.debian.org/debian\", \"type\": \"deb\", \"distribution\": \"bookworm\", \"components\": [\"main\"]}]"}, "valid": false}
+{"id": "Github_trivial/test/o77428", "instance": 1, "valid": true}
+{"id": "Github_trivial/test/o53906", "instance": ["title", "description", "version", "author"], "valid": true}
+{"id": "Github_trivial/test/o82288", "instance": {}, "valid": true}
+{"id": "Github_trivial/test/o45018", "instance": {"action": "calculate_order", "client_id": "497", "version": "1", "order": "{\"items\": {\"discount_amt\": 10.5, \"discount_pct\": 5.0, \"effective_unit_price\": 50.0, \"product_classification\": \"electronics\", \"quantity\": 2, \"retailops_item_id\": \"ITEM123\", \"sku\": \"SKU12345\", \"unit_price\": 55.0}, \"retailops_order_id\": 78901, \"shipping_address\": {\"address1\": \"123 Main St\", \"address2\": \"suite 100\", \"city\": \"San Diego\", \"company\": \"gudTECH\", \"country\": \"US United States\", \"first_name\": \"John\", \"last_name\": \"Smith\", \"postal_code\": \"92101\", \"state\": \"CA\"}, \"shipping_amt\": 9.99}"}, "valid": true}
+{"id": "Github_trivial/test/o87858", "instance": {"subtype": "column"}, "valid": true}
+{"id": "Github_trivial/test/o71844", "instance": {"example": "value"}, "valid": true}
+{"id": "Github_trivial/test/o10055", "instance": {"names": ["example_name"]}, "valid": true}
+{"id": "Github_trivial/test/o7490", "instance": "White", "valid": true}
+{"id": "Github_trivial/test/o46562", "instance": {"scene": "{\"elements\": [], \"backgroundMusic\": null, \"properties\": {}}"}, "valid": false}
+{"id": "Github_trivial/test/o41591", "instance": {"pets": "{\"amount\": 42}"}, "valid": false}
+{"id": "Github_trivial/test/o36276", "instance": {"type": "Point", "coordinates": [0.0, 0.0]}, "valid": true}
+{"id": "Github_trivial/test/o67374", "instance": {"color": "blue"}, "valid": true}
+{"id": "Github_trivial/test/o89637", "instance": 0.5, "valid": true}
+{"id": "Github_trivial/test/o60129", "instance": [{"ok": true, "rev": "1-abc123"}], "valid": true}
+{"id": "Github_trivial/test/o71845", "instance": {"key": "value"}, "valid": true}
+{"id": "Github_easy/test/o46527", "instance": {"name": "Sample Theme", "author": "Anonymous", "description": "A sample theme for demonstration", "body": [], "main": []}, "valid": true}
+{"id": "Github_easy/test/o3617", "instance": {"inline": {"key": 0}}, "valid": false}
+{"id": "Github_easy/test/o21456", "instance": {"to": "user@example.com", "from": "admin@data.gov.uk", "subject": "Test message", "message": "This is a test message", "jobId": 42}, "valid": true}
+{"id": "Github_easy/test/o90937", "instance": {"knownProp": {"enabled": true}}, "valid": true}
+{"id": "Github_easy/test/o2965", "instance": {"provider_urls": ["https://example.com/provider"], "formulary_urls": ["https://example.com/formulary"], "plan_urls": ["https://example.com/plan"]}, "valid": true}
+{"id": "Github_easy/test/o89223", "instance": {"type": "terminal", "container": "default"}, "valid": true}
+{"id": "Github_easy/test/o69508", "instance": {"id": 1, "name": "widget", "price": 9.99, "tags": []}, "valid": true}
+{"id": "Github_easy/test/o63476", "instance": {"unusedActions": "[]", "unusedFormParameters": "[]", "unusedQueryParameters": "[]", "unusedRequestHeaders": "[]", "unusedResources": "[]", "unusedResponseHeaders": "[]", "unusedResponseCodes": "[]"}, "valid": false}
+{"id": "Github_easy/test/o60839", "instance": {"rules": {"example": true}, "generic": "test"}, "valid": true}
+{"id": "Github_easy/test/o9931", "instance": {"email": "user@example.com", "relativeTo": "2024-01-01T00:00:00Z", "templateContext": "test context value"}, "valid": true}
+{"id": "Github_easy/test/o65447", "instance": {"name": "Acme Corp", "jurisdiction": "US"}, "valid": true}
+{"id": "Github_easy/test/o13989", "instance": {"attributes": {"option1": "val1", "option2": 42, "option3": ["a", "b"]}}, "valid": true}
+{"id": "Github_easy/test/o68328", "instance": {"cp": 1, "ct": 1, "cf": "300X250"}, "valid": true}
+{"id": "Github_easy/test/o12629", "instance": {"$schema": "https://smapi.io/schemas/manifest.json", "title": "SMAPI i18n file", "type": "object", "additionalProperties": "{\"type\": \"string\", \"@errorMessages\": {\"type\": \"Invalid property. Translation files can only contain text property values.\"}}", "required": "[]"}, "valid": true}
+{"id": "Github_easy/test/o47163", "instance": {"norm": [["example"]], "prob": ["example"], "rate": ["example"]}, "valid": true}
+{"id": "Github_easy/test/o58320", "instance": {"mjs_access_whitelist": [{"url": "https://example.com", "apiAccess": "none"}]}, "valid": true}
+{"id": "Github_easy/test/o90946", "instance": {"subject": "{\"discriminator\": \"first\", \"first\": true}"}, "valid": false}
+{"id": "Github_easy/test/o50666", "instance": {"acquisition_source": {"method": "OAI", "source": "test_user", "submission_number": 1}}, "valid": true}
+{"id": "Github_easy/test/o79449", "instance": {"packageName": "example-package"}, "valid": true}
+{"id": "Github_easy/test/o45139", "instance": {"id": "example-001", "title": "Example Title", "description": "Example description", "journal": "Example Journal", "question": "1", "races": "[\"race1\", \"race2\"]", "professions": "[\"profession1\"]"}, "valid": false}
+{"id": "Github_easy/test/o91103", "instance": {"latitude": 40.7128, "longitude": -74.006, "withinDistanceOf": 10000, "facilityType": "park"}, "valid": true}
+{"id": "Github_easy/test/o13687", "instance": {"id": "test-id", "message": "test-message"}, "valid": true}
+{"id": "Github_easy/test/o43993", "instance": {"connectorId": 1, "errorCode": "NoError", "status": "Available"}, "valid": true}
+{"id": "Github_easy/test/o9910", "instance": [{"key": "example_key", "type": "example_type"}], "valid": true}
+{"id": "Github_easy/test/o43295", "instance": {"locks": [{"id": "lock-123", "path": "/path/to/file", "locked_at": "2024-01-15T10:30:00Z", "owner": {"name": "user"}}]}, "valid": true}
+{"id": "Github_easy/test/o24176", "instance": {"id": "example-123", "institution": "University Example", "campus": "Main Campus", "library": "Central Library", "parking": [{"spaces": 100, "level": "A"}, {"spaces": 200, "level": "B"}], "platform": "web", "uri": "https://example.com"}, "valid": true}
+{"id": "Github_easy/test/o89900", "instance": {"dictionary": {"a": "b"}}, "valid": true}
+{"id": "Github_easy/test/o9851", "instance": {"password": "SecurePass123", "twoFactorCode": "123456"}, "valid": true}
+{"id": "Github_easy/test/o81574", "instance": {"tags": ["reasoning", "tool-use", "json-schema"]}, "valid": true}
+{"id": "Github_easy/test/o21477", "instance": {"metrics": "default_metrics"}, "valid": true}
+{"id": "Github_easy/test/o90314", "instance": {"type": "styleSymbolReference", "name": "Frangula", "styleName": "EsriThematicTreesStyle"}, "valid": true}
+{"id": "Github_easy/test/o28268", "instance": {"hour": 0, "minute": 0, "second": 0}, "valid": true}
+{"id": "Github_easy/test/o62771", "instance": {"title": "Example Heading", "titleTag": "h2", "subTitle": "Example Subtitle"}, "valid": true}
+{"id": "Github_easy/test/o40228", "instance": {}, "valid": false}
+{"id": "Github_easy/test/o23494", "instance": [{"childno": 0, "split": false, "pause": false, "relativeangle": 0.0, "ejectmass": false}], "valid": true}
+{"id": "Github_easy/test/o9208", "instance": "{\"adapter\": \"mysql\", \"database\": \"mydatabase\", \"host\": \"localhost\", \"password\": \"mypassword\", \"user\": \"myuser\"}", "valid": false}
+{"id": "Github_easy/test/o78734", "instance": {"vera__events__c": [{"name": "Sailboat A"}], "vera__event_name__c": "Summer Regatta"}, "valid": false}
+{"id": "Github_easy/test/o68689", "instance": {}, "valid": true}
+{"id": "Github_easy/test/o71425", "instance": {"width": 10, "height": 20, "rotation": 0}, "valid": true}
+{"id": "Github_easy/test/o45166", "instance": {"id": "1", "name": "example", "description": "an example instance", "order": "1", "icon": "star"}, "valid": false}
+{"id": "Github_easy/test/o5187", "instance": {"x1": 1, "x2": 2, "xi": []}, "valid": true}
+{"id": "Github_easy/test/o72587", "instance": {"id": "example-1", "title": "Example Title"}, "valid": true}
+{"id": "Github_easy/test/o35168", "instance": {"timestamp": "2024-12-01T10:30:00Z", "uuid": "a1b2c3d4-e5f6-4a7b-8c9d-e0f1a2b3c4d5"}, "valid": true}
+{"id": "Github_easy/test/o6261", "instance": {"key": "mqtt/test-topic", "type": "mqttTopic", "outputIds": [], "meta": {}, "config": {}}, "valid": false}
+{"id": "Github_easy/test/o90441", "instance": {"name": "test_cookie", "value": "secure_session_123", "domain": "example.com", "expires": "None", "path": "/", "httpOnly": true, "secure": true, "comment": "Test cookie for validation"}, "valid": true}
+{"id": "Github_easy/test/o72186", "instance": {"goals": {"event": "rewardCreated", "value": 1}}, "valid": true}
+{"id": "Github_easy/test/o21499", "instance": {"count": 1, "channel": "default"}, "valid": true}
+{"id": "Github_easy/test/o20470", "instance": {"user_agent": "test-user-agent", "user_id": "test-user-id"}, "valid": true}
+{"id": "Github_easy/test/o8491", "instance": {"id": "None", "category": "example", "type": "None", "version": "None", "path": "None", "parameters": {}}, "valid": false}
+{"id": "Github_easy/test/o27846", "instance": {"name": "example-jar", "version": "1.0.0"}, "valid": true}
+{"id": "Github_easy/test/o28203", "instance": {"objectType": "orderStatusRequest", "orderId": "ORDER-12345", "buyerPurchaseOrderNumber": "PO-9876", "buyerId": "BUYER-001", "sellerId": "SELLER-001"}, "valid": true}
+{"id": "Github_easy/test/o71268", "instance": {"messages": [{"message": "Operation completed successfully"}]}, "valid": true}
+{"id": "Github_easy/test/o39445", "instance": {"name": "Buddy", "age": 3, "owner": "{\"name\": \"Alice\"}", "breed": "LABRADOR"}, "valid": false}
+{"id": "Github_easy/test/o89213", "instance": null, "valid": false}
+{"id": "Github_easy/test/o69958", "instance": [{"name": "example_engine", "installed": true}], "valid": true}
+{"id": "Github_easy/test/o39431", "instance": {"projectDetails": [{"name": "example-project"}], "totalSize": 1}, "valid": true}
+{"id": "Github_easy/test/o85927", "instance": {"latitude": 0, "longitude": 0}, "valid": true}
+{"id": "Github_easy/test/o48875", "instance": {"firstname": "John", "lastname": "Doe", "title": "mr"}, "valid": true}
+{"id": "Github_easy/test/o80803", "instance": [{"key": "example", "value": "test"}], "valid": true}
+{"id": "Github_easy/test/o63151", "instance": {"namespace_value": {"type": "Gene", "identifier": "ENSG00000147889", "name": "TP53", "title": null, "species": "Homo sapiens", "match_text": "TP53 transcription factor"}}, "valid": true}
+{"id": "Github_easy/test/o77730", "instance": {"deploy-region": "us-south", "deploy-org": "my-org", "deploy-space": "dev-space"}, "valid": true}
+{"id": "Github_easy/test/o62762", "instance": {"children": "sample content", "modifier": ""}, "valid": true}
+{"id": "Github_easy/test/o43224", "instance": {"PrevSpartanRank": 0, "SpartanRank": 1, "PrevTotalXP": 0, "TotalXP": 100, "SpartanRankMatchXPScalar": 1, "PlayerTimePerformanceXPAward": 50, "PerformanceXP": "None", "PlayerRankXPAward": 25, "BoostAmount": 10, "MatchSpeedWinAmount": 30, "ObjectivesCompletedAmount": 5}, "valid": false}
+{"id": "Github_easy/test/o45219", "instance": {"id": "1", "name": "test", "achievement": "100", "achievements": "[1, 2, 3]"}, "valid": false}
+{"id": "Github_easy/test/o80287", "instance": [{"folder": "bench"}], "valid": true}
+{"id": "Github_easy/test/o9703", "instance": {"id": "1", "type": "req"}, "valid": true}
+{"id": "Github_easy/test/o42208", "instance": [{"id": "mod1", "name": "example_module"}], "valid": true}
+{"id": "Github_easy/test/o47248", "instance": {"servers": [{"version": "1.0.0", "host": "localhost", "port": 8080, "config": "imbo.conf"}]}, "valid": true}
+{"id": "Github_easy/test/o12222", "instance": {"name": "example_instance"}, "valid": true}
+{"id": "Github_easy/test/o81728", "instance": {"Registry - read": true, "Registry - write": true, "System Admin": true, "System User": true}, "valid": true}
+{"id": "Github_easy/test/o90246", "instance": {"variableName": "temperature", "isSlice": true}, "valid": true}
+{"id": "Github_easy/test/o90440", "instance": {"size": 1024, "mimeType": "application/json"}, "valid": true}
+{"id": "Github_easy/test/o37087", "instance": {"type": "empty", "value": "test"}, "valid": true}
+{"id": "Github_easy/test/o81566", "instance": {"line1": "123 Main St", "city": "Springfield", "state": "CA", "zip": "90210", "country": "USA"}, "valid": true}
+{"id": "Github_easy/test/o39871", "instance": {"spec": {"replicas": 1}}, "valid": true}
+{"id": "Github_easy/test/o35770", "instance": {"id": "", "ip-of-VM": "127.0.0.1", "port-of-VM": "4243"}, "valid": true}
+{"id": "Github_easy/test/o9953", "instance": {"destinationId": "a1b2c3d4e5f6a7b8c9d0e1f2", "destinationType": "user"}, "valid": true}
+{"id": "Github_easy/test/o76472", "instance": {"links": {"self": {"href": "https://example.com/spider"}}, "spiders": {}}, "valid": true}
+{"id": "Github_easy/test/o17635", "instance": {"a": "{\"fieldInMain\": 42}", "b": "{\"fieldInModule1\": \"hello\"}", "c": "{\"fieldInModule2\": 3.14}"}, "valid": false}
+{"id": "Github_easy/test/o53603", "instance": {"line1": "123 Main Street", "line2": "Suite 100", "city": "Springfield", "state": "California", "zip": 94105}, "valid": true}
+{"id": "Github_easy/test/o90718", "instance": {"linkerd-viz": {"cpus": 1.0, "mem": 512.0, "public-port": 3000, "resource-role": "slave_public", "stats-port": 9090}}, "valid": true}
+{"id": "Github_easy/test/o17401", "instance": {"url": "https://example.com/activity-dump.json", "checksum": "a1b2c3d4e5f678901234567890abcdef12345678", "size": 12345, "version": "1.0", "recordType": "activity"}, "valid": true}
+{"id": "Github_easy/test/o25976", "instance": {"value": "{\"value1\": \"hello\", \"value2\": 1}"}, "valid": false}
+{"id": "Github_easy/test/o55685", "instance": {"title": "Task Example"}, "valid": true}
+{"id": "Github_easy/test/o90368", "instance": {"name": "my-bastion", "kind": "bastion", "listenPort": 22}, "valid": true}
+{"id": "Github_easy/test/o21459", "instance": {"name": "example-instance", "userId": 12345}, "valid": true}
+{"id": "Github_easy/test/o50679", "instance": {"identifier": "ABC123", "email": "user@example.com", "customer": "PlatformX"}, "valid": true}
+{"id": "Github_easy/test/o36460", "instance": {}, "valid": true}
+{"id": "Github_easy/test/o31008", "instance": {"builtin": "MODIFIABLE", "feature": "LB", "idleaction": "ccrTerminate", "idlettl": 300, "interfacetype": "None", "ipv6prefixlookuplist": {}, "keytype": "IP"}, "valid": false}
+{"id": "Github_easy/test/o63317", "instance": {"project": "test"}, "valid": true}
+{"id": "Github_easy/test/o79491", "instance": {"kind": "storeFrontMainPage", "uri": "https://example.com"}, "valid": true}
+{"id": "Github_easy/test/o14530", "instance": {"messages": [{"messageId": 1, "receivedDate": 1700000000, "senderEmail": "sender@example.com", "recipients": "recipient@example.com", "subject": "Test subject", "hasAttachments": false}]}, "valid": true}
+{"id": "Github_easy/test/o9896", "instance": {"name": "test-instance", "description": "A test instance", "layoutId": "a1b2c3d4e5f6a7b8c9d0e1f2", "body": "This is the body content", "viewTags": {"tag1": "value1", "tag2": "value2"}}, "valid": true}
+{"id": "Github_easy/test/o73029", "instance": {"situacao": "active", "justificativa": "None", "dataInicioVigencia": "2024-01-01", "dataFinalVigencia": "2024-12-31", "numeroOrgaoOrigem": "12345", "requerInspecao": false, "validoMultiplasOperacoes": true}, "valid": true}
+{"id": "Github_easy/test/o63534", "instance": {"acquisition_source": {"date": "2024-06-15", "email": "test@example.com", "method": "OAI", "source": "test_source", "submission_number": 42}}, "valid": true}
+{"id": "Github_easy/test/o20462", "instance": {}, "valid": true}
+{"id": "Github_easy/test/o9815", "instance": [{"sample_key": "string_value"}], "valid": true}
+{"id": "Github_easy/test/o55348", "instance": {"target": "example.com", "port": 80, "priority": 10, "weight": 100}, "valid": true}
+{"id": "Github_easy/test/o68322", "instance": {"pid": "example-pid"}, "valid": true}
+{"id": "Github_easy/test/o84097", "instance": {"resourceDefinitions.connectionManagers": "{\"type\": \"Microsoft.DataConnect/connectionManagers\", \"apiVersion\": \"2015-08-01-preview\", \"properties\": {\"description\": \"Connection manager for Microsoft Data Connect\"}}"}, "valid": false}
+{"id": "Github_easy/test/o60850", "instance": "{\"browser\": {\"name\": \"chrome\", \"modus\": null, \"version\": \"120.0\", \"manufacturer\": \"Google\", \"bits\": 64, \"type\": \"browser\"}}", "valid": false}
+{"id": "Github_easy/test/o12214", "instance": {"info_id": 1, "comment": "Test comment"}, "valid": true}
+{"id": "Github_easy/test/o68335", "instance": {"placement_hash": "abc123"}, "valid": true}
+{"id": "Github_easy/test/o58909", "instance": {"device": "{\"name\": \"laptop\"}"}, "valid": true}
+{"id": "Github_easy/test/o90354", "instance": {"device_name": "sde", "volume_type": "gp2", "volume_size": 100, "delete_on_termination": true, "snapshot_id": "None", "encrypted": true}, "valid": true}
+{"id": "Github_easy/test/o59670", "instance": {"id": 1, "name": "A green door", "price": 12.5, "tags": ["home"]}, "valid": true}
+{"id": "Github_easy/test/o64700", "instance": {"require": {"bench": ">=0.1.0"}, "path": {"modules": "bench", "applications": "results"}}, "valid": true}
+{"id": "Github_easy/test/o35907", "instance": [{"proxyBaseUrl": "https://api.example.com", "proxyRequests": [{"path": "/v1/users", "key": "auth-token"}]}], "valid": true}
+{"id": "Github_easy/test/o55788", "instance": {"eutraCarrierRssiRpt": [{"measFrequency": 2400000000, "measBandwidth": 20000000, "measCarrierRssi": -50}]}, "valid": true}
+{"id": "Github_easy/test/o44463", "instance": {"tx": {"id": "0000000000000000000000000000000000000000000000000000000000000000", "to": {"address": "0x1234567890abcdef1234567890abcdef12345678", "amount": 1}, "msg": "Hello, world!"}, "sign": "0xsignature1234567890abcdef"}, "valid": true}
+{"id": "Github_easy/test/o17139", "instance": {"name": "example", "type": "example", "address": "example-address"}, "valid": true}
+{"id": "Github_easy/test/o37724", "instance": {"mimeType": "image/png", "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/5+hHgAFgwJ/l5Y5AAAAAElFTkSuQmCC"}, "valid": true}
+{"id": "Github_easy/test/o14451", "instance": {}, "valid": true}
+{"id": "Github_easy/test/o73030", "instance": [{"numero": "001", "exigencia": "Sample requirement", "dataExigencia": "2024-01-15", "resposta": "Sample response", "dataResposta": "2024-01-20", "justificativa": "Sample justification", "situacao": {"id": "S001", "descricao": "Active"}}], "valid": true}
+{"id": "Github_easy/test/o83269", "instance": {"id": 42, "memory_mb": 2048, "vcpus": 4, "hypervisor_hostname": "hypervisor-01", "date": "2024-01-15"}, "valid": true}
+{"id": "Github_easy/test/o73969", "instance": {"gis": {"center": "40.7128° N, 74.0060° W", "area": "New York City", "route": "5th Avenue"}}, "valid": true}
+{"id": "Github_easy/test/o66192", "instance": {"process_type": "string-interpolated-cmd", "cmd": "echo hello"}, "valid": true}
+{"id": "Github_easy/test/o40353", "instance": {"kty": "RSA", "e": "AQAB", "n": "testmodulusvalue123"}, "valid": true}
+{"id": "Github_easy/test/o14464", "instance": {"name": "result-emitter", "description": "Emits a result string value", "public": true, "type": "https://example.com/emit-result", "schema": {"type": "object", "properties": {"result": {"type": "string"}}, "required": ["result"]}}, "valid": true}
+{"id": "Github_easy/test/o7499", "instance": {"changes": [{"name": "color-scheme", "owner": "theme-function"}]}, "valid": true}
+{"id": "Github_easy/test/o39176", "instance": {"type": "FeatureCollection", "properties": {"sensor": "temperature_sensor", "name": "test_instance", "description": "Test instance for sensor validation"}}, "valid": true}
+{"id": "Github_easy/test/o90339", "instance": {"customValues": [1, 2, 3], "showLegend": true, "title": "Legend Title"}, "valid": true}
+{"id": "Github_easy/test/o12086", "instance": {"httpMethod": "GET", "path": "/contributions"}, "valid": true}
+{"id": "Github_easy/test/o39452", "instance": {"name": "Buddy", "breed": "LABRADOR", "age": "3", "birthDate": "2020-01-01"}, "valid": false}
+{"id": "Github_easy/test/o54543", "instance": {"datasets": [{"value": 42}]}, "valid": true}
+{"id": "Github_easy/test/o6235", "instance": {"email": "user@example.com", "role": "view"}, "valid": true}
+{"id": "Github_easy/test/o51221", "instance": {"level": 5, "intended_effects": ["Economic Advantage"], "description": "Sample impact description demonstrating the tool call format", "credibility": 3}, "valid": true}
+{"id": "Github_easy/test/o65541", "instance": [{"key": "HKMetadataKeyDeviceSerialNumber", "value": "ABC123"}, {"key": "HKMetadataKeyDeviceName", "value": "iPhone"}], "valid": true}
+{"id": "Github_easy/test/o82241", "instance": {"name": "test", "language": "json", "feiId": "fei-001", "rings": []}, "valid": true}
+{"id": "Github_easy/test/o39429", "instance": {"commits": ["parent_commit_abc123"], "message": "Initial commit", "commitId": "new_commit_def456"}, "valid": true}
+{"id": "Github_easy/test/o76467", "instance": {"base64_encoded_spider_metadata": "c3BpZGVyX21hZ2luc3RyYXRpb24=", "links": {"self": {"href": "https://example.com"}}, "spider_metadata_id": "spider_meta_001"}, "valid": true}
+{"id": "Github_easy/test/o79445", "instance": {"name": "test", "uri": "https://example.com"}, "valid": true}
+{"id": "Github_easy/test/o6201", "instance": {"data": {"example": "value"}}, "valid": true}
+{"id": "Github_easy/test/o10876", "instance": [{"trackedPackages": [{"id": "pkg1", "name": "example-package"}], "type": "example-type", "url": "https://example.com"}], "valid": true}
+{"id": "Github_easy/test/o31032", "instance": {"builtin": "MODIFIABLE", "feature": "LB", "globalbindtype": "SYSTEM_GLOBAL", "gotopriorityexpression": "", "nextfactor": "", "policyname": "", "priority": 0}, "valid": false}
+{"id": "Github_easy/test/o3620", "instance": {"key": "example_key"}, "valid": true}
+{"id": "Github_easy/test/o39754", "instance": {}, "valid": true}
+{"id": "Github_easy/test/o72194", "instance": {}, "valid": true}
+{"id": "Github_easy/test/o12215", "instance": {"title": "Sample Title", "thread_id": 123, "content": "Sample content", "status": 1, "publication_date": "2024-01-01T00:00:00Z", "expiration_date": "2024-12-31T23:59:59Z", "is_headline": false}, "valid": true}
+{"id": "Github_easy/test/o48012", "instance": {"title": "Test Record", "description": "A test record for validation", "references": [], "custom_pid": "test-001"}, "valid": true}
+{"id": "Github_easy/test/o10318", "instance": [{"href": "https://example.com", "rel": "example"}], "valid": true}
+{"id": "Github_easy/test/o91010", "instance": {"core.brightlight": "{\"name\": \"Kitchen Light\", \"power\": 80, \"state\": true}"}, "valid": false}
+{"id": "Github_easy/test/o31545", "instance": {"name": "auth_vserver_1", "boundto": "service_1", "activepolicy": 1, "priority": 1}, "valid": true}
+{"id": "Github_easy/test/o73998", "instance": {"guid": "f47ac10b-58cc-4372-a567-0e02b2c3d479", "text": "example tag"}, "valid": true}
+{"id": "Github_easy/test/o80622", "instance": {"v": 0}, "valid": true}
+{"id": "Github_easy/test/o30341", "instance": {"domain": "example.com", "gotopriorityexpression": "REQ.HTTP.URL.PATH", "hits": 100, "labelname": "policy1", "labeltype": "reqvserver", "pihits": 50, "pipolicyhits": 25, "policyname": "pol1", "priority": 100}, "valid": true}
+{"id": "Github_easy/test/o71846", "instance": [{"shared_secret": "my-secret-key", "header": "token", "algorithm": "hmac-sha256"}], "valid": true}
+{"id": "Github_easy/test/o25956", "instance": {"map1": "{}", "map2": "{\"a\": \"hello\", \"b\": 42}"}, "valid": false}
+{"id": "Github_easy/test/o73930", "instance": [{"op": "add", "path": "/foo", "value": "bar"}], "valid": true}
+{"id": "Github_easy/test/o46198", "instance": {"train_id": "ABC123", "run_id": "RUN456", "wagon_names": "WagonA,WagonB"}, "valid": true}
+{"id": "Github_easy/test/o5258", "instance": {"message": "Task completed successfully", "icon_type": 1}, "valid": true}
+{"id": "Github_easy/test/o17543", "instance": {"name": "valid", "jsonSchema": "{\"type\": \"object\"}"}, "valid": false}
+{"id": "Github_easy/test/o21087", "instance": {"id": 1, "contact_name": "John Doe", "email": "john.doe@example.com", "address1": "123 Main St", "city": "Springfield", "personal_data_removed": false, "phone_number": "+1-555-123-4567", "supplier_id": 42, "title": "ContactInformation"}, "valid": true}
+{"id": "Github_easy/test/o46895", "instance": {}, "valid": true}
+{"id": "Github_easy/test/o90828", "instance": {}, "valid": true}
+{"id": "Github_easy/test/o65941", "instance": {"init_system": "default", "services": [{"name": "service1", "state": "active"}]}, "valid": true}
+{"id": "Github_easy/test/o39436", "instance": {"projectName": "my-project", "repoName": "my-repo", "url": "https://github.com/example/repo", "permissions": [{"username": "user1", "accessLevel": "READ"}, {"username": "user2", "accessLevel": "WRITE"}]}, "valid": true}
+{"id": "Github_easy/test/o50682", "instance": {"customer": "test_customer", "account_identifier": "acct-123", "cc_token": "tok_abc123"}, "valid": false}
+{"id": "Github_easy/test/o30305", "instance": {}, "valid": true}
+{"id": "Github_easy/test/o41698", "instance": {"orderid": "ORD-001", "orderperson": "John Doe", "shipto": {"name": "John Doe", "address": "123 Main St", "city": "Springfield", "country": "USA"}}, "valid": true}
+{"id": "Github_easy/test/o63988", "instance": {}, "valid": true}
+{"id": "Github_easy/test/o68413", "instance": [{"nvr": "example-build-1.0-1"}], "valid": true}
+{"id": "Github_easy/test/o65453", "instance": {"uid": "98-7654321", "identifier_system_code": "us_fein"}, "valid": true}
+{"id": "Github_easy/test/o11796", "instance": {"auth": "None", "data": {}, "lease_duration": 3600, "lease_id": "lease-12345", "renewable": true}, "valid": false}
+{"id": "Github_easy/test/o39165", "instance": {"privacyStatements": [{"id": "privacy-001", "issuedDate": "2024-01-15"}]}, "valid": true}
+{"id": "Github_easy/test/o23088", "instance": {"name": "Jonathan Miller", "email": "jonathan.miller@example.com", "lists": "Daily New"}, "valid": true}
+{"id": "Github_easy/test/o79561", "instance": {"operation": "insert"}, "valid": true}
+{"id": "Github_easy/test/o80825", "instance": {"name": "examplePredicate", "description": "An example predicate for demonstration."}, "valid": true}
+{"id": "Github_easy/test/o66309", "instance": {"path": "/workspace/bench"}, "valid": false}
+{"id": "Github_easy/test/o61120", "instance": {"dependencies": {}}, "valid": true}
+{"id": "Github_easy/test/o90328", "instance": {"name": "city_street_network", "path": "file:./transportation_network.geodatabase", "title": "City Street Network"}, "valid": true}
+{"id": "Github_easy/test/o20466", "instance": {"id": "example-id"}, "valid": true}
+{"id": "Github_easy/test/o9949", "instance": {"success": true}, "valid": true}
+{"id": "Github_easy/test/o5220", "instance": {"firmid": "FIRM001", "client_code": "CLIENT001", "sec_code": "SEC001", "trdaccid": "TRD001", "limit_kind": 1}, "valid": true}
+{"id": "Github_easy/test/o42986", "instance": {"asset_type": "sound", "sound_file": "example.sound.ogg", "file_type": "OGG"}, "valid": true}
+{"id": "Github_easy/test/o17393", "instance": {"groupingParam": [{"groupType": "INTERFERENCE_COORDINATION", "groupId": "test-group-001"}], "airInterface": {"radioTechnology": "E_UTRA"}}, "valid": true}
+{"id": "Github_easy/test/o35937", "instance": [{"periodType": "Constant", "durationMinutes": 60, "name": "Initial", "users": 5}], "valid": true}
+{"id": "Github_easy/test/o83712", "instance": {"server": {"address": "127.0.0.1", "port": 8080}}, "valid": true}
+{"id": "Github_easy/test/o27351", "instance": {"system": {"release": "stable"}, "plugins": {"cloud_init": {"username": "deploy", "disable_modules": ["mount", "resolv"], "metadata_sources": "metadata"}, "packages": {}}}, "valid": true}
+{"id": "Github_easy/test/o81575", "instance": {"tags": ["Open Source", "JSON"]}, "valid": true}
+{"id": "Github_easy/test/o12254", "instance": {"saisie_cpe": true, "id_eleve": "ELEVE001", "id_appel": 1, "id_type": 1, "timestamp_arrive": "None", "timestamp_depart": "None", "commentaire": "None", "id_pj": "None", "id_motif": "None"}, "valid": false}
+{"id": "Github_easy/test/o67463", "instance": [["The MIT License"]], "valid": true}
+{"id": "Github_easy/test/o73997", "instance": {"name": "test-instance", "gid": "550e8400-e29b-41d4-a716-446655440000", "description": "A test instance emitted via the tool", "active": true}, "valid": true}
+{"id": "Github_easy/test/o17665", "instance": "{\"primitive\": \"hello\", \"object\": {\"propA\": 1, \"propB\": 2}}", "valid": false}
+{"id": "Github_easy/test/o48546", "instance": {"cipher": "aes-128-ctr", "cipherparams": {"iv": "0123456789abcdef0123456789abcdef"}, "ciphertext": "0123456789abcdef"}, "valid": true}
+{"id": "Github_easy/test/o25194", "instance": {"bar": 10, "baz": 10.5, "qux": "0123456789"}, "valid": true}
+{"id": "Github_easy/test/o12087", "instance": [{"score": 0.95, "userId": "user123"}], "valid": true}
+{"id": "Github_easy/test/o71329", "instance": {"architecture": "None", "hostname": "None", "platform": "None"}, "valid": true}
+{"id": "Github_easy/test/o25711", "instance": {"_elements": [{"name": "test", "password": "pass", "gid": 1000, "users": ["user1", "user2"]}]}, "valid": true}
+{"id": "Github_easy/test/o17668", "instance": {"foo": "{\"x\": 1, \"y\": 1}", "bar": "{\"a\": 1, \"b\": 1}"}, "valid": false}
+{"id": "Github_easy/test/o48257", "instance": {"name": "example-instance", "entities": {"group": "test-group", "items": [{"name": "item-a"}, {"name": "item-b"}]}, "version": "1.0"}, "valid": true}
+{"id": "Github_easy/test/o66166", "instance": {"url": "https://example.com"}, "valid": true}
+{"id": "Github_easy/test/o12624", "instance": {"name": "test-instance", "id": 1, "resource_uri": "/api/v1/instances/1", "created": "2024-03-15T14:30:00.123456", "modified": "2024-03-15T14:30:00.123456", "pokemon": "{\"name\": \"Pikachu\", \"resource_uri\": \"/api/v1/pokemon/pikachu\"}", "image": "https://example.com/images/pikachu.png"}, "valid": false}
+{"id": "Github_easy/test/o81662", "instance": {"resource_id": "example_id", "resource": "{\"priority\": 50}"}, "valid": false}
+{"id": "Github_easy/test/o62378", "instance": {}, "valid": true}
+{"id": "Github_easy/test/o17614", "instance": {"date": "{\"day\": 15, \"month\": 6, \"year\": 2024}"}, "valid": false}
+{"id": "Github_easy/test/o68285", "instance": {"zone": "abcdefabcdefabcdefabcdefabcdefabcdef"}, "valid": true}
+{"id": "Github_easy/test/o79443", "instance": {"name": "example-instance", "uri": "https://example.com", "index": 0}, "valid": true}
+{"id": "Github_easy/test/o21455", "instance": {"emailAddress": "user@server.gov.uk", "mobileNumber": "+447911123456", "password": "Password123"}, "valid": true}
+{"id": "Github_easy/test/o53623", "instance": {"timeOfService": "2024-01-15T10:30:00Z"}, "valid": true}
+{"id": "Github_easy/test/o27044", "instance": {"colors": "dark"}, "valid": false}
+{"id": "Github_easy/test/o30076", "instance": {"adfstruststatus": "ESTABLISHED", "certkeyname": "example-cert-key", "name": "example-name", "password": "example-password", "serverurl": "https://example.com/adfs", "username": "example-user"}, "valid": true}
+{"id": "Github_easy/test/o42534", "instance": {"month_of_year": 6, "day_of_month": 15, "day_of_week": 3, "is_weekend": false, "hour_of_day": 12}, "valid": true}
+{"id": "Github_easy/test/o21471", "instance": {"_id": "aW1hZ2UgKA==", "_timestamp": "2024-01-15T10:30:00+00:00", "award": "innovation", "count": 42, "period": "month", "stage": "50-74-percent"}, "valid": true}
+{"id": "Github_easy/test/o35776", "instance": {"$schema-location": "Machine-Schema.json", "id": "vm-001", "arch": "", "cpu-cores": "", "memory": ""}, "valid": true}
+{"id": "Github_easy/test/o85187", "instance": {"content": {"text": "E"}}, "valid": true}
+{"id": "Github_easy/test/o44987", "instance": {"@id": "examplePlugin-1.0.0", "name": "ExamplePlugin", "description": "An example plugin for demonstration purposes.", "version": "1.0.0", "plugin_type": "examplePlugin", "extra_params": {}}, "valid": true}
+{"id": "Github_easy/test/o16365", "instance": {"vaults": ["alpha", "beta"]}, "valid": true}
+{"id": "Github_easy/test/o39766", "instance": {"metadata_type": "n/a", "name_of_aoi": "n/a", "planned_map_type": "n/a", "planned_satellite_data": "n/a"}, "valid": true}
+{"id": "Github_easy/test/o85985", "instance": {"confidence": 0.95, "urls": [{"format": "SRT", "url": "https://example.com/subtitles.srt"}]}, "valid": true}
+{"id": "Github_easy/test/o54546", "instance": {"labels": ["sample"], "datasets": [{"name": "Dataset1", "color": "#ff0000", "values": [1, 2, 3]}]}, "valid": true}
+{"id": "Github_easy/test/o31168", "instance": {"channelnumber": 1, "destip": "192.168.1.1", "destport": 443, "domain": "example.com", "nodeid": 1, "peid": 1, "srcip": "10.0.0.1", "srcport": 80, "username": "user"}, "valid": true}
+{"id": "Github_easy/test/o12418", "instance": {"Empty": "", "String_EnumExtension": "example"}, "valid": true}
+{"id": "Github_easy/test/o30815", "instance": {"comment": "test instance", "expires": 0, "iffull": "undef", "ifnovalue": "undef", "ifvaluetoobig": "undef", "init": "default", "name": "test", "referencecount": 0, "scope": "global", "type": "test"}, "valid": true}
+{"id": "Github_easy/test/o48006", "instance": {"_oai": {"updated": "2024-01-01T00:00:00Z", "id": "example-instance-123"}}, "valid": true}
+{"id": "Github_easy/test/o66586", "instance": {"dev-region": "us-south", "dev-organization": "my-org", "dev-space": "dev-space", "catalog-app-name": "my-app"}, "valid": true}
+{"id": "Github_easy/test/o88112", "instance": {"account_id": "user123"}, "valid": true}
+{"id": "Github_easy/test/o85973", "instance": {"_id": "entity-001", "name": "John Doe", "type": "person", "score": 0.95}, "valid": true}
+{"id": "Github_easy/test/o89614", "instance": {"lookup": {"action": "technology"}, "result": {"resource": "AI"}}, "valid": true}
+{"id": "Github_easy/test/o21768", "instance": {"temp": 75}, "valid": true}
+{"id": "Github_easy/test/o36596", "instance": {"startdate": "2024-01-01", "enddate": "2024-12-31", "format": "PDF", "view": "DAY"}, "valid": true}
+{"id": "Github_easy/test/o44372", "instance": {"id": "test-instance-001", "issuedDate": "2024-01-15", "contents": "This is a test instance", "created": "2024-01-15T10:30:00Z", "modified": "2024-01-15T10:30:00Z"}, "valid": true}
+{"id": "Github_easy/test/o84352", "instance": {"username": "user1", "password": "password1"}, "valid": true}
+{"id": "Github_easy/test/o71309", "instance": {}, "valid": false}
+{"id": "Github_easy/test/o60660", "instance": {"name": "example"}, "valid": true}
+{"id": "Github_easy/test/o5116", "instance": {"t_id": 1, "iCode": 100, "name": "test_column", "is_default": true, "par_type": "QTABLE_STRING_TYPE", "width": 255}, "valid": true}
+{"id": "Github_easy/test/o47040", "instance": {}, "valid": true}
+{"id": "Github_easy/test/o41692", "instance": {"pets": "{\"dog\": []}"}, "valid": false}
+{"id": "Github_easy/test/o5214", "instance": {"class_info": {"firmid": "f1", "name": "test", "code": "ABC", "npars": 0, "nsecs": 0}}, "valid": true}
+{"id": "Github_easy/test/o6251", "instance": {"email": "user@example.com", "password": "Password123", "token": "abc123token"}, "valid": true}
+{"id": "Github_easy/test/o60123", "instance": {"_id": "example-doc", "_rev": "1-abc123"}, "valid": true}
+{"id": "Github_easy/test/o76909", "instance": {"name": "Test", "email": "None"}, "valid": true}
+{"id": "Github_easy/test/o45117", "instance": {"id": "1", "permanent": "False"}, "valid": false}
+{"id": "Github_easy/test/o53002", "instance": {"direction": "ASCENDING", "items": [], "limit": 0, "total": 0}, "valid": true}
+{"id": "Github_easy/test/o57230", "instance": {"username": "john_doe", "role": "user", "date_created": "2024-01-15T10:30:00Z", "hash": "5f4dcc3b5aa765d61d8327deb882cf99", "models": []}, "valid": true}
+{"id": "Github_easy/test/o58863", "instance": {"language": "en", "languages": "en,de"}, "valid": true}
+{"id": "Github_easy/test/o31646", "instance": {"ipaddress": "192.168.1.1", "port": 8080, "servicename": "example-service", "svrstate": "UP", "vservername": "example-vserver"}, "valid": true}
+{"id": "Github_easy/test/o47063", "instance": {"span": 86400}, "valid": true}
+{"id": "Github_easy/test/o53898", "instance": {"id": 1}, "valid": true}
+{"id": "Github_easy/test/o74422", "instance": {"subA": "{\"propA\": 1, \"propB\": 2}", "subB": "{\"propA\": 3, \"propB\": 4}"}, "valid": false}
+{"id": "Github_easy/test/o55159", "instance": {"label": "{\"name\": \"example\", \"slug\": \"example\"}"}, "valid": false}
+{"id": "Github_easy/test/o12209", "instance": {"group": "example", "name": "example-instance", "status": "online"}, "valid": true}
+{"id": "Github_easy/test/o31043", "instance": {"filename": "systemrestorepoint.json", "backupfilename": "backup-20240101.tar.gz", "createdby": "automated-system", "creationtime": "2024-01-01T00:00:00Z", "ipaddress": "127.0.0.1", "techsuprtname": "system-automation", "version": "1.0.0"}, "valid": true}
+{"id": "Github_easy/test/o14452", "instance": {"sensorId": "test_sensor", "temperature": {"old": 20, "new": 25}}, "valid": true}
+{"id": "Github_easy/test/o83898", "instance": {"project": "my-project", "configuration": "production", "target": "build"}, "valid": true}
+{"id": "Github_easy/test/o79516", "instance": [{"advertisement": {"id": "test-ad-id"}}], "valid": false}
+{"id": "Github_easy/test/o53074", "instance": {"name": "bob", "type": "person", "props": [3]}, "valid": true}
+{"id": "Github_easy/test/o6379", "instance": {"int32Field": "1", "int64Field": "2", "intField": "3"}, "valid": false}
+{"id": "Github_easy/test/o28269", "instance": {"scheme": "https", "host": "example.com", "path": "/api/v1/query", "port": 443, "query": "format=json", "fragment": "results", "userinfo": "anonymous"}, "valid": true}
+{"id": "Github_easy/test/o57387", "instance": {"id": "example-001", "type": "test", "timestamp": "2024-01-15T10:30:00Z", "data": {"key": "value"}, "source": {"kinesisPartitionKey": "partition-1", "producerId": "producer-001"}}, "valid": true}
+{"id": "Github_easy/test/o90203", "instance": {"type": "selection"}, "valid": true}
+{"id": "Github_easy/test/o5195", "instance": {"class_code": "stock", "sec_code": "AAPL", "interval": "INTERVAL_D1", "param": "close"}, "valid": true}
+{"id": "Github_easy/test/o81594", "instance": {"tags": ["Open Source", "JSON"]}, "valid": true}
+{"id": "Github_easy/test/o57229", "instance": {"_$id": "App Collections", "fields": {"myapp": {"app_title": "My Example App", "app_type": "productivity", "app_values": {"category": "tools", "rating": 5}}}}, "valid": true}
+{"id": "Github_easy/test/o7230", "instance": {"name": "example", "type": "string", "nameIsType": {}}, "valid": true}
+{"id": "Github_easy/test/o90233", "instance": {"latitudeFieldName": "latitude", "locationType": "coordinates", "longitudeFieldName": "longitude"}, "valid": true}
+{"id": "Github_easy/test/o58604", "instance": {"name": "Sample Population", "owner": "https://example.com/owners/123", "taxa": "https://example.com/taxa/456", "description": "A sample population for demonstration", "id": 2673}, "valid": true}
+{"id": "Github_easy/test/o65361", "instance": {"opent2t.error": "{\"name\": \"ValidationError\", \"statusCode\": 400}"}, "valid": false}
+{"id": "Github_easy/test/o44227", "instance": {"path": "bench/tools.py"}, "valid": true}
+{"id": "Github_easy/test/o90969", "instance": {"subscriptions": {}}, "valid": true}
+{"id": "Github_easy/test/o64855", "instance": {"builders": [{"builder": "default:builder", "options": {}}], "targets": [{"target": "default:target", "overrides": {}}]}, "valid": true}
+{"id": "Github_easy/test/o15105", "instance": {"type": "REST", "path": "https://api.example.com/data", "referenceId": "sourceId", "refreshIntervalMSec": 60000}, "valid": true}
+{"id": "Github_easy/test/o41735", "instance": {}, "valid": true}
+{"id": "Github_easy/test/o948", "instance": {"uuid": "123e4567-e89b-12d3-a456-426614174000", "entity": "test-entity", "type": "test-type", "class": "test-class", "event_uuid": "event-12345"}, "valid": true}
+{"id": "Github_easy/test/o41787", "instance": {"cost": 5000}, "valid": true}
+{"id": "Github_easy/test/o9909", "instance": {"key": "test_key"}, "valid": true}
+{"id": "Github_easy/test/o44268", "instance": {"x": 0, "y": 0, "z": 0}, "valid": true}
+{"id": "Github_easy/test/o81532", "instance": {"email": "user@example.com", "firstName": "John", "lastName": "Doe", "postedSlides": true, "rating": 4}, "valid": true}
+{"id": "Github_easy/test/o43203", "instance": [{"name": "Sample Game", "internalName": "sample_game", "iconUrl": "https://example.com/icon.png", "supportedGameModes": ["singleplayer", "multiplayer"], "id": "game-001", "contentId": "content-001"}], "valid": true}
+{"id": "Github_easy/test/o37092", "instance": {"parameters": {"lowerBound": 0, "upperBound": 100}, "type": "range"}, "valid": true}
+{"id": "Github_easy/test/o25107", "instance": {"DomainName": "example.com", "SubjectAlternativeNames": ["example.com", "www.example.com"], "IdempotencyToken": "token-123", "DomainValidationOptions": [{"status": "pending"}]}, "valid": true}
+{"id": "Github_easy/test/o20479", "instance": {"token_type": "bearer", "access_token": "example_access_token_12345", "expires_in": 3600, "refresh_token": "example_refresh_token_67890"}, "valid": true}
+{"id": "Github_easy/test/o86226", "instance": {}, "valid": true}
+{"id": "Github_easy/test/o39447", "instance": {"name": "example-repo", "permissions": ["read", "write"], "members": [{"name": "Alice"}, {"name": "Bob"}]}, "valid": true}
+{"id": "Github_easy/test/o71446", "instance": {"angle": 45, "height": 100, "image": "texture.png", "leftToRightOriented": true, "name": "default", "width": 200.5}, "valid": true}
+{"id": "Github_easy/test/o44186", "instance": {"Z1": "{\"Z1K1\": \"Z11\", \"Z11K1\": {\"Z1K1\": \"Z9\", \"Z9K1\": \"Z251\"}, \"Z11K2\": \"valid_string\"}"}, "valid": false}
+{"id": "Github_easy/test/o20489", "instance": {"token": "example-token-12345", "token_type_hint": "access_token"}, "valid": true}
+{"id": "Github_easy/test/o6219", "instance": {"expression": "{{\"test\": true}}"}, "valid": true}
+{"id": "Github_easy/test/o21470", "instance": {"_id": "dGVzdA==", "_timestamp": "2025-01-15T12:00:00+00:00", "period": "day", "consulate": "New York Consulate", "service": "Visa appointment", "available_hours": 8, "used_hours": 5.5}, "valid": true}
+{"id": "Github_easy/test/o9583", "instance": {"kind": "req", "id": "1", "type": "request"}, "valid": true}
+{"id": "Github_easy/test/o17599", "instance": {"empty": "None", "filled": "{\"a\": true}"}, "valid": false}
+{"id": "Github_easy/test/o53703", "instance": [{"name": "Alice", "avatar": "https://example.com/avatar.png", "city": "San Francisco, USA", "tz": "UTC", "gravatar": "abc123", "github": "alice"}], "valid": true}
+{"id": "Github_easy/test/o9883", "instance": {"id": "a1b2c3d4e5f6a7b8c9d0e1f2", "experienceSlugId": "a1b2c3d4e5f6a7b8c9d0e1f3", "applicationId": "a1b2c3d4e5f6a7b8c9d0e1f4", "creationDate": "2024-03-15T14:30:00Z", "lastUpdated": "2024-03-15T14:30:00Z", "slug": "my-app-v1", "version": "1.2.3"}, "valid": true}
+{"id": "Github_easy/test/o89215", "instance": {"name": "MIT License", "url": "https://opensource.org/licenses/MIT"}, "valid": true}
+{"id": "Github_easy/test/o89660", "instance": {"CADI_ID": "example-id", "url": "https://example.com", "keyword": "example", "comment": "This is an example comment."}, "valid": true}
+{"id": "Github_easy/test/o76438", "instance": {"Name": "Test Vulnerability", "Severity": "Low"}, "valid": true}
+{"id": "Github_easy/test/o37728", "instance": {"doc_type": "packingList", "version": "1.0.0", "productID": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6", "expectedQty": 100}, "valid": true}
+{"id": "Github_easy/test/o46362", "instance": {"calculationId": "041f7e4d-87d9-4d4a-a296-3cfbdf92f7e2"}, "valid": true}
+{"id": "Github_easy/test/o68826", "instance": {"message": "Hello, this is a test log message."}, "valid": true}
+{"id": "Github_easy/test/o39141", "instance": {"id": "instance-001", "category": "general", "priority": "medium", "content": {"key": "value"}, "created": "2024-01-01T00:00:00Z", "modified": "2024-01-01T00:00:00Z"}, "valid": true}
+{"id": "Github_easy/test/o45400", "instance": {"relatedAppName": "angular"}, "valid": true}
+{"id": "Github_easy/test/o45210", "instance": {"id": "test-instance", "wings": "[{\"id\": \"wing-1\", \"events\": [{\"id\": \"event-1\", \"type\": \"takeoff\"}]}]"}, "valid": false}
+{"id": "Github_easy/test/o49496", "instance": {"requests": [{"seq": 1, "op": "save", "request": {}}]}, "valid": true}
+{"id": "Github_easy/test/o46258", "instance": {"_id": 1, "price": 100, "quantity": 5}, "valid": true}
+{"id": "Github_easy/test/o19357", "instance": {"name": "example-item", "price": 9.99, "tags": ["example", "test"]}, "valid": true}
+{"id": "Github_easy/test/o6022", "instance": {"time": 1700000000000, "tool": "Pen", "active": true}, "valid": true}
+{"id": "Github_easy/test/o65933", "instance": [{"name": "example", "version": "1.0", "release": "stable"}], "valid": true}
+{"id": "Github_easy/test/o91003", "instance": {"autoIncRowNum": 1, "maxSiblings": 1}, "valid": true}
+{"id": "Github_easy/test/o10014", "instance": {"scopes": [{"scope": "example", "uri": "https://example.com"}]}, "valid": true}
+{"id": "Github_easy/test/o6250", "instance": {"deviceId": "device-123", "attrInfos": [{"key": "color", "valueTemplate": "blue"}]}, "valid": true}
+{"id": "Github_easy/test/o53621", "instance": {"serviceId": "SVC001", "serviceName": "Health Service", "serviceType": "Full", "servicePounds": 100}, "valid": true}
+{"id": "Github_easy/test/o5467", "instance": [{"name": "test", "type": "string", "id": "001", "contentId": "002"}], "valid": true}
+{"id": "Github_easy/test/o85185", "instance": {"config": {"id": "example-id", "expanded": true}, "content": {"text": "example text", "more-text": "example more text", "less-text": "example less text"}}, "valid": true}
+{"id": "Github_easy/test/o89604", "instance": {"grid": {"resource": "example-topic"}, "tabs": {"parameter": "events"}}, "valid": true}
+{"id": "Github_easy/test/o42980", "instance": {"asset_type": "material", "shader": "standard_surface", "parameters": {"base_color": [0.8, 0.8, 0.8, 1.0], "metallic": 0.2}}, "valid": true}
+{"id": "Github_easy/test/o78481", "instance": {"wct": {}}, "valid": true}
+{"id": "Github_easy/test/o28210", "instance": {"objectType": "svlanIdAssignment", "svlanId": 42}, "valid": true}
+{"id": "Github_easy/test/o20473", "instance": {"error": "invalid_request", "error_description": "Missing required parameter"}, "valid": true}
+{"id": "Github_easy/test/o64858", "instance": {"success": true}, "valid": true}
+{"id": "Github_easy/test/o65448", "instance": {"year": 2024, "month": 1, "day": 15}, "valid": true}
+{"id": "Github_easy/test/o19356", "instance": {"name": "widget", "price": 9.99, "tags": ["tool", "hardware"]}, "valid": false}
+{"id": "Github_easy/test/o21861", "instance": {"TableName": "example_table", "StreamViewType": "NEW_IMAGE"}, "valid": true}
+{"id": "Github_easy/test/o45209", "instance": {"id": "instance-1", "name": "Test Instance", "skills": "[1, 2, 3]"}, "valid": false}
+{"id": "Github_easy/test/o44250", "instance": {"hardness": 5, "invert": false}, "valid": true}
+{"id": "Github_easy/test/o68306", "instance": {"sspid": "12345"}, "valid": true}
+{"id": "Github_easy/test/o90831", "instance": {"service": {"name": "zeppelin", "zeppelin_java_opts": "-Dspark.mesos.coarse=true -Dspark.mesos.executor.home=/opt/spark/dist"}, "spark": {"cores_max": "", "executor_memory": ""}}, "valid": true}
+{"id": "Github_easy/test/o45260", "instance": {"apikey": "test_key_123", "secret_hash": "abc123def456", "domain": "example.com", "acl": {"allow": ["GET", "POST"], "disallow": ["DELETE"]}, "sessions": {"session1": ["item1", "item2"], "session2": ["item3", "item4"]}}, "valid": true}
+{"id": "Github_easy/test/o58489", "instance": {"name": "example_redirect", "kind": "redirect", "label": "Example Redirect", "title": "Example Redirect Title", "url": "https://example.com", "method": "GET", "iface": {}}, "valid": true}
+{"id": "Github_easy/test/o68324", "instance": {"unit": "123", "delDomain": ".com", "customFloor": 0, "customParams": {}}, "valid": true}
+{"id": "Github_easy/test/o8403", "instance": {"actions": ["run"], "channel": "general", "command": "execute", "tags": ["task"]}, "valid": true}
+{"id": "Github_easy/test/o63949", "instance": {"foo": {"bar": "bar", "baz": "baz"}}, "valid": true}
+{"id": "Github_easy/test/o91581", "instance": {"arraySingleStringUri": "https://example.com", "idValueFound": "{\"id\": \"https://example.com\"}", "stringUri": "https://example.com"}, "valid": false}
+{"id": "Github_easy/test/o9404", "instance": {"headline": {"htmlText": "Breaking News: Major Development"}, "intro": {"htmlText": "Details emerging on the significant event that unfolded today."}}, "valid": true}
+{"id": "Github_easy/test/o19980", "instance": {"animations": true, "customization": true, "layout": true, "project": "my-project", "theme": "default"}, "valid": true}
+{"id": "Github_easy/test/o83170", "instance": {"name": "example"}, "valid": true}
+{"id": "Github_easy/test/o60886", "instance": {"_id": "dGVzdA==", "_timestamp": "2024-01-15T10:30:00+00:00", "channel": "email", "channel_type": "digital", "count": 42, "period": "day"}, "valid": true}
+{"id": "Github_easy/test/o74561", "instance": {"": "{\"mountain\": [\"hill\"]}"}, "valid": true}
+{"id": "Github_easy/test/o27843", "instance": [{"value": "#fff"}], "valid": true}
+{"id": "Github_easy/test/o44191", "instance": {"Z1K1": "Z60", "Z1K2": "abc", "Z1K3": "", "Z1K4": "", "Z1K5": "", "Z60K1": "a"}, "valid": true}
+{"id": "Github_easy/test/o72111", "instance": "{\"rt\": \"oic.r.light\", \"if\": \"oic.if.baseline\", \"power\": \"on\", \"intensity\": 1}", "valid": false}
+{"id": "Github_easy/test/o57639", "instance": {"MaskSize": 0}, "valid": true}
+{"id": "Github_easy/test/o7375", "instance": {"selectedInstance": "example", "instances": []}, "valid": true}
+{"id": "Github_easy/test/o12381", "instance": {"id": 1, "start_date": "None", "end_date": "None"}, "valid": true}
+{"id": "Github_easy/test/o71551", "instance": {"chains": [{"chain_path": "example_chain"}]}, "valid": true}
+{"id": "Github_easy/test/o44228", "instance": {"name": "example", "operation": "set", "value": "42"}, "valid": true}
+{"id": "Github_easy/test/o66174", "instance": {"environment_type": "manual-instructions-env", "instructions": "Execute the task."}, "valid": true}
+{"id": "Github_easy/test/o68332", "instance": {"pkey": "example_pkey"}, "valid": true}
+{"id": "Github_easy/test/o21494", "instance": {"count": 5, "serviceType": "support", "consulate": "New York", "period": "day"}, "valid": true}
+{"id": "Github_easy/test/o9900", "instance": {}, "valid": true}
+{"id": "Github_easy/test/o32736", "instance": {"target": "bench/config.json", "chmod": 644, "description": "Example configuration file for the bench module"}, "valid": true}
+{"id": "Github_easy/test/o33732", "instance": [{"name": "example", "url": "https://example.com"}], "valid": true}
+{"id": "Github_easy/test/o68472", "instance": {"ThingWithCodes": "{\"codes\": {}}"}, "valid": false}
+{"id": "Github_easy/test/o58636", "instance": [{"foo": "example", "nested": [{"bar": "test1"}, {"bar": "test2"}]}], "valid": true}
+{"id": "Github_easy/test/o69745", "instance": {"url": "https://example.com", "user": "user123", "guid": "550e8400-e29b-41d4-a716-446655440000", "dataSchemes": ["comm", "connection", "context", "identity"], "resources": ["chat", "file", "power"], "runtime": "python", "context": "general"}, "valid": true}
+{"id": "Github_easy/test/o42540", "instance": {}, "valid": true}
+{"id": "Github_easy/test/o71319", "instance": {"status": "Success"}, "valid": true}
+{"id": "Github_easy/test/o53070", "instance": {"outer1": {"innerK1": "example", "innerK2": 42}, "outer2": "example"}, "valid": true}
+{"id": "Github_easy/test/o15726", "instance": [1, 2], "valid": true}
+{"id": "Github_easy/test/o6210", "instance": {"level": "info", "state": "new", "subject": "test"}, "valid": true}
+{"id": "Github_easy/test/o44260", "instance": {"url": "https://example.com/video.mp4"}, "valid": true}
+{"id": "Github_easy/test/o39439", "instance": {"watches": [{"projectName": "example-project", "repoName": "example-repo"}]}, "valid": true}
+{"id": "Github_easy/test/o9939", "instance": {"orgName": "example-org", "email": "test@example.com", "role": "view", "inviteDate": "2024-01-01T00:00:00Z", "ttl": 3600}, "valid": true}
+{"id": "Github_easy/test/o28254", "instance": {"firstName": "Alice", "lastName": "Smith"}, "valid": true}
+{"id": "Github_easy/test/o6187", "instance": {"resultPath": "/instance", "deviceTags": [{"key": "example_key", "value": "example_value"}]}, "valid": true}
+{"id": "Github_easy/test/o85197", "instance": {"config": {"tag": "ul"}, "content": {"items": ["item1", "item2"]}}, "valid": true}
+{"id": "Github_easy/test/o90920", "instance": {"key": "test-key", "commands": [{"name": "run-command"}]}, "valid": true}
+{"id": "Github_easy/test/o69751", "instance": {"configuration": "{}", "policies": "{}"}, "valid": false}
+{"id": "Github_easy/test/o68329", "instance": {"placementId": "test-placement", "path": "test-path", "zone": "test-zone"}, "valid": true}
+{"id": "Github_easy/test/o34373", "instance": {}, "valid": true}
+{"id": "Github_easy/test/o9704", "instance": {"kind": "resp", "reqId": "1", "type": "success", "code": 200, "body": "{}"}, "valid": true}
+{"id": "Github_easy/test/o73983", "instance": {"name": "11111111-1111-1111-1111-111111111111", "gid": "11111111-1111-1111-1111-111111111111", "guid": "11111111-1111-1111-1111-111111111111", "app_id": "11111111-1111-1111-1111-111111111111", "active": true, "description": "some more words to explain"}, "valid": true}
+{"id": "Github_easy/test/o42284", "instance": {"owner": {"adapted": []}}, "valid": true}
+{"id": "Github_easy/test/o2231", "instance": "{\"twos\": [{\"threes\": [{\"items\": [{\"name\": \"example\", \"value\": 42}]}]}]}", "valid": false}
+{"id": "Github_easy/test/o12626", "instance": {"meta": {"limit": 10, "next": "", "offset": 0, "previous": null, "total_count": 10}, "objects": []}, "valid": true}
+{"id": "Github_easy/test/o53019", "instance": {"slot": 1, "type": {"name": "Fire", "url": "https://example.com/fire"}}, "valid": true}
+{"id": "Github_easy/test/o7308", "instance": {"analysis_group": "ENCODE", "alignment_software": "bowtie2", "alignment_software_version": "2.4.2", "analysis_software": "deepTools", "analysis_software_version": "3.5.0"}, "valid": true}
+{"id": "Github_easy/test/o9778", "instance": {"dryRun": false, "includeFiles": false, "includeDataTableRows": false, "includeDevices": false, "ownerId": "None", "ownerType": "user", "email": "test@example.com"}, "valid": false}
+{"id": "Github_easy/test/o76480", "instance": {"links": {"self": {"href": "https://example.com"}}, "version": "1.0.0"}, "valid": true}
+{"id": "Github_easy/test/o32962", "instance": {"userId": "user123", "articleId": "article456", "createdAt": "2024-01-15T10:30:00Z"}, "valid": true}
+{"id": "Github_easy/test/o41639", "instance": {"pets": "{\"dog\": \"Fido\", \"cat\": \"Whiskers\"}", "morePets": "{\"dog\": \"Fido\", \"cat\": \"Whiskers\", \"horse\": \"Bolt\"}"}, "valid": false}
+{"id": "Github_easy/test/o42300", "instance": {"employee": {"fooA": "example-string", "fooB": ["item1", "item2"], "fooC": ["val1", "val2"]}}, "valid": true}
+{"id": "Github_easy/test/o27350", "instance": {"provider": "ec2", "plugins": {"build_metadata": {"path": "/path/to/build/metadata"}}}, "valid": true}
+{"id": "Github_easy/test/o29013", "instance": {"message.sub-id": "12345678-1234-1234-1234-123456789012", "message.topic": "/github", "message.since": "1234567890", "message.snapshot": "True", "message.filter": "simple-filter"}, "valid": false}
+{"id": "Github_easy/test/o58442", "instance": {"browserTarget": "example.com:8080", "serverTarget": "example.com:8080", "appModuleBundle": "main.js", "route": "/", "inputIndexPath": "index.html", "outputIndexPath": "dist/index.html"}, "valid": true}
+{"id": "Github_easy/test/o83690", "instance": {"name": "John Doe", "phone": "123 456-7890"}, "valid": true}
+{"id": "Github_easy/test/o59667", "instance": {"id": 1, "name": "A green door", "price": 12.5, "array": [], "hash": {}}, "valid": true}
+{"id": "Github_easy/test/o28196", "instance": {"objectType": "link", "href": "https://example.com", "rel": "example"}, "valid": true}
+{"id": "Github_easy/test/o44986", "instance": {"name": "example_name", "prov:value": "example_value"}, "valid": true}
+{"id": "Github_easy/test/o39208", "instance": {"person": "{\"name\": \"Alice\", \"age\": 25}"}, "valid": false}
+{"id": "Github_easy/test/o43995", "instance": {"requestedMessage": "Heartbeat"}, "valid": true}
+{"id": "Github_easy/test/o27022", "instance": {"foo": "example"}, "valid": true}
+{"id": "Github_easy/test/o30802", "instance": {"builtin": "MODIFIABLE", "feature": "LB", "memlimit": 0, "size": 0}, "valid": false}
+{"id": "Github_easy/test/o44009", "instance": {"configurationKey": [{"key": "example_key", "readonly": true, "value": "example_value"}], "unknownKey": ["string1", "string2", "string3", "string4", "string5"]}, "valid": true}
+{"id": "Github_easy/test/o9884", "instance": {"version": "1.0", "slug": "my-repo"}, "valid": true}
+{"id": "Github_easy/test/o45223", "instance": {"id": "1", "name": "test", "description": "a test instance", "icon": "star", "ranks": "[{\"cost\": 1, \"effect\": \"test\"}]"}, "valid": false}
+{"id": "Github_easy/test/o60268", "instance": {"port": 8080}, "valid": true}
+{"id": "Github_easy/test/o36594", "instance": {"name": "test_resource", "description": "A test resource", "icon": "🔧", "periodic_booking": false, "is_available": true, "min_delay": 0, "max_delay": 3600, "color": "blue", "validation": true}, "valid": true}
+{"id": "Github_easy/test/o65374", "instance": {"name": "John Doe", "club": "ABC Club", "first_claim": "XYZ Club", "vest_number": 123}, "valid": true}
+{"id": "Github_easy/test/o37097", "instance": {"type": "exact", "value": 0.5, "input": {"value": 0.5, "lowerBound": 0, "upperBound": 1}}, "valid": true}
+{"id": "Github_easy/test/o32477", "instance": {"id": "example-id", "name": "example-name"}, "valid": true}
+{"id": "Github_easy/test/o86241", "instance": {"type": "reference", "referent": {"type": "article", "service": "oembed", "id": "12345", "provider": "https://example.com/provider"}}, "valid": true}
+{"id": "Github_easy/test/o79539", "instance": {"id": "1", "label": "example", "phase": "interview"}, "valid": false}
+{"id": "Github_easy/test/o42523", "instance": {"tags": {"example_key": "example_value"}}, "valid": true}
+{"id": "Github_easy/test/o11173", "instance": {"title": "test", "description": "test description", "order": 0, "content": {"helpTopics": null}}, "valid": true}
+{"id": "Github_easy/test/o32514", "instance": {"id": "123e4567-e89b-12d3-a456-426614174000", "mode": "0", "display": {"sectionNumbers": true, "contents": false}}, "valid": true}
+{"id": "Github_easy/test/o57709", "instance": {"title": "Sample Item", "key": "sample_key", "lazy": false, "folder": false, "isArray": false, "icon": "info", "tooltip": "A sample instance"}, "valid": false}
+{"id": "Github_easy/test/o6191", "instance": [{"name": "example", "time": "2024-01-01T00:00:00Z", "payload": {}}], "valid": true}
+{"id": "Github_easy/test/o88676", "instance": {"type": "response", "status": 200, "message": "Success", "response_data": {}, "request_id": 1}, "valid": true}
+{"id": "Github_easy/test/o30517", "instance": {"encalgo": "AES", "hashalgo": "HMAC_SHA256", "ikeretryinterval": 30, "ikeversion": "V2", "lifetime": 3600, "livenesscheckinterval": 60, "perfectforwardsecrecy": "ENABLE", "replaywindowsize": 100, "responderonly": "NO", "retransmissiontime": 5}, "valid": false}
+{"id": "Github_easy/test/o31293", "instance": {"identifier": "test-segments", "description": "Test segments for template insertion", "segments": "{\"segment1\": {\"description\": \"First template segment\", \"type\": \"string\", \"items\": {\"type\": \"string\"}}}"}, "valid": true}
+{"id": "Github_easy/test/o5224", "instance": {"firmid": "FIRM001", "trdaccid": "ACC001", "limit_type": 1, "currcode": "USD"}, "valid": true}
+{"id": "Github_easy/test/o63950", "instance": {"foo": "foo", "bar": "bar"}, "valid": true}
+{"id": "Github_easy/test/o20488", "instance": {"access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwiaWF0IjoxNTE2NTUyMDg5fQ.SflKxwRJSMeKKF2QT4fwd2eXZClRJzsXjz2P3C84osU", "expires_in": 3600, "refresh_token": "refresh-token-abc123", "token_type": "bearer"}, "valid": true}
+{"id": "Github_easy/test/o2256", "instance": {"id": 1, "message": "test message", "url": "https://example.com", "priority": "medium"}, "valid": true}
+{"id": "Github_easy/test/o5202", "instance": {"result": true}, "valid": true}
+{"id": "Github_easy/test/o9867", "instance": {"replaceExisting": false, "createUsers": true, "createGroups": true, "slug": "test"}, "valid": true}
+{"id": "Github_easy/test/o12619", "instance": {"id": 1, "name": "test", "resource_uri": "/api/test/", "created": "2024-01-15T10:30:00.000000", "modified": "2024-01-15T10:30:00.000000", "pokemon": [{"name": "Pikachu", "resource_uri": "/api/pokemon/pikachu"}]}, "valid": true}
+{"id": "Github_easy/test/o87935", "instance": {"resourceDefinitions.connectionManagers": "{\"type\": \"Microsoft.DataConnect/connectionManagers\", \"apiVersion\": \"2015-08-01-preview\", \"properties\": {\"description\": \"The description of the connectionManager.\"}, \"location\": \"eastus\"}"}, "valid": false}
+{"id": "Github_easy/test/o90072", "instance": {"defaultValue": "example", "fieldName": "exampleField", "parameterId": 123, "type": "esriFieldTypeString", "utcValue": 1234567890}, "valid": true}
+{"id": "Github_easy/test/o39214", "instance": {"$data": "/foo"}, "valid": true}
+{"id": "Github_easy/test/o76874", "instance": {"objectIdFieldName": "id", "objectIds": [1, 2, 3]}, "valid": true}
+{"id": "Github_easy/test/o7390", "instance": {"TempDirectory": "/tmp", "WkHtmlToPdfPath": "/usr/local/bin/wkhtmltopdf", "WkHtmlToPdfArguments": "--enable-local-file-access"}, "valid": true}
+{"id": "Github_easy/test/o44296", "instance": {"diagonal": 90, "horizontal": 90, "vertical": 90}, "valid": true}
+{"id": "Github_easy/test/o55086", "instance": [{"link": "https://example.com", "alt": "example image", "title": "Example"}], "valid": true}
+{"id": "Github_easy/test/o81578", "instance": {"about": "Software engineer and open source contributor", "company": "Tech Innovations Inc.", "email": "john.doe@example.com", "firstName": "John", "lastName": "Doe", "tags": ["programming", "python", "open-source"]}, "valid": true}
+{"id": "Github_easy/test/o90287", "instance": {"interactionMode": "slider", "stopInterval": 1}, "valid": true}
+{"id": "Github_easy/test/o12069", "instance": [{"id": "123", "brand": "Nordstrom", "name": "Product Name", "description": "A product description", "image": "https://example.com/image.jpg"}], "valid": true}
+{"id": "Github_easy/test/o27037", "instance": {"address1": "123 Main St", "address2": "Apt 4", "city": "Springfield", "postalCode": "12345", "state": "CA", "country": "USA"}, "valid": true}
+{"id": "Github_easy/test/o5159", "instance": {"red": "0", "green": "0", "blue": "0"}, "valid": false}
+{"id": "Github_easy/test/o18670", "instance": {"Title": "My Blog Post", "Body": "This is the body of my blog post.", "Day": "15", "Month": "January", "Year": "2024", "IsPublished": true, "PublishedDateTime": "2024-01-15T10:30:00Z", "Tags": ["csharp", "nodejs", "typescript"]}, "valid": true}
+{"id": "Github_easy/test/o17544", "instance": {"email": "user@example.com", "password": "securepass123"}, "valid": true}
+{"id": "Github_easy/test/o5142", "instance": {"table_size": {"rows": 5, "col": 3}}, "valid": true}
+{"id": "Github_easy/test/o83697", "instance": {"author": "user", "title": "Test", "content": "Hello, world!"}, "valid": true}
+{"id": "Github_easy/test/o11513", "instance": {"eui": "AA:BB:CC:DD:EE:FF", "position": {"lat": 40.7128, "lon": -74.006}, "status": "OK", "lastSeen": "2024-01-15T10:30:00Z", "maxObservedRange": 150}, "valid": true}
+{"id": "Github_easy/test/o43297", "instance": {"operation": "upload", "objects": [{"oid": "file1.txt", "size": 1024, "authenticated": true}]}, "valid": true}
+{"id": "Github_easy/test/o56015", "instance": {"id": 1, "name": "section", "created": 1234567890, "modified": 1234567890, "sortOrder": 0}, "valid": true}
+{"id": "Github_easy/test/o9976", "instance": {"name": "example_component", "path": "/example/path", "project": "example_project", "proxy": false}, "valid": true}
+{"id": "Github_easy/test/o64879", "instance": {"relatedAppName": "my-app"}, "valid": true}
+{"id": "Github_easy/test/o77704", "instance": {"name": "Taylor Swift", "popularity": 100, "type": "artist", "uri": "spotify:artist:6eUKZXaKkcviH0Ku9w2n3V"}, "valid": true}
+{"id": "Github_easy/test/o25969", "instance": {"d": "{\"c\": {\"b\": {}}}"}, "valid": false}
+{"id": "Github_easy/test/o9966", "instance": {"name": "test", "responseCode": 200, "verificationType": "none", "verificationCode": "123456", "waitForReply": false, "basicAuthUsername": "user", "basicAuthPassword": "pass123"}, "valid": true}
+{"id": "Github_easy/test/o89523", "instance": {"getQuote": {"request": {"symbol": "AAPL"}}}, "valid": true}
+{"id": "Github_easy/test/o9783", "instance": {"status": "active", "description": "Test instance", "filterType": "none", "pubTopos": "[\"example\"]", "subTopics": ["example"]}, "valid": false}
+{"id": "Github_easy/test/o64731", "instance": {"dictionary": "{\"simple\": \"test\"}"}, "valid": true}
+{"id": "Github_easy/test/o66141", "instance": {"CLs_exp": [], "CLs_obs": 0}, "valid": true}
+{"id": "Github_easy/test/o76763", "instance": {"description": "None", "followers": 1500, "following": 200, "isVerified": false, "name": "John Doe", "userId": "user12345", "username": "johndoe", "posts": 128}, "valid": true}
+{"id": "Github_easy/test/o89671", "instance": {"environment_type": "docker-encapsulated", "image": "latest"}, "valid": true}
+{"id": "Github_easy/test/o60852", "instance": "{\"display\": {\"width\": 800, \"height\": 600, \"touch\": true, \"size\": 1.5}}", "valid": false}
+{"id": "Github_easy/test/o14025", "instance": {"id": "1", "name": "Test Artist", "description": "A test artist", "tracks": {"document": "Track", "ondelete": "NULLIFY", "backref_name": "artist", "backref_ondelete": "NULLIFY"}, "events": {"document": "Event", "ondelete": "NULLIFY", "backref_name": "artist", "backref_ondelete": "NULLIFY"}}, "valid": true}
+{"id": "Github_easy/test/o17641", "instance": {"map1": "{\"example\": {\"name\": \"test\"}}", "map2": "{\"a\": \"string_value\", \"b\": 123}", "map3": "{\"x\": \"another\", \"y\": 456}"}, "valid": false}
+{"id": "Github_easy/test/o9825", "instance": {"name": "example_output"}, "valid": true}
+{"id": "Github_easy/test/o90171", "instance": {"classBreakInfo": "{\"minValue\": 0, \"maxValue\": 100}"}, "valid": false}
+{"id": "Github_easy/test/o21205", "instance": {"bulk_publishing": false, "links": {"facet_values": [], "parent": []}, "previous_version": ""}, "valid": true}
+{"id": "Github_easy/test/o71333", "instance": {"id": "None", "email": "None", "username": "None"}, "valid": true}
+{"id": "Github_easy/test/o90437", "instance": {"lastAccess": "2024-01-15T10:30:00Z", "eTag": "2024-01-15T10:30:00Z", "hitCount": 42}, "valid": true}
+{"id": "Github_easy/test/o42187", "instance": [{"at": 0, "pos": 50, "spd": 30}], "valid": true}
+{"id": "Github_easy/test/o26578", "instance": {"status": "initialized", "betriebsmeldungen": true, "davconnection": false}, "valid": true}
+{"id": "Github_easy/test/o85254", "instance": {"id": 1, "battleTag": "Player#1234", "accessToken": "abc123token", "language": "en", "email": {"address": "", "services": {"adsExpirationReminder": false}}}, "valid": true}
+{"id": "Github_easy/test/o9519", "instance": {"href": "/api/v1/user_identities/42/programs", "programs": [{"id": 12345, "name": "Potions", "organization_name": "Hogwarts School of Witchcraft and Wizardry"}]}, "valid": true}
+{"id": "Github_easy/test/o39085", "instance": {"$schema": "svg-patterns", "$tool": "svg-patterns", "dist": "output.json", "url": "https://gitcdn.xyz/repo/progers/Patterns-Gallery/master/index.html"}, "valid": true}
+{"id": "Github_easy/test/o67056", "instance": {"path": "/workspace", "delete_on_stop": false}, "valid": true}
+{"id": "Github_easy/test/o36595", "instance": {"name": "test_booking", "validation": false, "school_id": "school_123", "color": "blue", "extendcolor": false, "slotprofile": "default"}, "valid": true}
+{"id": "Github_easy/test/o39437", "instance": {"tokens": [{"id": "token1", "createdAt": "2024-01-01T00:00:00Z", "expiresAt": "2025-01-01T00:00:00Z"}]}, "valid": true}
+{"id": "Github_easy/test/o66173", "instance": {"environment_type": "localproc-env"}, "valid": true}
+{"id": "Github_easy/test/o91148", "instance": {}, "valid": true}
+{"id": "Github_easy/test/o26118", "instance": {"id": "routine-001", "name": "Squash Training Routine", "activities": [{"id": "activity-1", "time": 60}]}, "valid": true}
+{"id": "Github_easy/test/o53075", "instance": {"name": "example_instance", "unf": {"a": "example_value"}}, "valid": true}
+{"id": "Github_easy/test/o9806", "instance": {"toEmail": ["user@example.com"], "subject": "Test Subject", "message": "This is a test message.", "theme": "dark", "time": 1234567890, "timezone": "UTC"}, "valid": true}
+{"id": "Github_easy/test/o85177", "instance": {"config": {"size": "small", "type": "highlight"}}, "valid": true}
+{"id": "Github_easy/test/o79592", "instance": {"id": "1", "ca": "example_app", "ct": "example_tenant", "created": "2024-01-01T00:00:00Z"}, "valid": false}
+{"id": "Github_easy/test/o14509", "instance": {"contents": "0", "directories": "0", "fake": false, "occurrences": "0", "releases": "0", "revisions": "0"}, "valid": false}
+{"id": "Github_easy/test/o70020", "instance": {"output": "out", "template": "", "minSeverity": "POTENTIALLY_BREAKING", "append": false}, "valid": true}
+{"id": "Github_easy/test/o74592", "instance": {"name": "test_instance", "layout": {"col": 0, "row": 0, "size_x": 1}}, "valid": true}
+{"id": "Github_easy/test/o9938", "instance": {"accept": true, "email": "user@example.com", "token": "abc123"}, "valid": true}
+{"id": "Github_easy/test/o83720", "instance": {"servers": [{"name": "server1", "start": true, "program": "myprogram", "port": 8080}]}, "valid": true}
+{"id": "Github_easy/test/o12483", "instance": {"pids": [{"type": "handle", "value": "example_user"}]}, "valid": true}
+{"id": "Github_easy/test/o47149", "instance": {"value": ["one"]}, "valid": true}
+{"id": "Github_easy/test/o15101", "instance": {"pattern": "\\.geojson"}, "valid": false}
+{"id": "Github_easy/test/o46408", "instance": {"savingsAccounts": [{"id": "SAVKB2UVwUTBQGJ", "accountName": "Savings"}]}, "valid": true}
+{"id": "Github_easy/test/o55249", "instance": {"id": "movie-001", "title": "Test Movie", "rating": 4.5, "director": "John Doe", "actors": ["Actor A", "Actor B"], "category": "thriller", "createdAt": "2024-01-15T10:30:00Z"}, "valid": true}
+{"id": "Github_easy/test/o6318", "instance": {"setup": {"token": "setup2"}}, "valid": true}
+{"id": "Github_easy/test/o69840", "instance": {"button-for": "test-button", "buttons": [{"label": "OK", "value": "confirm"}]}, "valid": true}
+{"id": "Github_easy/test/o2249", "instance": {"authMode": "password", "email": "user@example.com", "name": "John", "surname": "Doe", "password": "SecurePass123"}, "valid": true}
+{"id": "Github_easy/test/o57642", "instance": {"MinSmoothDiff": 0.3, "MinSDAlpha": 0.2, "MaxSmoothDiff": 1, "MaxSDAlpha": 0.95}, "valid": true}
+{"id": "Github_easy/test/o74190", "instance": {"requirement": "{\"minimum\": 5}", "project-template": "{\"session\": {\"name\": \"test-project\", \"version\": 1}, \"acquisitions\": [{\"minimum\": 5}]}"}, "valid": false}
+{"id": "Github_easy/test/o90234", "instance": {"level": 0, "levelValue": "default", "resolution": 1, "scale": 1}, "valid": true}
+{"id": "Github_easy/test/o81596", "instance": {"order": {"orderId": 12345, "customerName": "John Doe", "drinkType": "Latte", "size": "Large", "date": "2024-01-15", "time": "14:30", "milk": "Whole", "espressoConCard": "CON123456", "totalPrice": 8.5}}, "valid": true}
+{"id": "Github_easy/test/o81530", "instance": {"email": "john.doe@example.com", "firstName": "John", "lastName": "Doe", "postedSlides": true, "rating": 3}, "valid": true}
+{"id": "Github_easy/test/o37624", "instance": {"address": {"streetAddress": "123 Main Street", "city": "Springfield"}, "phoneNumber": [{"location": "home", "code": 5558401}]}, "valid": true}
+{"id": "Github_easy/test/o33193", "instance": {"city": "San Francisco", "closetime": "18:00", "days": "Monday-Sunday", "latitude": 37.7749, "longitude": -122.4194, "name": "Test Site", "opentime": "09:00", "sitecoordinator": 123, "sitestatus": "active", "slug": "test-site", "state": "CA", "street": "123 Main St", "zip": "94105"}, "valid": true}
+{"id": "Github_easy/test/o9702", "instance": {"kind": "notification", "type": "info", "body": "{}"}, "valid": true}
+{"id": "Github_easy/test/o5151", "instance": {"class_code": "EQTY", "sec_code": "AAPL"}, "valid": true}
+{"id": "Github_easy/test/o48010", "instance": {}, "valid": true}
+{"id": "Github_easy/test/o55795", "instance": {"responseCode": 0, "responseMessage": "Success: no error", "responseData": "{}"}, "valid": true}
+{"id": "Github_easy/test/o39514", "instance": {"id": "123e4567-e89b-12d3-a456-426614174000", "name": "ExampleVendor"}, "valid": true}
+{"id": "Github_easy/test/o44052", "instance": {"status": "published", "id": "1", "token": "test_token", "datetime": "2024-11-15T10:30:00Z", "requested-action": "ingest", "message": "Tool call emitted successfully"}, "valid": true}
+{"id": "Github_easy/test/o90209", "instance": {"decoration": "none", "family": "Arial", "size": 12, "style": "normal", "weight": "normal"}, "valid": true}
+{"id": "Github_easy/test/o42168", "instance": {"result": {"passwords": [{"password": "example_password"}], "logins": [{"login": "example_login"}]}}, "valid": true}
+{"id": "Github_easy/test/o26216", "instance": {"latitude": 0, "longitude": 0}, "valid": true}
+{"id": "Github_easy/test/o42167", "instance": {"result": {"login": "user123", "password": "securepass"}}, "valid": true}
+{"id": "Github_easy/test/o90201", "instance": {"expression": "0", "title": "Zero expression"}, "valid": true}
+{"id": "Github_easy/test/o63687", "instance": {"vars": {"x": [1, 2, 3], "y": [[1, 2], [3, 4]]}, "params": ["x", "y"], "blocks": {"result": {"inputs": ["x", "y"], "function": "sum"}}}, "valid": true}
+{"id": "Github_easy/test/o90215", "instance": {"heightModel": "ellipsoidal", "heightUnit": "meter"}, "valid": true}
+{"id": "Github_easy/test/o41638", "instance": {"pets": "{\"dog\": \"Buddy\", \"cat\": \"Whiskers\"}", "morePets": "{\"dog\": \"Buddy\", \"cat\": \"Whiskers\"}"}, "valid": false}
+{"id": "Github_easy/test/o90301", "instance": {"name": "field_name", "type": "esriFieldTypeString", "exactMatch": true}, "valid": true}
+{"id": "Github_easy/test/o48246", "instance": {"status": "completed"}, "valid": true}
+{"id": "Github_easy/test/o45133", "instance": {"id": "1", "value": "42"}, "valid": false}
+{"id": "Github_easy/test/o54545", "instance": {"inplace": [{"name": "sample", "newValue": 42}]}, "valid": true}
+{"id": "Github_easy/test/o77701", "instance": {"name": "testclient", "queues": {"input": "https://sqs.us-east-1.amazonaws.com/123456789/input", "output": "https://sqs.us-east-1.amazonaws.com/123456789/output"}}, "valid": true}
+{"id": "Github_easy/test/o88674", "instance": {"type": "push", "push_event": "example_event", "push_data": {"status": "ok"}}, "valid": true}
+{"id": "Github_easy/test/o45138", "instance": {"id": "example-001", "name": "Example Instance", "description": "This is an example instance emitted via the tool.", "order": "1", "categories": "[1, 2, 3]"}, "valid": false}
+{"id": "Github_easy/test/o75145", "instance": {"request": "example request", "version": "1.0.0", "service": "SOS"}, "valid": true}
+{"id": "Github_easy/test/o43008", "instance": {"objectIdFieldName": "objectId", "globalIdFieldName": "globalId", "geometryType": "point", "spatialReference": {"wkid": 4326, "latestWkid": 4326, "wkt": "POINT (0 0)"}, "fields": [], "features": []}, "valid": true}
+{"id": "Github_easy/test/o9772", "instance": {"name": "test-instance", "status": "active", "description": "This description for the emit instance tool call easily exceeds the minimum fifty character requirement threshold with plenty of content to spare and then some additional text for good measure", "caBundle": "0123456789012345678901234567890123456789012345678901234567890"}, "valid": true}
+{"id": "Github_easy/test/o20457", "instance": {"email": "user@example.com", "password": "secret123"}, "valid": true}
+{"id": "Github_easy/test/o81497", "instance": {"id": "http://integracja.firefighters.ki.agh.edu.pl/id", "state": "CONFIRMED"}, "valid": true}
+{"id": "Github_easy/test/o63377", "instance": {"name": "test-instance", "last_update": "2024-01-15T10:30:00Z", "urls": {"url": "https://example.com"}}, "valid": true}
+{"id": "Github_easy/test/o42285", "instance": {"PaymentInf": {"CreditorFrstName": {"id": "creditor123"}, "paymentId": "pay_001"}}, "valid": true}
+{"id": "Github_easy/test/o73409", "instance": {"id": "p123", "firstName": "John", "lastName": "Doe", "age": 30}, "valid": true}
+{"id": "Github_easy/test/o48312", "instance": {"additionalProperties": {"cost": 50, "resources": {"cpu": 2, "memory": 8, "storage": 100}}}, "valid": true}
+{"id": "Github_easy/test/o86603", "instance": {"owner": {"id": "12345", "name": "Example Owner", "sponsored": false}}, "valid": true}
+{"id": "Github_easy/test/o21855", "instance": {"ParentId": "parent1", "PathPart": "resource", "RestApiId": "a1b2c3d4e5"}, "valid": true}
+{"id": "Github_easy/test/o6218", "instance": {"attribute": "test_attribute_123", "deviceTags": [{"key": "device_type", "value": "sensor"}], "deviceIds": ["a1b2c3d4e5f6a1b2c3d4e5f6"]}, "valid": true}
+{"id": "Github_easy/test/o91396", "instance": {"id": 1, "name": "door", "price": 12.5}, "valid": true}
+{"id": "Github_easy/test/o10514", "instance": {"Address": "{\"Country\": \"US\", \"County\": \"Cook\", \"House\": \"123 Main St\", \"PostCode\": \"60601\", \"Recipient\": \"John Doe\", \"Street\": \"Main Street\", \"Town\": \"Chicago\"}"}, "valid": true}
+{"id": "Github_easy/test/o68300", "instance": {"siteId": 1, "networkId": 2, "unitId": 3, "unitName": "example"}, "valid": true}
+{"id": "Github_easy/test/o82149", "instance": {"repository": "{\"owner\": {\"name\": \"octocat\"}, \"name\": \"Hello-World\"}"}, "valid": false}
+{"id": "Github_easy/test/o60122", "instance": {"admins": {"names": ["alice", "bob"], "roles": ["admin", "moderator"]}, "members": {"names": ["charlie", "dave"], "roles": ["user"]}}, "valid": true}
+{"id": "Github_easy/test/o32480", "instance": {"id": "example-id", "content": "example-content", "meta": {"creator": {}, "created": "2024-01-01", "updated": "2024-01-01"}}, "valid": true}
+{"id": "Github_easy/test/o87829", "instance": {"site": "twitter", "url": "https://twitter.com/example"}, "valid": true}
+{"id": "Github_easy/test/o6205", "instance": {"email": "user@example.com", "token": "abc123token"}, "valid": true}
+{"id": "Github_easy/test/o8450", "instance": {"container_name": "test_container", "fabric_fq_name": ["com.example.test"]}, "valid": true}
+{"id": "Github_easy/test/o48159", "instance": {"entity": "kitten"}, "valid": true}
+{"id": "Github_easy/test/o25419", "instance": {"jsonrpc": "2.0", "method": "test.ping"}, "valid": true}
+{"id": "Github_easy/test/o65451", "instance": {"date": "2024-03-15", "title": "Sample Filing", "filing_type_code": "10-K", "filing_type_name": "Annual Report", "description": "Sample description", "uid": "test-uid-001", "url": "https://example.com/filing", "other_attributes": {}}, "valid": true}
+{"id": "Github_easy/test/o60869", "instance": {"path": "bench"}, "valid": false}
+{"id": "Github_easy/test/o12494", "instance": {"tiff:ImageLength": "100", "tiff:ImageWidth": "100", "xmpDM:duration": "00:01:30", "xmpDM:audioSampleRate": "44100"}, "valid": true}
+{"id": "Github_easy/test/o12647", "instance": {"src": "https://www.youtube.com/embed/8X1eao17Lok"}, "valid": true}
+{"id": "Github_easy/test/o74019", "instance": {"config": {"target": "sample"}}, "valid": true}
+{"id": "Github_easy/test/o49129", "instance": [{"id": 1, "title": "The Great Gatsby", "author": "F. Scott Fitzgerald", "isbn": "9780743273565"}], "valid": true}
+{"id": "Github_easy/test/o46526", "instance": {"name": "my-awesome-project", "author": "Jane Developer", "description": "A fantastic project demonstrating best practices", "createDate": ["2024", "01", "15"], "latestVersion": 1}, "valid": true}
+{"id": "Github_easy/test/o44189", "instance": {"Z1K1": "Z180", "Z1K2": "test123", "Z180K1": "Q1"}, "valid": true}
+{"id": "Github_easy/test/o64856", "instance": {"$schema": "http://json-schema.org/draft-07/schema#", "builders": {"builder1": {"schema": "http://example.com/builder-schema", "description": "A sample builder description", "implementation": "nextgen"}}}, "valid": true}
+{"id": "Github_easy/test/o63999", "instance": {"ip": "localhost", "port": 4444, "password": "", "status": "disconnected"}, "valid": true}
+{"id": "Github_easy/test/o43209", "instance": [{"name": "My Playlist", "description": "A sample playlist", "isRanked": false, "imageUrl": null, "gameMode": "relax", "isActive": true, "id": "playlist-001", "contentId": "content-001"}], "valid": true}
+{"id": "Github_easy/test/o6120", "instance": {"name": "example_name", "type": "string", "pattern": "None"}, "valid": true}
+{"id": "Github_easy/test/o43007", "instance": {"attributes": {}, "geometry": {}}, "valid": true}
+{"id": "Github_easy/test/o47064", "instance": {"avg": 100, "max": 200, "min": 50}, "valid": true}
+{"id": "Github_easy/test/o30004", "instance": {"alertonly": "ON", "comment": "test", "cookieconsistency": "OFF", "isautodeployed": "NOTAUTODEPLOYED", "isregex": "NOTREGEX", "name": "example", "state": "ENABLED"}, "valid": true}
+{"id": "Github_easy/test/o5799", "instance": {"simple-extension": "{\"url\": \"https://example.com\", \"value\": \"example-value\"}", "complex-extension": "{\"items\": [{\"extension\": {\"url\": \"https://example.com\", \"value\": \"example-value\"}}]}"}, "valid": false}
+{"id": "Github_easy/test/o48516", "instance": {"Cores": "1", "\"DVID datastore\"": "default", "\"Maximum Cores\"": "1", "Server uptime": "0", "Storage backend": "local", "Storage driver": "overlay", "version": "1.0.0"}, "valid": true}
+{"id": "Github_easy/test/o77275", "instance": {"oic.r.score_counter": "{\"p1_score\": 0, \"p1_win\": false, \"p2_score\": 0, \"p2_win\": false}"}, "valid": false}
+{"id": "Github_easy/test/o31055", "instance": {"bindpolicytype": 0, "builtin": "LB", "feature": "SSL", "gotopriorityexpression": "0", "policyname": "testPolicy", "priority": 100}, "valid": false}
+{"id": "Github_easy/test/o39423", "instance": {"files": []}, "valid": true}
+{"id": "Github_easy/test/o63288", "instance": {"name": "Test Instance", "description": "A test instance emitted via the tool", "address": "123 Test Street, Test City", "url": "https://www.google.com/maps/dir/?api=1"}, "valid": true}
+{"id": "Github_easy/test/o37085", "instance": {"type": "dbeta", "parameters": {"alpha": 1, "beta": 1}, "input": "{\"events\": 1, \"sampleSize\": 1}"}, "valid": true}
+{"id": "Github_easy/test/o68811", "instance": {"_schema": "pyblendermindbender:shaders-1.0", "shader": ["f9520572-ac1d-11e6-b39e-3085a99791c9"]}, "valid": false}
+{"id": "Github_easy/test/o41691", "instance": {"pets": "{\"dog\": []}"}, "valid": false}
+{"id": "Github_easy/test/o13977", "instance": {"attributes": {"integer": 42, "string": ["hello"]}}, "valid": true}
+{"id": "Github_easy/test/o6176", "instance": {"name": "example"}, "valid": true}
+{"id": "Github_easy/test/o88583", "instance": [{"id": 1, "parentId": null, "name": "Synergy Dynamic Solutions", "createdAt": "2023-01-15", "updatedAt": "2023-02-28"}], "valid": true}
+{"id": "Github_easy/test/o33784", "instance": [{"speaker": "Alice", "line": "Hello, how are you?"}, {"speaker": "Bob", "line": "I'm doing well, thank you!"}], "valid": true}
+{"id": "Github_easy/test/o2460", "instance": {"streetAddress": "123 Main St", "streetAddress2": "Apt 4B", "city": "Springfield", "county": "Springfield County", "stateProvince": "IL", "postalCode": "62701"}, "valid": true}
+{"id": "Github_easy/test/o30452", "instance": {"builtin": "MODIFIABLE", "feature": "LB", "type": "User defined", "value": "test-value", "variable": "test-var"}, "valid": false}
+{"id": "Github_easy/test/o53035", "instance": {"image": "{\"filename\": \"test.jpg\"}"}, "valid": false}
+{"id": "Github_easy/test/o30614", "instance": {"channelflags": 0, "channelip": "192.168.1.1", "channelnatip": "10.0.0.1", "channelnatport": 8080, "channelport": 443, "channelprotocol": "TCP", "channeltimeout": 30, "sessionid": "session-12345"}, "valid": true}
+{"id": "Github_easy/test/o46220", "instance": [{"key": "example", "value": {"expression_type": "stage-output-selector"}}], "valid": true}
+{"id": "Github_easy/test/o85906", "instance": {"dropcap": "letter"}, "valid": true}
+{"id": "Github_easy/test/o69520", "instance": {"person": {"first_name": "John", "last_name": "Doe"}}, "valid": true}
+{"id": "Github_easy/test/o43322", "instance": {"name": "example", "number": 42, "stuff": ["apple", "banana"], "url": "https://example.com"}, "valid": true}
+{"id": "Github_easy/test/o43277", "instance": {"PreviousTotalXP": 100, "GameplayXP": 25, "ChallengesXP": 15, "UpdatedTotalXP": 140, "CompletedSpartanRanks": [{"Id": "Bronze", "PacksAwarded": 1}, {"Id": "Silver", "PacksAwarded": 2}]}, "valid": true}
+{"id": "Github_easy/test/o43249", "instance": {"null": "{\"Id\": 1, \"Type\": null, \"Identity\": \"example1\"}", "ContentItemTypeC": "{\"Id\": 1, \"Type\": \"someType\", \"Identity\": \"someIdentity\"}"}, "valid": false}
+{"id": "Github_easy/test/o90404", "instance": {"key": "key", "value": "value", "effect": "NoSchedule"}, "valid": true}
+{"id": "Github_easy/test/o36399", "instance": {"name": "John", "user": "{\"name\": \"John\", \"email\": \"john@example.com\"}", "email": "john@example.com"}, "valid": false}
+{"id": "Github_easy/test/o78064", "instance": {"title": "Test Instance", "description": "A test instance demonstrating the schema", "authors": [{"name": "John Doe", "email": "john@example.com"}], "license": "MIT"}, "valid": true}
+{"id": "Github_easy/test/o50674", "instance": {"type": "counter"}, "valid": true}
+{"id": "Github_easy/test/o25169", "instance": {"bar": "0", "baz": 0}, "valid": false}
+{"id": "Github_easy/test/o5172", "instance": {"result": 0}, "valid": true}
+{"id": "Github_easy/test/o29042", "instance": {}, "valid": true}
+{"id": "Github_easy/test/o43250", "instance": {"null": "{\"Id\": 42, \"Type\": null, \"Identity\": \"exampleIdentity\", \"Autoroute\": null}", "ContentItemTypeD": "{\"Id\": 100, \"Type\": \"exampleType\", \"Identity\": \"exampleIdentity2\", \"Autoroute\": \"exampleAutoroute\"}"}, "valid": false}
+{"id": "Github_easy/test/o44130", "instance": {"value": 1, "unit": "meter"}, "valid": true}
+{"id": "Github_easy/test/o91027", "instance": {"$schema": "http://json-schema.org/draft-07/schema#", "user_id": 12345, "github_id": 67890, "email": "user@example.com"}, "valid": true}
+{"id": "Github_easy/test/o72175", "instance": {"createTimestamp": "2025-01-01T00:00:00Z", "projectIteration": 1, "projectStep": 1, "snapshotRootPath": "/tmp/snapshot", "stackResolutionX": 1920, "stackResolutionY": 1080, "stackResolutionZ": 1, "versionNotes": "initial version"}, "valid": true}
+{"id": "Github_easy/test/o35768", "instance": {"id": "abc123", "name": "my-docker-image", "author": "John Doe"}, "valid": true}
+{"id": "Github_easy/test/o35775", "instance": {"id": "charm-interface-123", "name": "example-charm-interface"}, "valid": true}
+{"id": "Github_easy/test/o83708", "instance": [{"address": "192.168.1.1", "port": 8080}, {"address": "10.0.0.1", "port": 443}], "valid": true}
+{"id": "Github_easy/test/o71312", "instance": {"devices": ["laptop", "server", "sensor", "mobile"]}, "valid": true}
+{"id": "Glaiveai2K/test/schedule_meeting_edf5fbca", "instance": {"title": "Team Sync Meeting", "participants": ["alice@example.com", "bob@example.com", "charlie@example.com"], "start_time": "2024-01-15T10:00:00Z", "end_time": "2024-01-15T11:00:00Z"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_cae07f36", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/analyze_social_media_sentiment_b20b116b", "instance": {"topic": "technology", "start_date": "2024-01-01", "end_date": "2024-12-31"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_discounted_total_8ebaa9f0", "instance": {"items": [{"name": "widget", "price": 100, "discount": 10}]}, "valid": true}
+{"id": "Glaiveai2K/test/generate_password_a8f9d8c6", "instance": {"length": 12, "uppercase_letters": true, "lowercase_letters": true, "numbers": true, "special_characters": true}, "valid": true}
+{"id": "Glaiveai2K/test/generate_random_password_def83a6c", "instance": {"length": 12, "include_lowercase": true, "include_numbers": true, "include_special_characters": true, "include_uppercase": true}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_3a71b75d", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_b9dfbe4c", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/search_jobs_3eee6557", "instance": {"keywords": ["software", "engineer"], "location": "San Francisco", "salary_range": {"minimum": 100000, "maximum": 200000}}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_c6dd12c9", "instance": {"customer_name": "Acme Corp", "items": [{"name": "Widget", "price": 9.99, "quantity": 10}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_cbf811fb", "instance": {"shape": "rectangle", "dimensions": {"length": 5, "width": 3}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_shipping_cost_77ad8fa1", "instance": {"destination": "warehouse", "dimensions": {"height": 10, "length": 20, "width": 15}, "weight": 5.5}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_cdde5279", "instance": {"shape": "circle", "radius": 5}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_c04d2e21", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_fbf02501", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_f323cda7", "instance": {"customer_name": "Acme Corp", "items": [{"description": "Widget", "price": 9.99, "quantity": 5}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_3a8a9f78", "instance": {"shape": "circle", "dimensions": {"radius": 5, "length": 1, "width": 1, "base": 1, "height": 1}}, "valid": false}
+{"id": "Glaiveai2K/test/calculate_discounted_price_6eb0a6c0", "instance": {"original_price": 100, "discounts": [{"percentage": 0.15, "description": "Spring discount"}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_423b749e", "instance": {"shape": "rectangle", "dimensions": {"length": 5, "width": 3}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_9f489ec5", "instance": {"shape": "circle", "dimensions": {"radius": 5, "length": 10, "width": 8, "height": 6}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_20f856ec", "instance": {"customer_name": "Acme Corp", "items": [{"name": "Widget", "price": 9.99, "quantity": 5}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_discounted_price_04d59cce", "instance": {"discounts": [{"expiry_date": "2024-12-31", "percentage": 20}], "original_price": 100}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_731fed23", "instance": {"customer_name": "Alice Johnson", "customer_email": "alice@example.com", "items": [{"item_name": "Widget", "item_price": 29.99, "quantity": 3}]}, "valid": true}
+{"id": "Glaiveai2K/test/search_hotels_499b6dc9", "instance": {"location": "New York", "check_in_date": "2024-01-15", "check_out_date": "2024-01-20", "amenities": ["wifi", "pool"]}, "valid": true}
+{"id": "Glaiveai2K/test/search_news_3dff8ec5", "instance": {"date_range": {"start_date": "2024-01-01", "end_date": "2024-12-31"}, "keywords": ["test"]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_fc59ddf9", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_age_difference_deb6496e", "instance": {"person1": {"name": "Alice Johnson", "birthdate": "1990-05-15"}, "person2": {"name": "Bob Smith", "birthdate": "1988-11-20"}}, "valid": true}
+{"id": "Glaiveai2K/test/search_hotels_d2c27c8f", "instance": {"location": "New York", "check_in_date": "2024-05-15", "check_out_date": "2024-05-20", "number_of_guests": 2}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_2f87dce1", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_29d1f29d", "instance": {"customer_name": "Acme Corp", "total_amount": 150, "items": [{"product_name": "Widget", "quantity": 5, "price": 30}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_f5284246", "instance": {"shape": "triangle", "dimensions": {"base": 3, "height": 4, "length": 5, "radius": 2, "width": 6}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_939a2e83", "instance": {"customer_details": {"name": "John Doe", "address": "123 Main St, Anytown, USA"}, "products": ["Product A", "Product B"], "total_amount": 150.5}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_volume_3ab76764", "instance": {"shape": "sphere", "radius": 5}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_carbon_footprint_fc08259b", "instance": {"distance": 100, "fuel_efficiency": 10, "passenger_count": 4, "vehicle_type": "car"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_57a2de86", "instance": {"shape": "circle", "circle": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_092f0b0f", "instance": {"shape": "circle", "dimensions": {"base": 10, "height": 10, "radius": 5, "side_length": 10}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_3fc4cc19", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/find_nearest_hotels_90112305", "instance": {"location": "New York City", "radius": 10, "price_range": {"min_price": 50, "max_price": 200}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_033607ff", "instance": {"shape": "circle", "radius": 5}, "valid": true}
+{"id": "Glaiveai2K/test/search_news_9794a1ea", "instance": {"keywords": ["example", "test"]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_12486ef8", "instance": {"shape": "triangle", "dimensions": {"base": 3, "height": 4, "radius": 5, "side": 6}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_tax_07b872b9", "instance": {"income": 50000, "tax_brackets": [{"range": [0, 10000], "rate": 0.1}, {"range": [10001, 50000], "rate": 0.2}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_bdc90cb9", "instance": {"shape": "circle", "dimensions": {"base": 1, "height": 1, "radius": 5, "side": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_f2309707", "instance": {"shape": "circle", "dimensions": {"radius": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_22566a70", "instance": {"shape": "circle", "dimensions": {"length": 5, "width": 3, "radius": 2}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_8c27febb", "instance": {"shape": "circle", "dimensions": {"length": 10, "width": 10, "radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_calendar_event_ede388c2", "instance": {"event_title": "Conference", "event_date": "2024-06-15", "event_time": "09:00:00", "event_location": "Convention Center"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_27e66448", "instance": {"shape": "circle", "dimensions": {"base": 10, "height": 10, "radius": 5, "side": 10}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_c137ba06", "instance": {"shape": "circle", "dimensions": {"length": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_8fad02fc", "instance": {"customer_name": "Alice", "items": [{"name": "Widget", "price": 9.99, "quantity": 5}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_carbon_footprint_b1ffc587", "instance": {"distance": 100, "electricity_usage": 50, "transportation": "car", "waste_production": 10}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_8657f401", "instance": {"shape": "triangle", "dimensions": {"base": 3, "height": 4, "radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/create_calendar_event_92339e46", "instance": {"event_name": "Tech Conference", "start_time": "2024-01-15T09:00:00", "end_time": "2024-01-15T17:00:00", "location": "Convention Center", "attendees": ["Alice", "Bob", "Charlie"]}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_fddbd043", "instance": {"customer_details": {"name": "Alice Smith", "address": "456 Oak Avenue"}, "itemized_charges": [{"item": "Widget A", "price": 15.5, "quantity": 3}, {"item": "Gadget B", "price": 25.0, "quantity": 1}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_d167c8f4", "instance": {"shape": "rectangle", "dimensions": {"length": 10, "width": 5, "radius": 2}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_87442b5f", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_2f953bb0", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_distance_1d43e56b", "instance": {"start": {"latitude": 0, "longitude": 0}, "end": {"latitude": 0, "longitude": 0}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_distance_d833559f", "instance": {"latitude1": 0, "longitude1": 0, "latitude2": 0, "longitude2": 0}, "valid": true}
+{"id": "Glaiveai2K/test/create_calendar_event_60914aa2", "instance": {"title": "Team Meeting", "date": "2024-01-15", "start_time": "10:00", "end_time": "12:00", "location": "Conference Room A"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_84f273e3", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/search_news_6d8254b9", "instance": {"keywords": ["technology", "innovation"], "language": "en", "date_range": {"start_date": "2024-01-01", "end_date": "2024-12-31"}}, "valid": true}
+{"id": "Glaiveai2K/test/get_news_3a72e79a", "instance": {"country": "us", "category": "business", "language": "en", "pageSize": 10}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_68b64fa6", "instance": {"customer_name": "John Doe", "items": [{"name": "Widget", "price": 5.0, "quantity": 3}], "total_amount": 15}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_a0a4ae87", "instance": {"customer_name": "Acme Corp", "items": [{"item_name": "Widget", "price": 9.99, "quantity": 5}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_652bb90d", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_244b40a4", "instance": {"customer_name": "Acme Corp", "items": [{"name": "Widget", "price": 9.99, "quantity": 5}], "total_amount": 49.95}, "valid": true}
+{"id": "Glaiveai2K/test/track_calories_d9be8839", "instance": {"calories_per_item": {"apple": 95, "banana": 105, "orange": 87}, "food_items": ["apple", "banana"]}, "valid": true}
+{"id": "Glaiveai2K/test/generate_password_dc7141c8", "instance": {"length": 16, "include_numbers": true, "include_special_characters": true, "include_uppercase": true}, "valid": true}
+{"id": "Glaiveai2K/test/search_jobs_6f74b972", "instance": {"location": "San Francisco"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_1b27a423", "instance": {"shape": "sphere", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_discounted_price_f6d5b62c", "instance": {"base_price": 100, "discounts": [{"type": "percentage", "value": 10}, {"type": "fixed", "value": 5}], "tax_rate": 0.07}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_shipping_cost_78ced79b", "instance": {"destination": "123 Main Street, Anytown", "origin": "456 Oak Avenue, Somewhere", "package_details": {"dimensions": {"height": 5.5, "length": 12.0, "width": 8.0}, "weight": 3.2}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_fe414505", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_d3fc7d7f", "instance": {"shape": "rectangle", "dimensions": {"base": 5, "height": 10, "length": 8, "radius": 3, "width": 6}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_49dca68c", "instance": {"shape": "circle", "dimensions": {"base": 0, "height": 0, "length": 5, "width": 3, "radius": 2}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_ed2e4854", "instance": {"items": [{"name": "Widget", "quantity": 10, "price": 9.99}], "billing_address": "123 Main St, Anytown, USA", "due_date": "2024-12-31"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_3179770c", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/search_hotels_7d83ff70", "instance": {"location": "New York", "check_in_date": "2024-03-15", "check_out_date": "2024-03-20", "price_range": {"min_price": 100, "max_price": 300}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_tax_5bb5302b", "instance": {"income": 75000, "tax_brackets": [{"range": [0, 10000], "rate": 0.1}, {"range": [10000, 50000], "rate": 0.2}, {"range": [50000, 75000], "rate": 0.3}]}, "valid": true}
+{"id": "Glaiveai2K/test/schedule_meeting_227bdb7c", "instance": {"meeting_title": "Team Sync", "meeting_time": "2025-01-15T10:00:00Z", "participants": ["Alice", "Bob", "Charlie"]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_0ff86767", "instance": {"shape": "rectangle", "dimensions": {"base": 5, "height": 10, "length": 8, "radius": 3, "width": 4}}, "valid": true}
+{"id": "Glaiveai2K/test/create_calendar_event_7a93de0e", "instance": {"title": "Tech Conference 2024", "start_date": "2024-10-15 09:00", "end_date": "2024-10-15 17:00", "location": "San Francisco, CA"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_distance_97630804", "instance": {"latitude1": 0, "longitude1": 0, "latitude2": 0, "longitude2": 0}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_002918bf", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_2bb90dee", "instance": {"customer": "Acme Corp", "items": [{"name": "Widget", "price": 9.99, "quantity": 5}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_discounted_price_92fe3b6f", "instance": {"items": [{"name": "widget", "original_price": 100, "discount_percentage": 10}]}, "valid": true}
+{"id": "Glaiveai2K/test/schedule_meeting_f0f5f6a7", "instance": {"title": "Team Meeting", "date": "2024-01-15", "time": "10:00:00", "duration": 60, "attendees": ["alice@example.com", "bob@example.com"]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_69fb496d", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_97a6e4b3", "instance": {"shape": "rectangle", "dimensions": {"length": 5, "width": 3, "radius": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_mortgage_payment_1726da38", "instance": {"property_price": 300000, "down_payment": 60000, "interest_rate": 5, "mortgage_term": 30}, "valid": true}
+{"id": "Glaiveai2K/test/schedule_meeting_a16577b3", "instance": {"date": "2024-01-15", "participants": ["alice@example.com", "bob@example.com"], "time": "14:30:00", "title": "Team Meeting"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_327be38e", "instance": {"shape": "rectangle", "dimensions": {"length": 5, "width": 3, "radius": 0}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_c4be2be4", "instance": {"shape": "rectangle", "dimensions": {"base": 5, "height": 10, "length": 8, "radius": 0, "width": 6}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_da13baad", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_3eba668e", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_eccd2fd5", "instance": {"shape": "rectangle", "dimensions": {"base": 5, "height": 10, "length": 8, "radius": 3, "width": 4}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_aae451ec", "instance": {"customer_name": "Alice", "items": [{"name": "Widget", "price": 9.99, "quantity": 2}], "total_amount": 19.98}, "valid": true}
+{"id": "Glaiveai2K/test/create_calendar_event_49d5cf04", "instance": {"title": "Team Meeting", "start_time": "2024-01-15T09:00:00", "end_time": "2024-01-15T10:00:00", "location": "Building 1, Room 205", "description": "Weekly team sync meeting"}, "valid": true}
+{"id": "Glaiveai2K/test/find_nearest_gas_station_130299b1", "instance": {"fuel_type": "gasoline", "latitude": 0, "longitude": 0, "radius": 10}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_distance_68facfc3", "instance": {"latitude1": 0, "longitude1": 0, "latitude2": 1, "longitude2": 1}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_38196395", "instance": {"shape": "rectangle", "dimensions": {"base": 5, "height": 10}}, "valid": false}
+{"id": "Glaiveai2K/test/calculate_area_f3c5d1e7", "instance": {"shape": "Circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_cd0cc337", "instance": {"shape": "rectangle", "dimensions": {"base": 5, "height": 3, "length": 10, "radius": 2, "width": 4}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_ec3a8e8b", "instance": {"customer_name": "Acme Corp", "items": [{"description": "Widget", "quantity": 5, "price": 10.99}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_47f2eee4", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_f5e0f7db", "instance": {"...": "..."}, "valid": false}
+{"id": "Glaiveai2K/test/generate_invoice_a9c2b409", "instance": {"customer_name": "Acme Corp", "items": [{"description": "Widget", "quantity": 10, "unit_price": 5.99}]}, "valid": true}
+{"id": "Glaiveai2K/test/book_flight_67564629", "instance": {"origin": "JFK", "destination": "LAX", "departure_date": "2024-12-01", "return_date": "2024-12-15", "passengers": 2}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_e9dc4822", "instance": {"shape": "circle"}, "valid": true}
+{"id": "Glaiveai2K/test/search_jobs_80284a76", "instance": {"keywords": ["software", "engineer"], "location": "San Francisco, CA", "salary_range": {"min_salary": 100000, "max_salary": 200000}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_a3436f0f", "instance": {"customer_details": {"name": "John Doe", "email": "john.doe@example.com", "address": "456 Oak Avenue"}, "items": [{"name": "Laptop", "price": 999.99, "quantity": 1}], "tax_rate": 0.07}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_discounted_price_f9033093", "instance": {"base_price": 100, "discounts": [{"discount_code": "SAVE10", "discount_percentage": 10}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_77770f9c", "instance": {"shape": "triangle", "dimensions": {"base": 3, "height": 4, "radius": 5, "side": 6}}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_81c42de6", "instance": {"client_name": "Acme Corp", "amount_due": 1500.5, "due_date": "2024-12-31", "items": [{"name": "Service A", "quantity": 5, "price": 250}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_1589ca0a", "instance": {"shape": "circle", "radius": 5}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_80c58421", "instance": {"shape": "circle", "dimensions": {"base": 3, "height": 4, "length": 5, "radius": 2, "side": 6, "width": 7}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_password_0f36bc68", "instance": {"length": 16, "include_letters": true, "include_numbers": true, "include_special_characters": true}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_mortgage_payment_e133248d", "instance": {"loan_amount": 300000, "interest_rate": 5.5, "loan_term": 30, "down_payment": 60000, "property_tax": 3000, "home_insurance": 1500}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_835c31ab", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_volume_692ff0f7", "instance": {"shape": "box", "dimensions": {"length": 10, "width": 5, "height": 2}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_17564570", "instance": {"customer": {"name": "Alice Smith", "email": "alice.smith@example.com"}, "purchase_details": [{"item": "Laptop", "price": 999.99, "quantity": 1}], "tax_rate": 0.085}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_aa156f3c", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/schedule_meeting_abbf7075", "instance": {"start_time": "2024-01-15T10:00:00Z", "end_time": "2024-01-15T11:00:00Z", "location": "Conference Room A", "participants": ["alice@example.com", "bob@example.com"]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_shipping_cost_4b09e153", "instance": {"weight": 1, "length": 1, "width": 1, "height": 1}, "valid": true}
+{"id": "Glaiveai2K/test/search_news_a0139d0e", "instance": {"start_date": "2024-01-01", "end_date": "2024-12-31", "keywords": ["technology"], "source": "reuters"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_27dec4dc", "instance": {"shape": "rectangle", "dimensions": {"radius": 1, "base": 2, "height": 3, "length": 4, "width": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/search_product_27063d65", "instance": {"keywords": "software development"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_7a7eb9fa", "instance": {"shape": "circle", "radius": 5}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_d57af4c1", "instance": {"shape": "circle", "dimensions": {"length": 1, "width": 1, "radius": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_136fb2ed", "instance": {"shape": "triangle", "dimensions": {"radius": 5, "base": 4, "height": 6, "side": 3}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_06b6879e", "instance": {"shape": "circle", "radius": 5}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_8421d63b", "instance": {"shape": "triangle", "dimensions": {"base": 5, "height": 10, "radius": 3, "side_length": 4}}, "valid": true}
+{"id": "Glaiveai2K/test/search_jobs_7b9cb0e1", "instance": {"keywords": ["python", "tool"], "location": "Remote", "salary_range": {"min_salary": 50000, "max_salary": 100000}}, "valid": true}
+{"id": "Glaiveai2K/test/book_movie_tickets_d31f3dcf", "instance": {"movie_title": "Inception", "num_tickets": 2, "show_time": "2024-01-15T20:00:00Z", "theater_location": "New York"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_distance_896562ed", "instance": {"location1": {"latitude": 0, "longitude": 0}, "location2": {"latitude": 0, "longitude": 0}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_41116a93", "instance": {"customer_details": {"name": "John Doe", "email": "john.doe@example.com", "address": "123 Main St, Anytown, USA"}, "items": ["item1", "item2"], "total_amount": 99.99}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_1e31c738", "instance": {"customer_id": "cust_001", "items": [{"name": "Widget", "price": 9.99, "quantity": 5}]}, "valid": true}
+{"id": "Glaiveai2K/test/search_hotels_c8d642e8", "instance": {"location": "New York", "check-in_date": "2024-01-15", "check-out_date": "2024-01-20", "num_guests": 2}, "valid": true}
+{"id": "Glaiveai2K/test/find_hotels_916fde00", "instance": {"location": "New York City", "check_in_date": "2024-01-15", "check_out_date": "2024-01-20", "num_guests": 2}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_510ca849", "instance": {"shape": "circle"}, "valid": true}
+{"id": "Glaiveai2K/test/send_email_ce4f8f7a", "instance": {"recipient_email": "user@example.com", "subject": "Test Email", "body": "This is a test email body."}, "valid": true}
+{"id": "Glaiveai2K/test/book_hotel_8f40c25f", "instance": {"check_in_date": "2024-01-15", "check_out_date": "2024-01-20", "destination": "Paris", "number_of_guests": 2, "room_type": "standard"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_92ac029d", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": false}
+{"id": "Glaiveai2K/test/calculate_area_4c8e9fd1", "instance": {"shape": "circle", "dimensions": {"radius": 1}}, "valid": false}
+{"id": "Glaiveai2K/test/calculate_area_40fa2869", "instance": {"shape": "triangle", "dimensions": {"base": 5, "height": 10}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_daily_calorie_intake_ae8ae349", "instance": {"gender": "male", "age": 30, "weight": 70, "height": 175, "activity_level": "moderately active"}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_63f61448", "instance": {"customer_name": "Bob", "items": [{"name": "Widget A", "price": 5.0, "quantity": 3}, {"name": "Widget B", "price": 10.0, "quantity": 2}], "total_amount": 35}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_7d16b6f6", "instance": {"customer_name": "Acme Corp", "billing_address": "123 Main St, Anytown, USA", "items": [{"product_name": "Widget", "quantity": 5, "price": 9.99}]}, "valid": true}
+{"id": "Glaiveai2K/test/create_calendar_event_88ab71ff", "instance": {"title": "Team Meeting", "start_time": "2024-01-15T09:00:00Z", "end_time": "2024-01-15T10:00:00Z", "location": "Conference Room A"}, "valid": true}
+{"id": "Glaiveai2K/test/create_event_c6d94c63", "instance": {"title": "Team Meeting", "start_time": "09:00", "end_time": "10:00", "location": "Conference Room A", "attendees": ["alice@example.com", "bob@example.com"]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_aaae03ed", "instance": {"shape": "circle", "dimensions": {"radius": 5, "length": 1, "width": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_490569d7", "instance": {"shape": "circle"}, "valid": true}
+{"id": "Glaiveai2K/test/convert_temperature_cc92bc87", "instance": {"temperature": 100, "from_unit": "Celsius", "to_unit": "Fahrenheit"}, "valid": true}
+{"id": "Glaiveai2K/test/create_survey_62a4c941", "instance": {"title": "Quick Survey", "questions": [{"question": "What is your favorite color?", "options": ["Red", "Green", "Blue", "Other"]}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_ab215361", "instance": {"shape": "circle"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_c6cbc05e", "instance": {"shape": "rectangle", "dimensions": {"base": 5, "height": 10, "length": 8, "radius": 0, "width": 6}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_bef507ec", "instance": {"shape": "circle", "dimensions": {"radius": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_shipping_cost_7d829c6c", "instance": {"destination": "New York", "dimensions": {"height": 10.0, "length": 20.0, "width": 15.0}, "weight": 5}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_d62f99e4", "instance": {"customer_id": "CUST-001", "order_details": [{"product_id": "PROD-123", "quantity": 2, "price": 9.99}]}, "valid": true}
+{"id": "Glaiveai2K/test/search_products_f3bf4157", "instance": {"path": "/workspace/bench/README.md"}, "valid": false}
+{"id": "Glaiveai2K/test/generate_random_password_dd3a84c3", "instance": {"length": 12, "lowercase_letters": true, "uppercase_letters": true, "numbers": true, "special_characters": true}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_d2546e08", "instance": {"client_name": "Acme Corp", "items": [{"description": "Widget", "quantity": 10, "unit_price": 5.99}]}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_cc60fdf8", "instance": {"customer_name": "Acme Corp", "due_date": "2024-03-31", "items": [{"description": "Consulting services", "quantity": 10, "unit_price": 150.0}]}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_8ea90960", "instance": {"customer_name": "John Doe", "price": 9.99, "product_name": "Service", "quantity": 1}, "valid": true}
+{"id": "Glaiveai2K/test/generate_random_password_abb214be", "instance": {"length": 12, "include_lowercase": true, "include_uppercase": true, "include_numbers": true, "include_special_characters": true}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_c060526d", "instance": {"shape": "square", "measurements": {"base": 1, "height": 1, "radius": 1, "side": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_02317101", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/create_calendar_event_3ed323a0", "instance": {"title": "Team Meeting", "start_time": "2024-01-15T10:30:00Z", "end_time": "2024-01-15T11:30:00Z", "location": "Conference Room A", "attendees": []}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_1ca2f5a2", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_ac47ca69", "instance": {"shape": "circle", "dimensions": {"base": 1, "height": 1, "length": 1, "radius": 1, "width": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_7ace25a8", "instance": {"shape": "circle", "radius": 5}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_721ee045", "instance": {"order_details": {"customer_name": "Alice", "order_number": "ORD123", "items": [{"item_name": "Widget", "price": 9.99, "quantity": 2}]}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_dd1a09c9", "instance": {"shape": "rectangle", "dimensions": {"length": 10, "width": 5, "radius": 0}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_5c7d28ea", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_discounted_price_adc2e3bc", "instance": {"original_price": 50, "discounts": [{"code": "WELCOME10", "percentage": 10}]}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_5c603d84", "instance": {"customer_name": "Acme Corp", "items": [{"name": "Widget", "price": 9.99, "quantity": 5}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_380ef84d", "instance": {"shape": "square", "dimensions": {"length": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_3126230e", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/schedule_meeting_85e489bb", "instance": {"start_time": "2024-01-15T10:00:00", "end_time": "2024-01-15T11:00:00", "location": "Conference Room A", "participants": ["Alice", "Bob", "Charlie"]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_4e50f6e2", "instance": {"shape": "rectangle", "dimensions": {"base": 5, "height": 10, "length": 3, "width": 4}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_f97d510a", "instance": {"shape": "circle", "dimensions": {"radius": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_c887e181", "instance": {"customer_name": "John Doe", "items": [{"name": "Widget", "price": 9.99, "quantity": 5}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_7dcdd94e", "instance": {"shape": "rectangle", "dimensions": {"base": 5, "height": 10, "length": 8, "radius": 3, "side": 4, "width": 6}}, "valid": true}
+{"id": "Glaiveai2K/test/send_email_97b26761", "instance": {"to": "recipient@example.com", "subject": "Test Email", "message": "This is a test email message."}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_7851d622", "instance": {"shape": "circle", "dimensions": {"radius": 5, "length": 10, "width": 10, "base": 10, "height": 10}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_a05f1727", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_mortgage_payment_88199403", "instance": {"property_price": 300000, "down_payment": 60000, "interest_rate": 4.5, "mortgage_term": 30}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_d26e2d5f", "instance": {"shape": "circle", "radius": 5}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_rental_cost_6fa0b6ce", "instance": {"rent": 1000, "duration": 6}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_544de1a7", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_6d68167d", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/search_news_b7491119", "instance": {"keyword": "example"}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_d09ef3a2", "instance": {"customer_name": "Alice", "order_items": [{"product_name": "Widget", "quantity": 3, "price": 9.99}]}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_13e1ec6d", "instance": {"customer_name": "Alice", "items": [{"product": "Widget", "quantity": 5, "price": 9.99}]}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_b5272429", "instance": {"invoice_number": "INV001", "items": [{"description": "Widget", "quantity": 5, "unit_price": 9.99}], "tax_rate": 0.1}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_279aa90c", "instance": {"dimensions": {"radius": 5, "base": 3, "height": 4}, "shape": "triangle"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_distance_2d0b1e10", "instance": {"point1": {"latitude": 40.7128, "longitude": -74.006}, "point2": {"latitude": 34.0522, "longitude": -118.2437}}, "valid": true}
+{"id": "Glaiveai2K/test/track_calories_d61851c9", "instance": {"exercise_items": [{"name": "running", "calories_burned": 300}], "food_items": [{"name": "apple", "calories": 95}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_f5cd1d1d", "instance": {"shape": "circle", "dimensions": {"radius": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_970038b5", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_b6602d83", "instance": {"shape_type": "rectangle", "dimensions": {"base": 5, "height": 10, "length": 8, "width": 4}}, "valid": true}
+{"id": "Glaiveai2K/test/search_news_dc3048f7", "instance": {"category": "business", "country": "US", "keywords": ["technology"], "language": "en"}, "valid": true}
+{"id": "Glaiveai2K/test/search_hotels_174e5c12", "instance": {"destination": "Paris", "check_in_date": "2024-06-15", "check_out_date": "2024-06-20", "price_range": "$$"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_8cdcc04b", "instance": {"shape": "cylinder", "dimensions": {"base": 4, "height": 5, "radius": 2}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_26210300", "instance": {"customer_name": "Test Customer", "items": [{"product_name": "Product A", "quantity": 3, "price": 19.99}], "tax_rate": 8.5}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_eb8b2f8d", "instance": {"shape": "circle", "dimensions": {"base": 1, "height": 1, "length": 1, "radius": 5, "width": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_route_distance_fe15b2f9", "instance": {"source": {"latitude": 0, "longitude": 0}, "destination": {"latitude": 10, "longitude": 20}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_shipping_cost_f58bc704", "instance": {"destination": "warehouse", "dimensions": {"height": 10, "length": 20, "width": 5}, "weight": 2.5}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_5847a410", "instance": {"shape": "circle", "dimensions": {"length": 1, "width": 1, "radius": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_5423b949", "instance": {"customer_name": "Acme Corp", "items": [{"product_name": "Widget", "quantity": 10, "price": 5.99}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_shipping_cost_029282d9", "instance": {"destination": "warehouse", "dimensions": {"length": 10, "width": 5, "height": 3}, "weight": 2.5}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_15695e22", "instance": {"items": [{"name": "widget", "price": 9.99, "quantity": 5}], "tax_rate": 8.5}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_2962bea8", "instance": {"client_name": "Acme Corp", "invoice_items": [{"description": "Service", "quantity": 1, "unit_price": 100.0}]}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_b00da57a", "instance": {"customer": "Alice", "items": [{"name": "Widget", "price": 10.5, "quantity": 3}]}, "valid": true}
+{"id": "Glaiveai2K/test/create_event_3d05f153", "instance": {"event_title": "Team Meeting", "start_time": "2024-01-15T09:00:00Z", "end_time": "2024-01-15T10:00:00Z"}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_feb3f214", "instance": {"customer_name": "Acme Corp", "items": [{"name": "Widget", "price": 9.99, "quantity": 10}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_distance_3ab416d8", "instance": {"start_latitude": 0, "start_longitude": 0, "end_latitude": 0, "end_longitude": 0}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_80aa1035", "instance": {"product_name": "Premium Service", "quantity": 3, "price": 49.99, "tax_rate": 7.25}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_110f7a89", "instance": {"customer_name": "Alice Smith", "billing_address": "123 Main St, Anytown, USA", "items": [{"description": "Widget", "price": 9.99, "quantity": 2}]}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_c89e226a", "instance": {"customer_name": "Acme Corp", "invoice_items": [{"item_name": "Widget", "price": 9.99, "quantity": 5}]}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_cfbcf237", "instance": {"client_name": "test_client", "items": [{"description": "Widget", "price": 9.99, "quantity": 5}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_01d19dbe", "instance": {"shape": "circle", "dimensions": {"radius": 5, "length": 0, "width": 0}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_a8ef3b57", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_88ee549f", "instance": {"shape": "circle", "dimensions": {"width": 10, "height": 10, "radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_9aa1c6fc", "instance": {"shape": "circle", "dimensions": {"radius": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/search_jobs_0d02eb50", "instance": {"keywords": ["python", "developer"], "location": "New York", "salary_range": {"min": 80000, "max": 150000}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_distance_d604f1e5", "instance": {"latitude_1": 0, "latitude_2": 0, "longitude_1": 0, "longitude_2": 0}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_716ca39a", "instance": {"customer_details": {"name": "John Doe", "email": "john.doe@example.com"}, "products": [{"name": "Widget", "price": 9.99, "quantity": 5}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_c6ab836b", "instance": {"shape": "circle", "dimensions": {"radius": 5, "length": 10}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_93241e5b", "instance": {"shape": "circle", "radius": 5}, "valid": true}
+{"id": "Glaiveai2K/test/create_playlist_d5dba9ae", "instance": {"playlist_name": "Chill Vibes", "songs": [{"title": "Blinding Lights", "artist": "The Weeknd", "genre": "Pop"}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_30182f13", "instance": {"shape": "rectangle", "dimensions": {"length": 10, "width": 5, "radius": 0, "base": 0, "height": 0}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_02854ed2", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_69d66e10", "instance": {"shape": "circle", "radius": 5}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_c245c9ab", "instance": {"customer_name": "Alice", "item": "Widget", "price": 9.99, "quantity": 3, "tax": 0.07}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_59ae297a", "instance": {"customer_name": "Alice", "items": [{"product": "Widget", "quantity": 5, "price": 9.99}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_ff08df1b", "instance": {"shape": "circle", "dimensions": {"base": 3, "height": 4, "length": 5, "radius": 2, "width": 6}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_f314bbd4", "instance": {"shape": "circle", "measurements": {"base": 3, "height": 4, "length": 5, "radius": 2, "width": 6}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_distance_51b4a417", "instance": {"point1": {"x": 0, "y": 0}, "point2": {"x": 0, "y": 0}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_3d71020d", "instance": {"shape": "rectangle", "dimensions": {"base": 5, "height": 3, "length": 4, "width": 2}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_a9c7d254", "instance": {"order_details": {"customer_name": "Alice Smith", "order_items": [{"item_name": "Widget", "price": 9.99, "quantity": 3}]}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_9b3bdfbb", "instance": {"customer_name": "Acme Corp", "invoice_items": [{"item_name": "Widget", "price": 10.5, "quantity": 3}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_31de8216", "instance": {"shape": "rectangle", "dimensions": {"base": 10, "height": 5, "length": 10, "width": 5, "radius": 2}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_a8bec8b0", "instance": {"shape": "circle"}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_9a7aaa7d", "instance": {"customer_name": "Acme Corp", "billing_address": "123 Main St, Anytown, USA", "items": [{"description": "Widget", "price": 9.99, "quantity": 5}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_distance_e01bd87c", "instance": {"start_latitude": 0, "start_longitude": 0, "end_latitude": 0, "end_longitude": 0}, "valid": true}
+{"id": "Glaiveai2K/test/book_flight_c933065e", "instance": {"origin": "JFK", "destination": "LAX", "departure_date": "2024-03-15", "passengers": 2}, "valid": true}
+{"id": "Glaiveai2K/test/search_images_aaa46b56", "instance": {"color": "color", "keywords": [], "license": "public", "size": "medium"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_62155cde", "instance": {"shape": "rectangle", "dimensions": {"radius": 5, "length": 10, "width": 4, "height": 3}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_90fe8c8d", "instance": {"transaction_details": {"transaction_id": "txn-001", "amount": 150.75, "customer_name": "Alice Johnson", "items": ["widget", "gadget", "doohickey"]}}, "valid": true}
+{"id": "Glaiveai2K/test/search_jobs_f4ae67e9", "instance": {"keywords": ["software"]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_c2bd214d", "instance": {"shape": "triangle", "measurements": {"base": 3, "height": 4, "radius": 5, "side": 6}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_distance_7df25b4a", "instance": {"point1": {"x": 0, "y": 0}, "point2": {"x": 0, "y": 0}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_random_password_94008584", "instance": {"length": 16, "include_lowercase": true, "include_numbers": true, "include_symbols": true, "include_uppercase": true}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_body_fat_percentage_b191ff41", "instance": {"height": 170, "weight": 65, "waist_circumference": 78, "hip_circumference": 95}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_530623ee", "instance": {"customer_name": "Acme Corp", "items": [{"name": "Widget", "price": 9.99, "quantity": 5}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_5d8ce5d5", "instance": {"shape": "rectangle", "dimensions": {"length": 5, "width": 3}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_shipping_cost_73bc55c2", "instance": {"dimensions": {"length": 10, "width": 5, "height": 3}, "weight": 2}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_70d1862a", "instance": {"customer": "Acme Corp", "items": [{"name": "Widget", "price": 9.99, "quantity": 5}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_shipping_cost_61565378", "instance": {"dimensions": {"length": 10, "width": 5, "height": 2}, "weight": 3}, "valid": true}
+{"id": "Glaiveai2K/test/search_news_b53cc6ae", "instance": {"query": "technology"}, "valid": true}
+{"id": "Glaiveai2K/test/schedule_meeting_f2f6068a", "instance": {"title": "Team Sync Meeting", "start_time": "2024-01-15T10:00:00Z", "end_time": "2024-01-15T11:00:00Z", "attendees": ["Alice", "Bob", "Charlie"]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_3f8ef375", "instance": {"shape": "rectangle", "dimensions": {"length": 10, "width": 5, "radius": 0, "base": 5, "height": 3}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_c42f3b33", "instance": {"shape": "circle", "radius": 5}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_ba0d2f8d", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_3c3e89cd", "instance": {"customer_name": "Acme Corp", "items": [{"description": "Widget", "price": 10.5, "quantity": 5}, {"description": "Gadget", "price": 20.0, "quantity": 3}]}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_b81e92ab", "instance": {"customer_details": {"name": "John Doe", "address": "123 Main St"}, "items": [{"product": "Widget", "quantity": 5, "price": 9.99}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_0286984a", "instance": {"shape": "rectangle", "dimensions": {"base": 5, "height": 10, "length": 8, "radius": 3, "width": 4}}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_8605e214", "instance": {"items": [{"name": "Widget", "price": 10.5, "quantity": 3}], "tax_rate": 8.25}, "valid": true}
+{"id": "Glaiveai2K/test/schedule_meeting_d7c6d780", "instance": {"title": "Team Meeting", "start_time": "2024-01-15T10:00:00Z", "end_time": "2024-01-15T11:00:00Z", "participants": ["alice@example.com", "bob@example.com"]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_3982f719", "instance": {"shape": "rectangle", "dimensions": {"length": 5, "width": 3}}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_f657de16", "instance": {"client_name": "example_client", "items": [{"name": "widget", "price": 9.99, "quantity": 5}]}, "valid": true}
+{"id": "Glaiveai2K/test/create_resume_3dc11395", "instance": {"name": "Alice Johnson", "education": [{"school": "Stanford University", "degree": "Master of Science", "year": 2019}], "experience": [{"company": "TechCorp", "position": "Software Engineer", "duration": "3 years"}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_da838e6b", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_939a796c", "instance": {"shape": "triangle", "dimensions": {"base": 3, "height": 4, "radius": 5, "side": 6}}, "valid": true}
+{"id": "Glaiveai2K/test/search_news_e565f0af", "instance": {"keywords": ["technology", "innovation", "business"], "language": "en"}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_7aeb21da", "instance": {"customer_name": "Acme Corp", "items": [{"name": "Widget", "price": 9.99, "quantity": 5}]}, "valid": true}
+{"id": "Glaiveai2K/test/search_hotels_e68aed25", "instance": {"query": "hotel", "path": "."}, "valid": false}
+{"id": "Glaiveai2K/test/calculate_area_e7c0d888", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_bf2487f2", "instance": {"customer_name": "Alice Smith", "customer_email": "alice.smith@example.com", "items": [{"name": "Widget", "price": 9.99, "quantity": 5}]}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_cda7de78", "instance": {"customer_name": "Acme Corp", "product_name": "Widget", "quantity": 5, "price": 9.99, "tax_rate": 0.08}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_678b903a", "instance": {"client_name": "Acme Corp", "items": [{"name": "Widget", "price": 10.5, "quantity": 3}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_26c9d055", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_8978b303", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_95c5c550", "instance": {"shape": "triangle", "dimensions": {"base": 3, "height": 4, "length": 5, "width": 6, "radius": 2}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_2138db6b", "instance": {"customer_name": "John Doe", "order_total": 99.99, "items": [{"name": "Widget", "price": 25.5, "quantity": 2}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_4c0d9a83", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_4966fc8a", "instance": {"shape": "rectangle", "dimensions": {"length": 10, "width": 5, "radius": 3}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_f9afae07", "instance": {"shape": "triangle", "dimensions": {"base": 3, "height": 4, "radius": 5, "side": 6}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_mortgage_db09d564", "instance": {"loan_amount": 250000, "interest_rate": 3.5, "loan_term": 30, "down_payment": 50000, "property_tax": 3000}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_20a9a6ad", "instance": {"shape": "circle", "dimensions": {"length": 5, "width": 5, "radius": 2.5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_discounted_price_9c048268", "instance": {"original_price": 100, "discounts": [{"type": "percentage", "value": 10}]}, "valid": true}
+{"id": "Glaiveai2K/test/schedule_meeting_c300e0b7", "instance": {"title": "Team Sync", "participants": ["alice@example.com", "bob@example.com"], "start_time": "2025-01-15T10:00:00Z", "end_time": "2025-01-15T11:00:00Z"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_9fff5e08", "instance": {"shape": "circle", "dimensions": {"base": 0, "height": 0, "length": 0, "radius": 5, "width": 0}}, "valid": true}
+{"id": "Glaiveai2K/test/find_hotel_cd6e97f8", "instance": {"check_in_date": "2024-05-15", "check_out_date": "2024-05-20", "location": "New York", "price_range": {"min": 100, "max": 300}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_gpa_50820a74", "instance": {"grades": [{"course": "Mathematics 101", "credit": 3, "grade": "A"}]}, "valid": true}
+{"id": "Glaiveai2K/test/search_jobs_563b709c", "instance": {"keywords": "engineer", "location": "San Francisco", "salary_range": {"min": 100000, "max": 200000}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_65aa9269", "instance": {"customer_details": {"name": "Alice Johnson", "email": "alice.johnson@example.com"}, "service_name": "Premium Support", "service_price": 199.99}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_2cd15688", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_213ed561", "instance": {"customer_name": "Test Customer", "items": [{"description": "Sample item", "price": 1.0, "quantity": 1}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_219b3906", "instance": {"shape": "rectangle", "dimensions": {"length": 10, "width": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_86e1ccc1", "instance": {"shape": "rectangle", "dimensions": {"length": 10, "width": 5, "radius": 0}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_887e8cfa", "instance": {"shape": "cylinder", "dimensions": {"length": 10, "radius": 3, "width": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_76c8fc4e", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/find_hotels_5299edca", "instance": {"location": "New York", "check_in_date": "2024-01-15", "check_out_date": "2024-01-20", "guests": 2}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_00ff2c76", "instance": {"shape": "circle", "dimensions": {"base": 0, "height": 0, "length": 0, "radius": 5, "width": 0}}, "valid": true}
+{"id": "Glaiveai2K/test/create_calendar_event_ede3b10f", "instance": {"title": "Sample Event", "start_time": "2024-01-15T09:00:00Z", "end_time": "2024-01-15T17:00:00Z", "location": "Conference Room A"}, "valid": true}
+{"id": "Glaiveai2K/test/create_calendar_event_a356bc91", "instance": {"event_title": "Sample Event", "event_date": "2024-01-15", "event_time": "02:30 PM", "event_location": "Conference Room A"}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_c57328a1", "instance": {"customer_name": "Alice", "order_total": 19.98, "items": [{"name": "Widget", "price": 9.99, "quantity": 2}]}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_536dcba2", "instance": {"customer_name": "Acme Corp", "amount": 150, "items": [{"name": "Widget", "quantity": 5, "price": 25}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_bf4efb53", "instance": {"shape": "square", "dimensions": {"base": 5, "height": 5, "radius": 0, "side": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_distance_acab119b", "instance": {"start": {"latitude": 37.7749, "longitude": -122.4194}, "end": {"latitude": 34.0522, "longitude": -118.2437}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_d00d5a51", "instance": {"shape": "circle", "dimensions": {"length": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_rental_income_bce2d46e", "instance": {"property_details": {"location": "New York", "bedrooms": 2, "rent_per_month": 2500}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_85a67a7e", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_shipping_cost_5a0cd546", "instance": {"dimensions": {"length": 10, "width": 5, "height": 3}, "weight": 2.5}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_2bc7fdb4", "instance": {"shape": "square", "dimensions": {"side_length": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_67d34e05", "instance": {"shape": "triangle", "dimensions": {"base": 3, "height": 4, "radius": 5, "side_length": 6}}, "valid": true}
+{"id": "Glaiveai2K/test/search_restaurants_ef675516", "instance": {"cuisine": "Italian", "location": "New York", "price_range": {"min": 10, "max": 50}}, "valid": true}
+{"id": "Glaiveai2K/test/book_flight_05dcf13f", "instance": {"origin": "JFK", "destination": "LAX", "departure_date": "2024-06-15", "passengers": 2, "return_date": "2024-06-22"}, "valid": true}
+{"id": "Glaiveai2K/test/search_news_92d1d105", "instance": {"date_range": {"start_date": "2024-01-01", "end_date": "2024-12-31"}, "keywords": ["technology", "innovation"], "source": "example_source"}, "valid": true}
+{"id": "Glaiveai2K/test/search_hotels_2cfc92a2", "instance": {"location": "New York", "check_in_date": "2024-06-15", "check_out_date": "2024-06-20", "num_guests": 2, "num_rooms": 1}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_5ae8be73", "instance": {"customer": {"name": "Alice Smith", "email": "alice.smith@example.com"}, "items": [{"name": "Widget", "price": 9.99, "quantity": 2}]}, "valid": true}
+{"id": "Glaiveai2K/test/find_nearby_places_742d9e5e", "instance": {"latitude": 0, "longitude": 0, "radius": 100}, "valid": true}
+{"id": "Glaiveai2K/test/search_news_eceea94e", "instance": {"date_range": {"start_date": "2024-01-01", "end_date": "2024-12-31"}, "keywords": ["technology", "science", "health"]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_e8be8b68", "instance": {"shape": "triangle", "dimensions": {"base": 5, "height": 10, "radius": 3, "side": 4}}, "valid": true}
+{"id": "Glaiveai2K/test/book_flight_d310c236", "instance": {"destination": "New York", "departure_date": "2025-06-15", "passengers": 2, "return_date": "2025-06-20"}, "valid": true}
+{"id": "Glaiveai2K/test/generate_random_password_4f3a045d", "instance": {"length": 12, "use_lowercase": true, "use_uppercase": true, "use_numbers": true, "use_special_characters": true}, "valid": true}
+{"id": "Glaiveai2K/test/find_restaurants_ca892923", "instance": {"location": "New York City", "cuisine": "Italian", "price_range": "$$", "rating": 4.5}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_7853676d", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/find_hotels_5e748096", "instance": {"location": "New York", "check_in_date": "2024-06-01", "check_out_date": "2024-06-05", "budget": 200}, "valid": true}
+{"id": "Glaiveai2K/test/generate_random_password_with_constraints_4bddedda", "instance": {"length": 12, "lowercase_letters": true, "numbers": true, "symbols": true, "uppercase_letters": true}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_06e98ab6", "instance": {"shape": "cylinder", "dimensions": {"length": 5, "width": 3, "radius": 2}}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_c6c3fbd8", "instance": {"client_name": "TestClient", "items": [{"description": "Sample item", "quantity": 5, "unit_price": 10.99}]}, "valid": true}
+{"id": "Glaiveai2K/test/create_calendar_event_a287ef57", "instance": {"event_title": "Sample Event", "start_time": "2024-06-15 10:00", "end_time": "2024-06-15 18:00", "location": "Sample Location"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_036f769a", "instance": {"shape": "circle", "dimensions": {"base": 0, "height": 0, "length": 0, "radius": 5, "width": 0}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_random_password_2f4ccac6", "instance": {"query": "password length", "path": "."}, "valid": false}
+{"id": "Glaiveai2K/test/calculate_area_a8de2aa7", "instance": {"shape": "rectangle", "dimensions": {"base": 3, "height": 4, "length": 5, "radius": 2, "width": 6}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_random_password_5e5dcf71", "instance": {"length": 12}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_ba94e895", "instance": {"shape": "rectangle", "dimensions": {"base": 5, "height": 3, "length": 10, "radius": 1, "width": 4}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_7d26bb35", "instance": {"customer_name": "Acme Corp", "items": [{"name": "Widget", "quantity": 5, "price": 9.99}]}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_9a37c78e", "instance": {"client_name": "test_client", "items": [{"description": "widget", "price": 10.5, "quantity": 5}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_30108955", "instance": {"shape": "circle", "dimensions": {"radius": 5, "length": 10, "width": 10}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_756865b5", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_ad439bec", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_eb6be0b0", "instance": {"shape": "circle", "radius": 5}, "valid": true}
+{"id": "Glaiveai2K/test/search_products_fc009c4f", "instance": {"path": "data"}, "valid": false}
+{"id": "Glaiveai2K/test/generate_invoice_af917751", "instance": {"customer_name": "Acme Corp", "items": [{"product": "Widget", "quantity": 5, "price": 9.99}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_9f70d596", "instance": {"shape": "triangle", "dimensions": {"base": 5, "height": 10}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_2c303c1d", "instance": {"customer_name": "Acme Corp", "items": [{"description": "Widget", "price": 10.5, "quantity": 3}], "total_amount": 31.5}, "valid": true}
+{"id": "Glaiveai2K/test/search_hotels_487ba3e4", "instance": {"location": "New York", "check-in_date": "2024-01-15", "check-out_date": "2024-01-20", "price_range": {"min_price": 100, "max_price": 500}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_8e760c24", "instance": {"shape": "rectangle", "dimensions": {"length": 5, "width": 3}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_tax_36d7746b", "instance": {"income": 100000, "tax_rates": {"income_range_1": 0.1, "income_range_2": 0.2, "income_range_3": 0.3}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_b6616625", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_7825ab2d", "instance": {"shape": "circle", "dimensions": {"length": 10, "width": 10, "radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_a9700ff2", "instance": {"shape": "rectangle", "dimensions": {"length": 5, "width": 3}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_8156f8cc", "instance": {"shape": "sphere", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_0efd27da", "instance": {"items": [{"name": "Widget", "quantity": 5, "price": 9.99}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_volume_82c6c066", "instance": {"shape": "cube", "dimensions": {"length": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_468b8ff1", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_eeeb8dbc", "instance": {"customer_name": "Acme Corp", "billing_address": "123 Main St, Anytown, USA", "items": [{"product": "Widget", "quantity": 5, "price": 9.99}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_a43aa172", "instance": {"shape": "circle", "dimensions": {"base": 3, "height": 4, "length": 5, "radius": 2, "width": 6}}, "valid": true}
+{"id": "Glaiveai2K/test/schedule_meeting_d108c49a", "instance": {"meeting_title": "Team Sync", "meeting_date": "2024-01-15", "meeting_time": "10:00 AM", "participants": ["Alice", "Bob", "Charlie"]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_b6e5c8fd", "instance": {"shape": "rectangle", "dimensions": {"length": 5, "width": 3, "radius": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/analyze_social_media_mentions_df9069d1", "instance": {"topic": "technology", "platforms": ["twitter", "linkedin"], "date_range": {"start_date": "2024-01-01", "end_date": "2024-12-31"}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_7953d15f", "instance": {"items": [{"name": "Widget", "price": 10.5, "quantity": 3}], "discount": 0, "tax_rate": 8.5}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_63d8c1b9", "instance": {"shape": "circle", "dimensions": {"radius": 7, "length": 1, "width": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_00facca8", "instance": {"customer_name": "Acme Corp", "items": [{"product_name": "Widget", "price": 9.99, "quantity": 1}]}, "valid": true}
+{"id": "Glaiveai2K/test/search_restaurants_0160bc0b", "instance": {"location": "New York"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_544a87f8", "instance": {"shape": "circle", "radius": 5}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_b710cba5", "instance": {"shape": "circle", "measurements": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_9bcab150", "instance": {"customer_name": "Acme Corp", "items": [{"name": "Widget", "price": 10.5, "quantity": 3}], "tax_rate": 0.08}, "valid": true}
+{"id": "Glaiveai2K/test/create_calendar_event_a64aee16", "instance": {"event_name": "Tech Conference 2024", "start_time": "2024-01-15T09:00:00Z", "end_time": "2024-01-15T17:00:00Z", "location": "Convention Center"}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_a195379d", "instance": {"customer_name": "John Doe", "items": [{"name": "Widget", "price": 9.99, "quantity": 2}], "tax_rate": 8.5}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_78ad6e6a", "instance": {"shape": "circle", "dimensions": {"base": 5, "height": 3, "length": 10, "radius": 4, "width": 6}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_b1a81860", "instance": {"customer_id": "CUST-001", "order_items": [{"product_id": "PROD-001", "quantity": 5, "price": 9.99}]}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_20678904", "instance": {"customer_name": "Acme Corp", "product_name": "Widget", "quantity": 10, "price_per_unit": 9.99}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_1d0fcef9", "instance": {"shape": "circle", "dimensions": {"height": 10, "length": 20, "radius": 5, "width": 15}}, "valid": true}
+{"id": "Glaiveai2K/test/search_news_22cfe64d", "instance": {"date_range": {"start_date": "2024-01-01", "end_date": "2024-12-31"}, "keywords": ["news", "articles", "technology"]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_90872462", "instance": {"shape": "circle", "dimensions": {"length": 10, "radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/search_news_d8cb5416", "instance": {"date_range": {"start_date": "2024-01-01", "end_date": "2024-12-31"}, "keywords": ["example"]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_shipping_cost_e7bbf6e4", "instance": {"destination": "USA", "dimensions": {"height": 10, "length": 20, "width": 15}, "weight": 5}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_44045e11", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_f9891ca5", "instance": {"shape": "rectangle", "dimensions": {"height": 10, "radius": 5, "width": 20}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_volume_0d2bc377", "instance": {"object_type": "cube", "dimensions": {"height": 10, "length": 5, "width": 3}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_cf0b6403", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_volume_e04c004c", "instance": {"shape": "sphere"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_eb2bdfd8", "instance": {"shape": "rectangle", "dimensions": {"base": 5, "height": 10, "length": 8, "width": 6, "radius": 0}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_867a9626", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_2c677768", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_1552696c", "instance": {"items": [{"name": "Widget", "price": 9.99, "quantity": 5}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_bfe1f7c6", "instance": {"shape": "circle"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_e6818129", "instance": {"shape": "circle", "dimensions": {"radius": 1}}, "valid": false}
+{"id": "Glaiveai2K/test/calculate_area_85d9648e", "instance": {"shape": "circle"}, "valid": true}
+{"id": "Glaiveai2K/test/search_news_0a3c0d89", "instance": {"keyword": "technology"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_cb73c384", "instance": {"shape": "circle"}, "valid": true}
+{"id": "Glaiveai2K/test/generate_random_password_29b43bbb", "instance": {"include_lowercase": true, "include_numbers": true, "include_special_characters": true, "include_uppercase": true, "length": 12}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_distance_32e45e76", "instance": {"point1": {"latitude": 0, "longitude": 0}, "point2": {"latitude": 0, "longitude": 0}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_45887aa5", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_0be17036", "instance": {"shape": "circle", "dimensions": {"base": 1, "height": 1, "length": 1, "radius": 5, "width": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_899fdb28", "instance": {"shape": "rectangle", "dimensions": {"base": 5, "height": 10}}, "valid": true}
+{"id": "Glaiveai2K/test/schedule_meeting_c097104a", "instance": {"date": "2024-01-15", "end_time": "10:00:00", "participants": ["alice@example.com", "bob@example.com"], "start_time": "09:00:00"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_mortgage_payment_f78dc2f8", "instance": {"loan_amount": 300000, "interest_rate": 4.5, "loan_term": 30, "down_payment": 60000, "property_tax": 3000, "insurance": 1200}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_distance_c74740ad", "instance": {"point1": {"x": 0, "y": 0}, "point2": {"x": 1, "y": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_f9bf95b6", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_be131bf1", "instance": {"items": [{"name": "Apple", "quantity": 3, "price": 0.99}], "tax_percentage": 8.5}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_214862f8", "instance": {"shape": "square", "dimensions": {"side": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/search_jobs_f078e469", "instance": {"keywords": ["python"]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_a577a04d", "instance": {"shape": "rectangle", "dimensions": {"base": 5, "height": 3, "length": 10, "width": 4}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_42c63970", "instance": {"shape": "circle", "dimensions": {"radius": 10}}, "valid": false}
+{"id": "Glaiveai2K/test/calculate_area_ac89de75", "instance": {"shape": "rectangle", "dimensions": {"length": 5, "width": 3}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_6dec77f0", "instance": {"shape": "rectangle", "dimensions": {"length": 5, "width": 3}}, "valid": true}
+{"id": "Glaiveai2K/test/create_calendar_event_1e329893", "instance": {"event_details": {"title": "Sample Event", "start_time": "2024-01-01T09:00:00", "end_time": "2024-01-01T17:00:00", "location": "Conference Room A"}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_age_difference_d1ef7543", "instance": {"person1": {"name": "Alice", "date_of_birth": "1990-05-15"}, "person2": {"name": "Bob", "date_of_birth": "1988-08-20"}}, "valid": true}
+{"id": "Glaiveai2K/test/search_news_articles_c911df76", "instance": {"keywords": ["technology", "science", "health"], "date_range": {"start_date": "2024-01-01", "end_date": "2024-12-31"}, "language": "en"}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_ab8f4ea7", "instance": {"customer_name": "John Doe", "total_amount": 50, "items": [{"name": "Widget", "price": 25, "quantity": 2}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_bc8cb44f", "instance": {"shape": "circle"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_tax_ca6130e8", "instance": {"income": 50000, "tax_brackets": [{"min_income": 0, "max_income": 10000, "tax_rate": 10}, {"min_income": 10001, "max_income": 40000, "tax_rate": 20}, {"min_income": 40001, "max_income": 100000, "tax_rate": 30}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_60e95838", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_f742e010", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_84ada69d", "instance": {"client_name": "Acme Corp", "billing_address": "123 Main St, Anytown, USA", "items": [{"name": "Widget A", "price": 10.5, "quantity": 5}, {"name": "Widget B", "price": 20.0, "quantity": 3}]}, "valid": true}
+{"id": "Glaiveai2K/test/search_news_44313580", "instance": {"keywords": ["example"]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_shipping_cost_c68c84af", "instance": {"destination": "1600 Amphitheatre Parkway, Mountain View, CA", "dimensions": {"height": 10.5, "length": 20.0, "width": 15.0}, "weight": 2.5}, "valid": true}
+{"id": "Glaiveai2K/test/create_calendar_event_b6063530", "instance": {"title": "Project Kickoff Meeting", "start_time": "2024-01-15T09:00:00", "end_time": "2024-01-15T10:00:00", "location": "Conference Room A"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_202544c4", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/search_restaurants_83e74281", "instance": {"location": "San Francisco", "cuisine": "Italian", "price_range": {"min_price": 15, "max_price": 100}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_54d20ff1", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_volume_97c0b214", "instance": {"path": "bench/README.md"}, "valid": false}
+{"id": "Glaiveai2K/test/calculate_area_4862a246", "instance": {"shape": "circle", "dimensions": {"base": 1, "height": 1, "length": 1, "radius": 1, "width": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_f08382db", "instance": {"shape": "rectangle", "dimensions": {"length": 5, "width": 3, "radius": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/analyze_health_data_4ad104b4", "instance": {"data": [{"measurement": "temperature", "timestamp": "2024-01-15T10:30:00Z", "value": 23.5}]}, "valid": true}
+{"id": "Glaiveai2K/test/search_hotels_6e14cb73", "instance": {"location": "New York", "check_in_date": "2024-06-01", "check_out_date": "2024-06-05", "num_rooms": 2}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_32e1fdb6", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/find_hotels_32ddac6b", "instance": {"check_in_date": "2024-01-15", "check_out_date": "2024-01-20", "location": "New York", "num_rooms": 2}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_2c02e40e", "instance": {"customer_name": "Acme Corp", "items": [{"product_name": "Widget", "quantity": 5, "price": 9.99}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_gpa_ffb20704", "instance": {"grades": [{"course_name": "Introduction to Computer Science", "credit_hours": 3, "grade": "A"}]}, "valid": true}
+{"id": "Glaiveai2K/test/search_news_56391d93", "instance": {"keywords": ["climate", "change"], "source": "reuters", "date_range": {"start_date": "2024-01-01", "end_date": "2024-12-31"}}, "valid": true}
+{"id": "Glaiveai2K/test/send_email_8f13fa2e", "instance": {"recipient_email": "example@example.com", "subject": "Test Email", "message": "This is a test email generated by the assistant."}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_82427f82", "instance": {"shape": "triangle", "dimensions": {"base": 3, "height": 4, "radius": 5, "side_length": 6}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_518cb15d", "instance": {"shape": "rectangle", "dimensions": {"length": 5, "width": 3}}, "valid": true}
+{"id": "Glaiveai2K/test/search_restaurants_a7dec4d8", "instance": {"location": "New York", "price_range": {"min": 0, "max": 100}, "cuisine": "Italian"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_e1067200", "instance": {"shape": "circle", "dimensions": {"radius": 1}}, "valid": false}
+{"id": "Glaiveai2K/test/search_product_359a1882", "instance": {"query": "general search"}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_53cb5d39", "instance": {"client_name": "Acme Corp", "items": [{"description": "Consulting Service", "quantity": 5, "unit_price": 100.0}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_6f0a28c6", "instance": {"shape": "circle", "dimensions": {"base": 3, "height": 4, "length": 5, "width": 6, "radius": 2}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_5b1ec40a", "instance": {"shape": "rectangle", "dimensions": {"side": 5, "length": 10, "width": 4, "base": 8, "height": 6}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_5d50d17a", "instance": {"shape": "circle", "dimensions": {"radius": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/search_hotels_29d4c29d", "instance": {"location": "New York City", "check_in_date": "2024-03-15", "check_out_date": "2024-03-20", "guests": 2}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_23153315", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_c88e578f", "instance": {"customer": {"name": "Alice", "email": "alice@example.com"}, "items": [{"name": "Widget", "price": 9.99, "quantity": 2}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_mortgage_payment_5952be32", "instance": {"loan_amount": 200000, "interest_rate": 5.5, "loan_term": 30, "down_payment": 40000}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_5c8a2aae", "instance": {"shape": "rectangle", "dimensions": {"width": 10, "height": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_146ca1e2", "instance": {"shape": "rectangle", "dimensions": {"base": 1, "height": 1, "length": 1, "radius": 1, "width": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_34cbd985", "instance": {"items": [{"name": "widget", "price": 10.5, "quantity": 3}], "total_amount": 31.5}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_1966c622", "instance": {"shape": "circle", "dimensions": {"radius": 5, "length": 10, "width": 10}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_5e32c363", "instance": {"client_details": {"name": "Alice Smith", "email": "alice@example.com"}, "items": [{"name": "Laptop", "price": 999.99, "quantity": 1}, {"name": "Mouse", "price": 25.5, "quantity": 2}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_distance_efe293ea", "instance": {"coordinates1": {"latitude": 0, "longitude": 0}, "coordinates2": {"latitude": 0, "longitude": 0}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_volume_78b79f91", "instance": {"object_type": "sphere", "dimensions": {"height": 1, "radius": 1, "radius_base": 1, "side_length": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_6f965474", "instance": {"shape": "circle", "dimensions": {"radius": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_5e5031a5", "instance": {"shape": "cube", "dimensions": {"base": 1, "height": 1, "length": 1, "radius": 1, "width": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_gpa_befc9622", "instance": {"grades": [{"course": "Mathematics 101", "credit_hours": 3, "grade": "A"}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_fb45ac06", "instance": {"shape": "circle", "radius": 5}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_bc041dac", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_0855a944", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_79767fec", "instance": {"shape": "circle", "dimensions": {"radius": 5, "length": 10, "width": 4, "base": 6, "height": 3}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_569195ed", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_3d3153f4", "instance": {"client_name": "Acme Corporation", "items": [{"item_name": "Widget A", "price": 29.99}, {"item_name": "Widget B", "price": 49.99}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_b5cc66de", "instance": {"shape": "triangle", "dimensions": {"base": 3, "height": 4, "radius": 5, "side": 3}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_867360c2", "instance": {"customer_name": "Alice", "total_amount": 19.98, "items": [{"name": "Widget", "price": 9.99, "quantity": 2}]}, "valid": true}
+{"id": "Glaiveai2K/test/search_news_9b789a3a", "instance": {"date_range": {"start_date": "2024-01-01", "end_date": "2024-12-31"}, "keywords": ["news", "articles"], "language": "en", "source": "general"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_0f50c849", "instance": {"shape": "rectangle", "dimensions": {"base": 5, "height": 10}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_a16ae769", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/book_flight_a15ee43f", "instance": {"departure_date": "2024-06-15", "destination": "LAX", "origin": "JFK", "passengers": 2, "return_date": "2024-06-22"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_discounted_price_3f1d7578", "instance": {"original_price": 100, "discount_percentage": 20, "start_date": "2024-01-01", "end_date": "2024-12-31"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_46ccad71", "instance": {"shape": "circle", "measurements": {"radius": 5, "length": 10, "width": 4, "base": 6, "height": 3}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_random_password_3374485e", "instance": {"length": 12, "include_lowercase": true, "include_numbers": true, "include_symbols": false, "include_uppercase": true}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_588b5021", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_5263c45e", "instance": {"customer_name": "Alice", "discount": 10, "items": [{"name": "Widget", "price": 5.99, "quantity": 3}, {"name": "Gadget", "price": 12.49, "quantity": 1}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_338d949a", "instance": {"shape": "circle", "dimensions": {"height": 5, "length": 10, "width": 8, "radius": 3}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_random_password_09ce64ee", "instance": {"length": 12, "include_lowercase": true, "include_numbers": true, "include_symbols": true, "include_uppercase": true}, "valid": true}
+{"id": "Glaiveai2K/test/search_hotel_0d2b9430", "instance": {"location": "New York", "check_in_date": "2024-01-15", "check_out_date": "2024-01-20", "price_range": "$$"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_9486edbe", "instance": {"shape": "circle", "dimensions": {"base": 5, "height": 10, "length": 3, "radius": 7, "width": 4}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_random_password_e0f7b38a", "instance": {"length": 16, "lowercase": true, "numbers": true, "special_characters": true, "uppercase": true}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_425ec4c0", "instance": {"shape": "rectangle", "dimensions": {"length": 10, "width": 5, "radius": 0}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_071c2ca5", "instance": {"shape": "cylinder", "dimensions": {"length": 5, "width": 3, "radius": 2}}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_85673ce7", "instance": {"customer_name": "Acme Corp", "due_date": "2024-12-31", "items": [{"product_name": "Widget", "quantity": 5, "price": 19.99}], "total_amount": 99.95}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_4a46a04c", "instance": {"customer": {"name": "Alice Johnson", "email": "alice@example.com", "address": "123 Main Street, Springfield"}, "items": [{"name": "Widget", "price": 9.99, "quantity": 5}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_distance_b54305d2", "instance": {"start_latitude": 0, "start_longitude": 0, "end_latitude": 1, "end_longitude": 1}, "valid": true}
+{"id": "Glaiveai2K/test/create_calendar_event_8a2d858d", "instance": {"event_title": "Tech Conference 2024", "start_time": "2024-12-15T09:00:00Z", "end_time": "2024-12-15T17:00:00Z", "location": "San Francisco, CA"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_d541f69a", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/book_flight_8c6c9028", "instance": {"origin": "New York", "destination": "London", "departure_date": "2024-12-01", "return_date": "2024-12-15", "num_passengers": 2}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_d368c6a6", "instance": {"shape": "circle", "dimensions": {"radius": 5, "side": 4, "base": 3, "height": 2, "length": 10, "width": 6}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_dc440e1b", "instance": {"shape": "square", "dimensions": {"base": 5, "height": 5, "radius": 5, "side_length": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_5a2bb813", "instance": {"shape": "circle", "dimensions": {"base": 0, "height": 0, "radius": 5, "side": 0}}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_bfbea62f", "instance": {"customer_name": "Acme Corp", "order_items": [{"item_name": "Widget", "quantity": 5, "unit_price": 9.99}]}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_b5e19bd6", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_b5389caf", "instance": {"customer_name": "Test Customer", "items": [{"name": "Widget", "price": 10.5, "quantity": 3}], "tax_rate": 0.07}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_retirement_savings_11a46a10", "instance": {"interest_rate": 0.05, "monthly_contributions": 1000, "years_until_retirement": 30}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_8a0868c8", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_cefe95f8", "instance": {"shape": "triangle", "dimensions": {"length": 1}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_aa85f417", "instance": {"shape": "rectangle", "dimensions": {"base": 1, "height": 2, "length": 3, "radius": 4, "width": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/create_calendar_event_45b0cdd1", "instance": {"title": "Standup Meeting", "date": "2024-12-01", "time_start": "09:00:00", "time_end": "10:00:00"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_distance_040cfb66", "instance": {"point1": {"latitude": 40.7128, "longitude": -74.006}, "point2": {"latitude": 34.0522, "longitude": -118.2437}, "unit": "miles"}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_distance_8e9d1e1f", "instance": {"source": {"latitude": 0, "longitude": 0}, "destination": {"latitude": 0, "longitude": 0}}, "valid": true}
+{"id": "Glaiveai2K/test/generate_password_7cc4d82d", "instance": {"length": 12, "include_numbers": false, "include_symbols": false, "include_uppercase": false}, "valid": true}
+{"id": "Glaiveai2K/test/generate_invoice_1b5f1251", "instance": {"customer_name": "Alice", "items": [{"name": "Widget", "price": 9.99, "quantity": 2}], "tax_rate": 8.5}, "valid": true}
+{"id": "Glaiveai2K/test/generate_random_password_35b0a53a", "instance": {"length": 12}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_f8dbae0a", "instance": {"shape": "triangle", "dimensions": {"base": 3, "height": 4, "radius": 5, "side_length": 6}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_2dac2d37", "instance": {"shape": "triangle", "dimensions": {"base": 6, "height": 8, "length": 10, "radius": 5, "width": 12}}, "valid": true}
+{"id": "Glaiveai2K/test/calculate_area_826daac4", "instance": {"shape": "circle", "dimensions": {"radius": 5}}, "valid": true}
+{"id": "Glaiveai2K/test/search_jobs_4f621276", "instance": {"experience_level": "mid-level", "keywords": ["python", "javascript", "cloud"], "location": "San Francisco Bay Area", "salary_range": {"min_salary": 100000, "max_salary": 180000}}, "valid": true}
+{"id": "Glaiveai2K/test/create_invoice_5f48fabc", "instance": {"customer_name": "John Doe", "items": [{"item_name": "Widget", "item_price": 15.99, "quantity": 3}], "total_amount": 47.97}, "valid": true}

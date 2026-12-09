@@ -1,0 +1,38 @@
+{
+  "n_records": 1224,
+  "n_scored": 1224,
+  "accuracy": 0.9044,
+  "per_config": {
+    "Github_trivial": {
+      "n": 134,
+      "valid": 118,
+      "accuracy": 0.8806
+    },
+    "Github_easy": {
+      "n": 577,
+      "valid": 489,
+      "accuracy": 0.8475
+    },
+    "Glaiveai2K": {
+      "n": 513,
+      "valid": 500,
+      "accuracy": 0.9747
+    }
+  },
+  "errors": {
+    "enum": 2,
+    "oneOf": 13,
+    "type": 71,
+    "no_instance": 2,
+    "minItems": 1,
+    "required": 21,
+    "additionalProperties": 3,
+    "pattern": 2,
+    "minProperties": 1,
+    "anyOf": 1
+  },
+  "parse_failure_rate": 0.0016,
+  "unknown_tool_rate": 0.009,
+  "step_limit_rate": 0.9951,
+  "tokens_total": 2614031
+}

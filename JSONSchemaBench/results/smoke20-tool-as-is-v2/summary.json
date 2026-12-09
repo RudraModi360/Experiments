@@ -1,0 +1,29 @@
+{
+  "n_records": 20,
+  "n_scored": 20,
+  "accuracy": 0.95,
+  "per_config": {
+    "Github_trivial": {
+      "n": 7,
+      "valid": 7,
+      "accuracy": 1.0
+    },
+    "Github_easy": {
+      "n": 7,
+      "valid": 6,
+      "accuracy": 0.8571
+    },
+    "Glaiveai2K": {
+      "n": 6,
+      "valid": 6,
+      "accuracy": 1.0
+    }
+  },
+  "errors": {
+    "type": 1
+  },
+  "parse_failure_rate": 0.0,
+  "unknown_tool_rate": 0.0,
+  "step_limit_rate": 1.0,
+  "tokens_total": 38355
+}

@@ -1,0 +1,1 @@
+{"ts": "2026-12-09T13:24:58", "msg": {"role": "user", "content": "Call the provided tool exactly once. The tool's parameter schema is the target: produce a JSON value that satisfies every constraint in it. Include every required property, use exact types/enums/patterns/limits, and add no properties the schema forbids. Emit the tool call directly, with no prose."}, "seq": 1}
