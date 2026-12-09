@@ -25,3 +25,7 @@ served_model_logger.py
 
 
 tests/evals/.runs/
+runs/
+**.runs/
+**/result/
+**/results/
