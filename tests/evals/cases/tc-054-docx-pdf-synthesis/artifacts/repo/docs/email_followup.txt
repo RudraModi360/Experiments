@@ -1,0 +1,10 @@
+From: Priya Nair <priya.nair@acme.internal>
+Date: 2026-12-04 16:40 IST
+Subject: Re: Q4 Steering Deck — Two Quick Updates
+
+Team,
+Following up on Tuesday's deck (`meeting_deck.pdf`):
+1. `ACT-02` (SOC2 pen-test remediation): External auditor moved the re-test slot, so the due date is pulled forward from `2026-12-15` to **`2026-12-12`**!
+2. `ACT-05` (Surat hub barcode scanners): Vikram is on leave — **Kiran Mehta** is taking over as Owner (same budget INR 7,50,000, same due date 2026-12-28).
+
+Please reflect both changes in the master action tracker and flag which action items require CFO Dual Sign-off under `policy_update.docx`.

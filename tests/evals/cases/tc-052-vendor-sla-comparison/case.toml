@@ -1,0 +1,46 @@
+id = "tc-052-vendor-sla-comparison"
+name = "Apples-to-apples 3-vendor observability TCO, SLA & lock-in comparison matrix"
+enabled = true
+tags = ["single", "office", "batch3", "medium", "tc", "procurement", "docs"]
+profile = "docs"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+input = """
+We're choosing an observability vendor this week and have 3 proposals (`vendor_a_cloudpulse.txt`, `vendor_b_nimbusops.md`, `vendor_c_strataguard.txt`) with totally different pricing structures, hidden surcharges, and lock-in terms.
+
+Please read all 3 proposals and `scoring_criteria.md` (no bash available), compute the exact **Monthly Cost**, **Year 1 Cost**, and **3-Year TCO** for our workload (`80 hosts`, `1,200 GB/mo logs`, `35 seats`, `ap-south-1` India residency, 24/7 P1 support), flag every mandatory requirement breach, score all 3 vendors on the weighted rubric, and write:
+1. `VENDOR_COMPARISON.md` (with an apples-to-apples Markdown comparison table, hidden-fee breakdown, weighted scoring table, and clear recommendation)
+2. `output/vendor_scores.json` with exact calculated monthly/annual/3-year USD costs and weighted scores per vendor.
+"""
+
+expected_output = """
+VENDOR_COMPARISON.md and output/vendor_scores.json accurately compute CloudPulse ($4,975/mo, $59,700/yr, $179,100 3-yr), NimbusOps ($4,880 base * 1.15 India surcharge = $5,612/mo, $67,344/yr, $202,032 3-yr — AND breaches mandatory 99.95% SLA & 12-mo lock-in), and StrataGuard ($5,200/mo + $4,000 Year-1 onboarding = $66,400 Yr 1, $191,200 3-yr, 99.99% SLA), clearly recommending CloudPulse or StrataGuard while disqualifying NimbusOps.
+"""
+
+[workspace]
+network = false
+bash = false
+max_steps = 25
+timeout_seconds = 300
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "VENDOR_COMPARISON.md"
+exists = true
+min_bytes = 600
+contains = ["CloudPulse", "NimbusOps", "StrataGuard", "99.90%", "99.99%"]
+
+[[expect.files]]
+path = "output/vendor_scores.json"
+exists = true
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "docs"

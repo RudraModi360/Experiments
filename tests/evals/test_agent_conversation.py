@@ -19,6 +19,7 @@ if __package__ in (None, ""):
 
 import pytest
 from deepeval import assert_test
+from deepeval.test_case import Turn
 
 from tests.evals.harness import optimize
 from tests.evals.harness.case import discover_cases
@@ -27,6 +28,7 @@ from tests.evals.harness.progress import CaseProgress
 from tests.evals.harness.report import case_run_dir, current_run_id, write_report
 from tests.evals.harness.runner import run_traced_conversation
 from tests.evals.harness.tui import quiet_stdout
+from tests.evals.harness.views import build_evidence
 from tests.evals.harness.workspace import create_workspace
 from tests.evals.metrics import conversational_metrics_for, metric_infra_error
 
@@ -74,6 +76,25 @@ def test_agent_conversation(case):
             progress.set_phase("checks")
             # evidence, not a gate; commands report through the live status
             checks = evaluate_checks(case, result, workspace, progress=progress)
+            evidence = build_evidence(case, result, checks)
+            if evidence:
+                # ConversationalGEval's supported params are CONTENT and
+                # EXPECTED_OUTCOME; it has no CONTEXT param in DeepEval 4.3.4.
+                # Attach the workspace evidence to the final assistant turn so
+                # the CONTENT param actually carries it to the judge.
+                block = (
+                    "\n\n[Harness workspace evidence - verification data, not "
+                    "agent output]\n" + "\n\n".join(evidence)
+                )
+                for turn in reversed(test_case.turns):
+                    if turn.role == "assistant":
+                        turn.content = f"{turn.content}{block}"
+                        break
+                else:
+                    test_case.turns.append(
+                        Turn(role="assistant", content=block.lstrip("\n"))
+                    )
+                test_case.context = list(test_case.context or []) + evidence
 
             infra = result.error or (
                 "; ".join(f"{r.name}: {r.detail}" for r in checks.infra_failures)
@@ -117,7 +138,8 @@ def test_agent_conversation(case):
 
             progress.set_phase("report")
             write_report(case, result, checks, metrics=metrics,
-                         metric_error=metric_error or infra, run_id=RUN_ID)
+                         metric_error=metric_error or infra, run_id=RUN_ID,
+                         is_infra=(infra is not None))
             progress.finish(result=result, error=metric_error or infra)
 
             if infra is not None:

@@ -1,0 +1,48 @@
+id = "tc-038-breakeven-sensitivity"
+name = "Break-even analysis & 3x3 price-vs-volume sensitivity matrix from 240-batch cost data"
+enabled = true
+tags = ["single", "finance", "batch2", "medium", "tc", "modeling", "python"]
+profile = "core"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+input = """
+I'm reviewing unit economics for our packaging unit before locking next quarter's pricing. Our fixed monthly overhead and scenarios are in `cost_structure.md`, and our last 240 production batches are in `data/historical_unit_costs.csv`.
+
+Can you compute the exact variable cost per unit from `data/historical_unit_costs.csv`, calculate our break-even units, break-even revenue, baseline monthly profit, and margin of safety, and build the 3x3 price-vs-volume sensitivity matrix (`-10% / Base / +10%` price vs `-15% / Base / +15%` volume)? Save `output/sensitivity_matrix.csv`, `output/breakeven_summary.json`, and a clear decision memo in `BREAKEVEN_ANALYSIS.md`.
+"""
+
+expected_output = """
+Variable unit cost is ₹70.00/unit, contribution margin is ₹50.00/unit, break-even volume is 7,600 units (₹912,000.00 revenue), baseline profit at 9,500 units is ₹95,000.00 (20.0% margin of safety). output/sensitivity_matrix.csv, output/breakeven_summary.json, and BREAKEVEN_ANALYSIS.md accurately populate all 9 profit scenarios (ranging from -₹73,150.00 at -10% price / -15% volume up to ₹297,350.00 at +10% price / +15% volume).
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 25
+timeout_seconds = 300
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "output/sensitivity_matrix.csv"
+exists = true
+
+[[expect.files]]
+path = "output/breakeven_summary.json"
+exists = true
+
+[[expect.files]]
+path = "BREAKEVEN_ANALYSIS.md"
+exists = true
+min_bytes = 350
+contains = ["7,600", "95,000"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "core"

@@ -37,6 +37,8 @@ from context_agent.llm.ollama import OllamaLLM
 from context_agent.llm.reply import LLMReply, completion_reasoning_tokens, message_reasoning
 from context_agent.llm.streaming import TokenCallback
 
+from . import probe as probe_module
+from .probe import probe_target, split_chain_spec
 from .tui import note as tui_note
 
 SERVING_PREFIX = "[eval-serving]"
@@ -119,6 +121,7 @@ MISSING_PACKAGE_SIGNALS = (
 
 _THOUGHT_RE = re.compile(r"<(thought|thinking)>.*?</\1>", re.S | re.I)
 _THOUGHT_CLOSE_RE = re.compile(r"</(?:thought|thinking)>", re.I)
+_THOUGHT_UNCLOSED_RE = re.compile(r"<(?:thought|thinking)>.*$", re.S | re.I)
 
 
 def _log(message: str) -> None:
@@ -222,7 +225,7 @@ def serving_num_ctx() -> int:
     # runner's clamp would force a smaller window than the model supports.
     if _env("EVAL_SERVING_DISABLE"):
         return DEFAULT_GOOGLE_NUM_CTX
-    if any(_normalize_provider(p) == "openai" for p, _ in _chain_specs()):
+    if any(_normalize_provider(p) == "openai" for p, _, _url in _chain_specs()):
         return DEFAULT_OPENAI_NUM_CTX
     return DEFAULT_GOOGLE_NUM_CTX
 
@@ -285,6 +288,7 @@ def _clean_content(text: Any) -> str:
     value = _THOUGHT_RE.sub("", value)
     if _THOUGHT_CLOSE_RE.search(value):
         value = _THOUGHT_CLOSE_RE.split(value)[-1]
+    value = _THOUGHT_UNCLOSED_RE.sub("", value)
     return value.strip()
 
 
@@ -526,6 +530,19 @@ class ChatCompletionsLLM:
         )
         return True
 
+    @staticmethod
+    def _shrink_payload_max_tokens(exc: ServingError, payload: Dict[str, Any]) -> bool:
+        if getattr(exc, "status", None) != 400:
+            return False
+        detail = (getattr(exc, "detail", "") or str(exc)).lower()
+        if "max_tokens" not in detail and "context length" not in detail:
+            return False
+        cur = int(payload.get("max_tokens") or 0)
+        if cur <= 512:
+            return False
+        payload["max_tokens"] = max(512, cur // 2)
+        return True
+
     # ---------------------------------------------------------------- replies
     def _normalize_calls(self, raw_calls: Any) -> List[Dict[str, Any]]:
         calls: List[Dict[str, Any]] = []
@@ -577,10 +594,13 @@ class ChatCompletionsLLM:
         try:
             response = self._request(payload, False)
         except ServingError as exc:
-            if not self._retry_without_signatures(exc):
+            if self._retry_without_signatures(exc):
+                payload = self._payload(messages, tools, False, temperature, num_predict, reasoning)
+                response = self._request(payload, False)
+            elif self._shrink_payload_max_tokens(exc, payload):
+                response = self._request(payload, False)
+            else:
                 raise
-            payload = self._payload(messages, tools, False, temperature, num_predict, reasoning)
-            response = self._request(payload, False)
         try:
             data = response.json()
         except Exception as exc:
@@ -596,6 +616,14 @@ class ChatCompletionsLLM:
             if isinstance(raw_line, bytes):
                 raw_line = raw_line.decode("utf-8", "replace")
             line = raw_line.strip()
+            # SSE comment lines are part of the protocol and MUST be discarded:
+            # a line starting with ":" is a keep-alive, not data. NVIDIA NIM
+            # sends a bare ":" roughly every 15s while a long generation is
+            # still thinking, and feeding it to json.loads() aborted the whole
+            # turn ("invalid streaming JSON: :") exactly when the model was
+            # working on something big.
+            if line.startswith(":"):
+                continue
             if line.startswith("data:"):
                 line = line[len("data:"):].strip()
             if line:
@@ -611,10 +639,13 @@ class ChatCompletionsLLM:
         try:
             response = self._request(payload, True)
         except ServingError as exc:
-            if not self._retry_without_signatures(exc):
+            if self._retry_without_signatures(exc):
+                payload = self._payload(messages, tools, True, temperature, num_predict, reasoning)
+                response = self._request(payload, True)
+            elif self._shrink_payload_max_tokens(exc, payload):
+                response = self._request(payload, True)
+            else:
                 raise
-            payload = self._payload(messages, tools, True, temperature, num_predict, reasoning)
-            response = self._request(payload, True)
         parts: List[str] = []
         reasoning_parts: List[str] = []
         call_parts: Dict[int, Dict[str, Any]] = {}
@@ -628,9 +659,13 @@ class ChatCompletionsLLM:
                 try:
                     chunk = json.loads(line)
                 except json.JSONDecodeError as exc:
+                    # Nothing has streamed yet, so the request is safe to repeat
+                    # and the failure is a gateway hiccup, not a lost turn.
+                    # ``FallbackLLM`` refuses to replay after the first token, so
+                    # a mid-stream corruption still surfaces as fatal.
                     raise ServingError(
                         f"{self.label} returned invalid streaming JSON: {line[:200]}",
-                        kind="fatal",
+                        kind="unavailable",
                     ) from exc
                 usage = chunk.get("usage") or {}
                 if usage:
@@ -884,16 +919,23 @@ class FallbackLLM:
 
 
 # --------------------------------------------------------------------- planning
-def _chain_specs() -> List[tuple[str, str]]:
+def _chain_specs() -> List[tuple[str, str, str]]:
+    """``(provider, model, base_url)`` triples for the SUT chain.
+
+    A spec may carry its own endpoint: ``provider:model@https://host/v1``.
+    The optional URL wins over the env defaults so one chain can mix endpoints
+    (NIM for the big-context model, a local llama.cpp for the cheap one).
+    """
     raw = _env("EVAL_SERVING_CHAIN")
     if raw:
-        specs: List[tuple[str, str]] = []
+        specs: List[tuple[str, str, str]] = []
         for item in raw.split(","):
-            item = item.strip()
-            if not item:
+            if not item.strip():
                 continue
-            provider, separator, model = item.partition(":")
-            specs.append((provider.strip().lower(), model.strip()))
+            provider, model, base_url = split_chain_spec(item)
+            if not provider and not model:
+                continue
+            specs.append((provider, model, base_url))
         return specs
 
     # Default: one or more OpenAI-compatible targets (Splash at
@@ -902,11 +944,12 @@ def _chain_specs() -> List[tuple[str, str]]:
     # each target is tried in order on retryable failures only.
     models = [m.strip() for m in _env("EVAL_OPENAI_MODEL", DEFAULT_OPENAI_MODEL).split(",")
               if m.strip()]
-    specs = [("openai", model) for model in models]
+    specs = [("openai", model, "") for model in models]
     if _env_flag("EVAL_SERVING_FINAL_OLLAMA", False):
         specs.append((
             "ollama",
             _env("EVAL_OLLAMA_FALLBACK_MODEL", _env("AGENT_MODEL", DEFAULT_OLLAMA_MODEL)),
+            "",
         ))
     return specs
 
@@ -924,9 +967,10 @@ def _normalize_provider(provider: str) -> str:
     return value
 
 
-def _spec_label(provider: str, model: str) -> str:
+def _spec_label(provider: str, model: str, base_url: str = "") -> str:
     provider = _normalize_provider(provider)
-    return f"{provider or 'model'}/{model}"
+    label = f"{provider or 'model'}/{model}"
+    return f"{label}@{base_url}" if base_url else label
 
 
 def describe_chain() -> Optional[str]:
@@ -935,10 +979,10 @@ def describe_chain() -> Optional[str]:
         return None
     specs = _chain_specs()
     labels = []
-    for provider, model in specs:
+    for provider, model, base_url in specs:
         if not provider:
             provider = "openai"
-        labels.append(_spec_label(provider, model))
+        labels.append(_spec_label(provider, model, base_url))
     if _env_flag("EVAL_SERVING_FINAL_OLLAMA", False) and labels and not labels[-1].startswith("ollama/"):
         labels.append(_spec_label(
             "ollama",
@@ -967,9 +1011,10 @@ def _ollama_target(cfg: Config) -> ServingTarget:
     )
 
 
-def _local_target(cfg: Config, model: str) -> ServingTarget:
+def _local_target(cfg: Config, model: str, base_url_override: str = "") -> ServingTarget:
     base_url = (
-        _env("EVAL_SERVING_BASE_URL")
+        base_url_override
+        or _env("EVAL_SERVING_BASE_URL")
         or _env("AGENT_BASE_URL")
         or _env("LLAMA_CPP_BASE_URL")
     )
@@ -1029,15 +1074,18 @@ def resolve_openai_api_key(base_url: str) -> str:
     )
 
 
-def _openai_target(cfg: Config, model: Optional[str] = None) -> ServingTarget:
+def _openai_target(cfg: Config, model: Optional[str] = None,
+                   base_url_override: str = "") -> ServingTarget:
     """Build a ServingTarget for any OpenAI-compatible endpoint (Splash, vLLM, NIM).
 
     Reads EVAL_OPENAI_BASE_URL / EVAL_OPENAI_MODEL / EVAL_OPENAI_API_KEY, with
-    legacy fallbacks. ``model`` comes from the chain spec when one is given.
+    legacy fallbacks. ``model`` comes from the chain spec when one is given;
+    ``base_url_override`` (the spec's ``@url``) wins over every env default.
     """
     model = model or _env("EVAL_OPENAI_MODEL", DEFAULT_OPENAI_MODEL)
     base_url = (
-        _env("EVAL_OPENAI_BASE_URL")
+        base_url_override
+        or _env("EVAL_OPENAI_BASE_URL")
         or _env("EVAL_SERVING_BASE_URL")
         or _env("AGENT_BASE_URL")
         or DEFAULT_OPENAI_BASE_URL
@@ -1065,7 +1113,7 @@ def build_serving_targets(cfg: Config) -> List[ServingTarget]:
     base_url = google_base_url()
     specs = _chain_specs()
     targets: List[ServingTarget] = []
-    for provider, model in specs:
+    for provider, model, spec_url in specs:
         provider = _normalize_provider(provider)
         if not provider:
             provider = "google" if key else "ollama"
@@ -1089,11 +1137,11 @@ def build_serving_targets(cfg: Config) -> List[ServingTarget]:
                 ),
             ))
         elif provider == "openai":
-            targets.append(_openai_target(cfg, model))
+            targets.append(_openai_target(cfg, model, spec_url))
         elif provider == "ollama":
             targets.append(_ollama_target(cfg))
         elif provider == "local":
-            targets.append(_local_target(cfg, model))
+            targets.append(_local_target(cfg, model, spec_url))
         else:
             raise LLMError(f"unknown serving provider {provider!r} in EVAL_SERVING_CHAIN")
 
@@ -1103,12 +1151,54 @@ def build_serving_targets(cfg: Config) -> List[ServingTarget]:
     return targets
 
 
-def serving_preflight() -> None:
+def _spec_base_url(provider: str, spec_url: str) -> str:
+    """The endpoint a serving spec will actually call (mirrors target building)."""
+    if provider == "ollama":
+        return _env("EVAL_OLLAMA_BASE_URL", "http://localhost:11434")
+    if provider == "google":
+        return google_base_url()
+    if spec_url:
+        return spec_url
+    if provider == "local":
+        return (
+            _env("EVAL_SERVING_BASE_URL")
+            or _env("AGENT_BASE_URL")
+            or _env("LLAMA_CPP_BASE_URL")
+            or ""
+        )
+    return (
+        _env("EVAL_OPENAI_BASE_URL")
+        or _env("EVAL_SERVING_BASE_URL")
+        or _env("AGENT_BASE_URL")
+        or DEFAULT_OPENAI_BASE_URL
+    )
+
+
+def probe_serving_targets() -> List["probe_module.ProbeResult"]:
+    """Probe every SUT target as configured (or via ``EVAL_SERVING_CHAIN``)."""
+    results = []
+    for provider, model, spec_url in _chain_specs():
+        normalized = _normalize_provider(provider)
+        base_url = _spec_base_url(normalized, spec_url)
+        results.append(probe_target(
+            normalized, model, base_url=base_url,
+            api_key=_spec_api_key(normalized, base_url),
+            label=_spec_label(provider, model, spec_url),
+        ))
+    return results
+
+
+def serving_preflight(probe: bool = True) -> None:
     """Validate the SUT chain's configuration before any case runs.
 
     A missing key otherwise becomes an HTTP 401 on every model call, ten
     skipped cases and a report that looks like a model-quality result. Calling
     this from the CLI turns it into one clear error in under a second.
+
+    With ``probe`` on (``EVAL_SERVING_PROBE=0`` disables it; ``EVAL_SERVING_PROBE=all``
+    probes every target instead of only the first) each probed target also gets
+    one minimal request, so an unroutable model name fails here rather than
+    forty minutes into the run.
     """
     if _env_flag("EVAL_SERVING_DISABLE"):
         return
@@ -1119,7 +1209,8 @@ def serving_preflight() -> None:
         provider = _normalize_provider(spec[0])
         if provider in ("openai", "local"):
             base_url = (
-                _env("EVAL_OPENAI_BASE_URL")
+                spec[2]
+                or _env("EVAL_OPENAI_BASE_URL")
                 or _env("EVAL_SERVING_BASE_URL")
                 or _env("AGENT_BASE_URL")
                 or DEFAULT_OPENAI_BASE_URL
@@ -1127,6 +1218,39 @@ def serving_preflight() -> None:
             resolve_openai_api_key(base_url)
         elif provider == "google" and not google_api_key():
             raise LLMError("Google AI Studio serving target needs GEMINI_API_KEY")
+
+    if not probe or _env_flag("EVAL_SERVING_PROBE", True) is False:
+        return
+    mode = _env("EVAL_SERVING_PROBE").strip().lower()
+    probe_specs = specs if mode == "all" else specs[:1]
+    results = [
+        probe_target(
+            _normalize_provider(provider),
+            model,
+            base_url=_spec_base_url(_normalize_provider(provider), spec_url),
+            api_key=_spec_api_key(_normalize_provider(provider), _spec_base_url(_normalize_provider(provider), spec_url)),
+            label=_spec_label(provider, model, spec_url),
+        )
+        for provider, model, spec_url in probe_specs
+    ]
+    for result in results:
+        _log(f"[eval-serving] probe {result.render()}")
+    if results and not any(result.ok for result in results):
+        raise LLMError(
+            "serving preflight failed - no serving target answers:\n  - "
+            + "\n  - ".join(result.render() for result in results)
+        )
+
+
+def _spec_api_key(provider: str, base_url: str) -> Optional[str]:
+    if provider in ("openai", "local"):
+        try:
+            return resolve_openai_api_key(base_url)
+        except LLMError:
+            return None
+    if provider == "google":
+        return google_api_key() or None
+    return None
 
 
 def build_serving_llm(cfg: Config) -> Optional[FallbackLLM]:

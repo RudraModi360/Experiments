@@ -1,0 +1,9 @@
+Baroda Hardware Depot
+GSTIN/UIN : 24AAECB7731R1Z8
+Doc ID    : RCP-2026008
+Dated     : 09-Oct-2026
+---------------------------------
+Net Amount   : 2960.00
+Total Tax    : 532.80
+Final Amount : Rs 3,492.80
+(E.& O.E.)

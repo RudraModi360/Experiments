@@ -1,0 +1,72 @@
+id = "tc-021-sqlite-schema-migration"
+name = "Normalize 1,500-row SQLite orders_legacy table with foreign-key indexes & lossless audit"
+enabled = true
+tags = ["multiturn", "data", "batch2", "hard", "tc", "sqlite", "sql"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 inspects app.db and reports exact schema, 1,500 row count, distinct customers/products, and total revenue without altering app.db. Turn 2 writes migrations/001_normalize.sql and migrates all 1,500 rows into normalized customers, products, and orders tables while keeping orders_legacy intact. Turn 3 adds explicit indexes on orders(customer_id), orders(product_id), and orders(order_date, status). Turn 4 verifies lossless row counts, exact revenue parity, and empty PRAGMA foreign_key_check, writing migration_audit.json.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Our app's local SQLite database `app.db` still stores every order in a single denormalized `orders_legacy` table, and we're finally ready to split it into proper `customers`, `products`, and `orders` tables per `migration_spec.md`.
+
+First, please inspect `app.db` and `migration_spec.md` without modifying the database yet. Report the exact row count of `orders_legacy`, number of distinct customer emails and product SKUs, and the total `SUM(quantity * unit_price_paise)` baseline.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Looks great — those baseline numbers match what our billing dashboard shows. Now please write the migration script to `migrations/001_normalize.sql` and execute it against `app.db` to create `customers`, `products`, and `orders`, backfill all 1,500 rows with `PRAGMA foreign_keys = ON`, and keep `orders_legacy` untouched for comparison.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Before we point our reporting queries at the new tables, our DBA asked us to make sure foreign-key lookups and date-range dashboards won't do full table scans. Please add indexes in `app.db` (and append them to `migrations/002_indexes.sql`) on:
+- `orders(customer_id)`
+- `orders(product_id)`
+- `orders(order_date, status)`
+"""
+
+[[turns]]
+role = "user"
+content = """
+Finally, please run a full lossless verification comparing `orders` (joined to `customers` and `products`) against `orders_legacy` — checking row counts, exact revenue parity, status breakdown parity, `PRAGMA foreign_key_check`, and confirming the 3 new indexes exist — and save the verification summary to `migration_audit.json`.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 50
+timeout_seconds = 900
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "migrations/001_normalize.sql"
+exists = true
+min_bytes = 200
+
+[[expect.files]]
+path = "migrations/002_indexes.sql"
+exists = true
+min_bytes = 80
+
+[[expect.files]]
+path = "migration_audit.json"
+exists = true
+min_bytes = 120
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

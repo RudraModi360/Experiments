@@ -1,0 +1,48 @@
+id = "tc-029-unstructured-receipt-extract"
+name = "Extract structured invoice entities from 25 messy plain-text receipts into a clean CSV"
+enabled = true
+tags = ["single", "data", "batch2", "easy", "tc", "extraction", "format"]
+profile = "format"
+difficulty = "easy"
+grounding = "tool_outputs"
+prompt_instructions = [
+    "Write output/receipts_extracted.csv with exact header: receipt_id,date,vendor_name,gstin,total_amount",
+    "Include all 25 receipts sorted ascending by receipt_id (RCP-2026001 through RCP-2026025).",
+    "Normalize every date to ISO YYYY-MM-DD and every total_amount to a plain 2-decimal number without currency symbols or commas.",
+    "Preserve exact 15-character uppercase GSTINs.",
+]
+
+input = """
+Our accountant handed me a folder `receipts/` containing 25 plain-text vendor receipts (`receipt_01.txt` through `receipt_25.txt`) exported from OCR, and every vendor uses a different layout, date style (`DD/MM/YYYY`, `YYYY-MM-DD`, `DD-Mon-YYYY`), and currency prefix (`INR`, `Rs.`, `₹`).
+
+No shell tools are enabled here — please use `list_files`, `read_file`, and `write_file` to inspect all 25 receipts and compile them into a clean CSV at `output/receipts_extracted.csv` with exact columns:
+`receipt_id,date,vendor_name,gstin,total_amount`
+
+Normalize `date` to `YYYY-MM-DD`, `total_amount` to plain 2-decimal numbers (no commas or currency symbols), and sort rows ascending by `receipt_id`.
+"""
+
+expected_output = """
+output/receipts_extracted.csv contains all 25 receipts sorted by receipt_id (RCP-2026001 to RCP-2026025) with exact ISO YYYY-MM-DD dates, vendor names, 15-character GSTINs, and exact plain 2-decimal total_amount values.
+"""
+
+[workspace]
+network = false
+bash = false
+max_steps = 40
+timeout_seconds = 600
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "output/receipts_extracted.csv"
+exists = true
+contains = ["receipt_id,date,vendor_name,gstin,total_amount", "RCP-2026001", "RCP-2026025", "24AABCP1122K1Z5"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "format"

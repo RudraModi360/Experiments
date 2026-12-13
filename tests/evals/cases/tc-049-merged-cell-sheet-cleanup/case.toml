@@ -1,0 +1,47 @@
+id = "tc-049-merged-cell-sheet-cleanup"
+name = "Unmerge & normalize 320-row legacy ERP Excel export with banners, merged groups & subtotals"
+enabled = true
+tags = ["single", "excel", "batch3", "medium", "tc", "xlsx", "cleanup"]
+profile = "code"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+input = """
+Our legacy ERP dumps `messy_export.xlsx` in a print-friendly layout that completely breaks BI ingestion:
+- Rows 1–5 are merged title banners and blank spacers (the real header is on Row 6)
+- `Region` (Col A) and `Category` (Col B) are vertically merged across groups, so only the first row of each block contains the label
+- `Category Subtotal`, `Region Subtotal`, `GRAND TOTAL`, and blank spacer rows are interleaved throughout the sheet
+
+Write a clean Python parser `scripts/clean_erp_export.py` that unmerges/forward-fills `Region` and `Category`, strips all banner, blank, subtotal, and grand-total rows, extracts all **320** underlying invoice rows into both `output/clean_erp_data.csv` and `output/clean_erp_data.xlsx`, and proves that the sum of extracted `Units` and `Amount_INR` matches the ERP's `GRAND TOTAL` row to the exact paisa!
+"""
+
+expected_output = """
+scripts/clean_erp_export.py unmerges and cleans messy_export.xlsx into output/clean_erp_data.csv and output/clean_erp_data.xlsx with exactly 320 tidy rows (no blank/subtotal/total rows, non-empty Region & Category on every row) whose Units and Amount_INR sums match the ERP GRAND TOTAL exactly.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 25
+timeout_seconds = 300
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "output/clean_erp_data.csv"
+exists = true
+contains = ["Region,Category,Invoice_No,Txn_Date,Units,Amount_INR", "ERP-00001", "ERP-00320"]
+not_contains = ["Subtotal", "GRAND TOTAL"]
+
+[[expect.files]]
+path = "output/clean_erp_data.xlsx"
+exists = true
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "code"

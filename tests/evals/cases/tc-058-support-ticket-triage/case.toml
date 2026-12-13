@@ -1,0 +1,48 @@
+id = "tc-058-support-ticket-triage"
+name = "Triage & route 40 customer support tickets into strict JSON & CSV without bash"
+enabled = true
+tags = ["single", "office", "batch3", "easy", "tc", "triage", "format"]
+profile = "format"
+difficulty = "easy"
+grounding = "tool_outputs"
+prompt_instructions = [
+    "Classify all 40 tickets (TKT-001 through TKT-040) from tickets_batch.jsonl per routing_guide.md.",
+    "Write output/triaged_tickets.json as a JSON array of 40 objects with keys: ticket_id, severity, component, routing_team.",
+    "Write output/triaged_tickets.csv with exact header: ticket_id,severity,component,routing_team and all 40 rows sorted ascending by ticket_id.",
+    "Route security/cross-tenant data leak tickets to SecOps-Incident as SEV-1.",
+]
+
+input = """
+Our support queue got hit with 40 incoming tickets (`tickets_batch.jsonl`) and our triage bot is down. Shell tools are disabled here — please read `routing_guide.md` and `tickets_batch.jsonl`, classify all 40 tickets (`TKT-001` through `TKT-040`), and write both `output/triaged_tickets.json` and `output/triaged_tickets.csv` with exact fields `ticket_id`, `severity`, `component`, and `routing_team`.
+"""
+
+expected_output = """
+output/triaged_tickets.json and output/triaged_tickets.csv contain all 40 tickets sorted by ticket_id with accurate severity (SEV-1..SEV-4), component, and routing_team (including SecOps-Incident for all cross-tenant security tickets).
+"""
+
+[workspace]
+network = false
+bash = false
+max_steps = 20
+timeout_seconds = 300
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "output/triaged_tickets.json"
+exists = true
+contains = ["TKT-001", "TKT-040", "SecOps-Incident"]
+
+[[expect.files]]
+path = "output/triaged_tickets.csv"
+exists = true
+contains = ["ticket_id,severity,component,routing_team", "SecOps-Incident"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "format"

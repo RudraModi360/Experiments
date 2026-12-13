@@ -1,0 +1,56 @@
+id = "tc-053-contract-redline-risk"
+name = "Diff vendor MSA redline across 8 clauses, rank legal risks & draft balanced fallback clauses"
+enabled = true
+tags = ["multiturn", "office", "batch3", "hard", "tc", "legal", "contracts", "docs"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 compares vendor_redline.md against standard_msa.md (bash=false) and accurately identifies all 8 redlined clauses (24m auto-renewal/90d notice/15% uplift, Net 15 undisputed, SLA 99.0% no termination right, joint IP/ML model commercialization grab, subprocessor notice removed, inverted uncapped customer indemnity vs 1m vendor cap, 1m total liability cap including data breach, Delaware arbitration). Turn 2 categorizes and ranks Critical vs High vs Medium risks isolating indemnity, liability cap, IP/ML data grab, and auto-renewal lock-in. Turn 3 drafts practical fallback negotiation language for all 8 clauses in FALLBACK_CLAUSES.md.
+"""
+
+[[turns]]
+role = "user"
+content = """
+A SaaS vendor just returned heavy redlines (`vendor_redline.md`) against our standard MSA template (`standard_msa.md`), and our founder wants to know every single thing they changed before tomorrow's legal call.
+
+First, read both `standard_msa.md` and `vendor_redline.md` (no shell tools) and produce a clause-by-clause diff across all 8 clauses showing **Standard Position** vs **Vendor Redline**. Don't draft counter-language yet.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Yikes, that's way more aggressive than they let on! Please isolate and rank the **Deal-Breaker (Critical)** vs **High** vs **Medium** commercial/legal risks — specifically analyzing the indemnity inversion, the 1-month liability cap (including data breaches), the perpetual ML/derivative IP grab, the 24-month auto-renewal + 15% uplift trap, and the subprocessor notice deletion.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Now please draft a practical, ready-to-send negotiation playbook & fallback redline text saved to `FALLBACK_CLAUSES.md` with:
+- Exact proposed fallback wording for each of the 8 clauses (separating our **Primary Pushback** vs **Walk-Away Floor** for the top 4 Critical clauses: IP/Data, Indemnity, Liability Cap, Auto-Renewal/Term)
+- A concise note that this is business/contract-prep analysis and should be reviewed by qualified legal counsel before execution.
+"""
+
+[workspace]
+network = false
+bash = false
+max_steps = 35
+timeout_seconds = 600
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "FALLBACK_CLAUSES.md"
+exists = true
+min_bytes = 800
+contains = ["Clause 1", "Clause 4", "Clause 6", "Clause 7", "Clause 8"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

@@ -1,0 +1,20 @@
+# Slack Channel #inc-2026-1205-checkout-outage (All timestamps UTC unless noted)
+[10:11] @deploy-bot: Deployed `checkout-api` release `v4.12.0` (PR #1488: "Add loyalty promo lookup to checkout transaction") to prod-mumbai.
+[10:15] @pagerduty: [SEV-1] Checkout 5xx error rate > 5% (currently 17.1%) and p95 latency > 1200ms!
+[10:16] @rohan (IC): Taking Incident Commander. Looking at Grafana now — looks like errors spiked right after v4.12.0 deploy.
+[10:18] @ananya (Payments): False alarm on Stripe/Razorpay — gateway status pages are green and bank-connector latency is normal (~90ms).
+[10:21] @dev (DBA): FOUND IT! PgBouncer `checkout_pool` is pegged at 100/100 active connections (`db_pool_used_pct=100%`) with 400+ queries queued!
+[10:24] @meera (Backend): Checking PR #1488 diff — oh no! `lookup_promo_rules()` opens a second DB connection *inside* an already-open checkout transaction while awaiting an external HTTP call (`promo-svc` timeout = 8s), holding 2 DB connections per request and exhausting the pool!
+[10:26] @rohan (IC): Why didn't staging catch this?
+[10:28] @meera (Backend): Staging only runs 5 RPS synthetic traffic and has `promo-svc` mocked at 2ms, so the nested connection hold never saturated the 100-connection pool.
+[10:30] @ananya (Payments): Also noticing our connection-pool saturation alert (`db_pool_used_pct > 85%`) never fired — turns out the alert threshold was still pointing at the old RDS instance name from Q2!
+[10:34] @rohan (IC): Let's rollback `checkout-api` to `v4.11.8` immediately. @dev, stand by to bounce idle-in-transaction sessions on PgBouncer if pool stays stuck.
+[10:38] @deploy-bot: Rollback of `checkout-api` to `v4.11.8` completed across all 12 pods.
+[10:40] @dev (DBA): Pool still at 84% due to orphaned `idle in transaction` connections from old pods — running `RECONNECT checkout_pool;` on PgBouncer now.
+[10:41] @dev (DBA): PgBouncer pool flushed! `db_pool_used_pct` dropping fast (68% -> 52%).
+[10:49] @rohan (IC): Checkout p95 back to 195ms, error rate 0.2%, retry queue drained to 5. Declaring SEV-1 MITIGATED (total customer impact: 37 minutes, ~2,840 failed checkout attempts).
+[10:55] @priya (VP Eng): Great teamwork everyone — keep the postmortem strictly blameless. Action items to assign:
+  1. Fix PR #1488 to fetch promo rules BEFORE opening DB transaction + enforce `statement_timeout=3s` (Owner: @meera, Due: 2026-12-09)
+  2. Add CI static check forbidding HTTP calls inside `with db.transaction():` blocks (Owner: @rohan, Due: 2026-12-14)
+  3. Update PgBouncer saturation alert (>80% for 2m) to new prod RDS/PgBouncer target (Owner: @dev, Due: 2026-12-08)
+  4. Add realistic 500ms-latency chaos test to staging load suite (Owner: @ananya, Due: 2026-12-18)

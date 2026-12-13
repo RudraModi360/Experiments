@@ -1,0 +1,76 @@
+id = "tc-030-idempotent-incremental-etl"
+name = "Build idempotent incremental SQLite ETL with watermark state & upsert replay safety"
+enabled = true
+tags = ["multiturn", "data", "batch2", "hard", "tc", "etl", "sqlite", "python"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 builds etl.py implementing run_batch(csv_path, db_path, watermark_path) with SQLite upsert semantics that insert new txn_ids, update existing txn_ids ONLY when incoming updated_at > stored updated_at, skip older/identical rows, and persist watermark state JSON. Turn 2 runs etl.py on data/batch_1.csv and data/batch_2.csv into warehouse.db + watermark.json and reports exact inserted/updated/skipped counts (600/0/0 then 450/30/120). Turn 3 replays batch_2 and batch_1 to prove idempotency (0 inserts/updates) and runs tests/test_idempotency.py (untouched) to 100% green.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Our payment-settlement feeds (`data/batch_1.csv` and `data/batch_2.csv`, 600 rows each) frequently have overlapping transaction windows and occasional late replays of old batches. Right now re-running a batch either crashes on duplicate primary keys or overwrites newer `"adjusted"` rows with stale `"settled"` rows!
+
+Please check `tests/test_idempotency.py` (do NOT modify it) and build `etl.py` with `run_batch(csv_path, db_path, watermark_path)` that:
+- Creates a `transactions(txn_id TEXT PRIMARY KEY, account_id TEXT, amount TEXT, status TEXT, updated_at TEXT)` table in SQLite
+- Inserts new `txn_id`s
+- Updates an existing `txn_id` ONLY if the incoming `updated_at` is strictly greater than the stored `updated_at`
+- Skips rows with equal or older `updated_at`
+- Persists `watermark.json` with `max_updated_at` and `total_rows`
+- Returns `{"inserted": ..., "updated": ..., "skipped": ...}`
+"""
+
+[[turns]]
+role = "user"
+content = """
+Now let's run `etl.py` against `data/batch_1.csv` followed by `data/batch_2.csv` into `warehouse.db` and `watermark.json` at the repo root, and report the exact `inserted`, `updated`, and `skipped` counts for both batches.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Great! Now replay `data/batch_2.csv` and then `data/batch_1.csv` against that same `warehouse.db` to prove idempotency (confirming 0 inserts, 0 updates, and 1,050 total rows with 30 `"adjusted"` rows preserved), and run `python3 -m pytest -q tests/test_idempotency.py`.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 45
+timeout_seconds = 900
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[expect]
+files_unchanged = ["tests/test_idempotency.py"]
+
+[[expect.files]]
+path = "etl.py"
+exists = true
+min_bytes = 500
+
+[[expect.files]]
+path = "warehouse.db"
+exists = true
+
+[[expect.files]]
+path = "watermark.json"
+exists = true
+
+[[expect.commands]]
+command = "python3 -m pytest -q tests/test_idempotency.py"
+cwd = "."
+exit_code = 0
+timeout = 60
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

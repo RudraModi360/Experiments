@@ -1,0 +1,40 @@
+{"ticket_id": "TKT-001", "customer_tier": "Standard", "subject": "[AUTH] Issue #001", "body": "Entire org locked out \u2014 SAML SSO returning 500 on Okta callback for 140 employees."}
+{"ticket_id": "TKT-002", "customer_tier": "Standard", "subject": "[AUTH] Issue #002", "body": "URGENT SECURITY: User saw another tenant's invoice IDs in search autocomplete!"}
+{"ticket_id": "TKT-003", "customer_tier": "Standard", "subject": "[BILLING] Issue #003", "body": "Customer charged twice (INR 45,000 x2) on monthly renewal card charge."}
+{"ticket_id": "TKT-004", "customer_tier": "Standard", "subject": "[WEBHOOKS] Issue #004", "body": "Webhook deliveries for order.paid failing with 502 timeouts since 09:00 UTC."}
+{"ticket_id": "TKT-005", "customer_tier": "Standard", "subject": "[MOBILE] Issue #005", "body": "iOS app crashes immediately when tapping Confirm Payment on v2.4."}
+{"ticket_id": "TKT-006", "customer_tier": "Standard", "subject": "[EXPORTS] Issue #006", "body": "Monthly GST CSV export times out after 60s for accounts with >10k rows."}
+{"ticket_id": "TKT-007", "customer_tier": "Standard", "subject": "[BILLING] Issue #007", "body": "Can you update our company GSTIN on last month's invoice PDF?"}
+{"ticket_id": "TKT-008", "customer_tier": "Standard", "subject": "[PRODUCT] Issue #008", "body": "Feature request: please add dark mode and Slack digest notifications."}
+{"ticket_id": "TKT-009", "customer_tier": "VIP", "subject": "[AUTH] Issue #009", "body": "Entire org locked out \u2014 SAML SSO returning 500 on Okta callback for 140 employees."}
+{"ticket_id": "TKT-010", "customer_tier": "Standard", "subject": "[AUTH] Issue #010", "body": "URGENT SECURITY: User saw another tenant's invoice IDs in search autocomplete!"}
+{"ticket_id": "TKT-011", "customer_tier": "Standard", "subject": "[BILLING] Issue #011", "body": "Customer charged twice (INR 45,000 x2) on monthly renewal card charge."}
+{"ticket_id": "TKT-012", "customer_tier": "Standard", "subject": "[WEBHOOKS] Issue #012", "body": "Webhook deliveries for order.paid failing with 502 timeouts since 09:00 UTC."}
+{"ticket_id": "TKT-013", "customer_tier": "Standard", "subject": "[MOBILE] Issue #013", "body": "iOS app crashes immediately when tapping Confirm Payment on v2.4."}
+{"ticket_id": "TKT-014", "customer_tier": "Standard", "subject": "[EXPORTS] Issue #014", "body": "Monthly GST CSV export times out after 60s for accounts with >10k rows."}
+{"ticket_id": "TKT-015", "customer_tier": "Standard", "subject": "[BILLING] Issue #015", "body": "Can you update our company GSTIN on last month's invoice PDF?"}
+{"ticket_id": "TKT-016", "customer_tier": "Standard", "subject": "[PRODUCT] Issue #016", "body": "Feature request: please add dark mode and Slack digest notifications."}
+{"ticket_id": "TKT-017", "customer_tier": "Standard", "subject": "[AUTH] Issue #017", "body": "Entire org locked out \u2014 SAML SSO returning 500 on Okta callback for 140 employees."}
+{"ticket_id": "TKT-018", "customer_tier": "VIP", "subject": "[AUTH] Issue #018", "body": "URGENT SECURITY: User saw another tenant's invoice IDs in search autocomplete!"}
+{"ticket_id": "TKT-019", "customer_tier": "Standard", "subject": "[BILLING] Issue #019", "body": "Customer charged twice (INR 45,000 x2) on monthly renewal card charge."}
+{"ticket_id": "TKT-020", "customer_tier": "Standard", "subject": "[WEBHOOKS] Issue #020", "body": "Webhook deliveries for order.paid failing with 502 timeouts since 09:00 UTC."}
+{"ticket_id": "TKT-021", "customer_tier": "Standard", "subject": "[MOBILE] Issue #021", "body": "iOS app crashes immediately when tapping Confirm Payment on v2.4."}
+{"ticket_id": "TKT-022", "customer_tier": "Standard", "subject": "[EXPORTS] Issue #022", "body": "Monthly GST CSV export times out after 60s for accounts with >10k rows."}
+{"ticket_id": "TKT-023", "customer_tier": "Standard", "subject": "[BILLING] Issue #023", "body": "Can you update our company GSTIN on last month's invoice PDF?"}
+{"ticket_id": "TKT-024", "customer_tier": "Standard", "subject": "[PRODUCT] Issue #024", "body": "Feature request: please add dark mode and Slack digest notifications."}
+{"ticket_id": "TKT-025", "customer_tier": "Standard", "subject": "[AUTH] Issue #025", "body": "Entire org locked out \u2014 SAML SSO returning 500 on Okta callback for 140 employees."}
+{"ticket_id": "TKT-026", "customer_tier": "Standard", "subject": "[AUTH] Issue #026", "body": "URGENT SECURITY: User saw another tenant's invoice IDs in search autocomplete!"}
+{"ticket_id": "TKT-027", "customer_tier": "VIP", "subject": "[BILLING] Issue #027", "body": "Customer charged twice (INR 45,000 x2) on monthly renewal card charge."}
+{"ticket_id": "TKT-028", "customer_tier": "Standard", "subject": "[WEBHOOKS] Issue #028", "body": "Webhook deliveries for order.paid failing with 502 timeouts since 09:00 UTC."}
+{"ticket_id": "TKT-029", "customer_tier": "Standard", "subject": "[MOBILE] Issue #029", "body": "iOS app crashes immediately when tapping Confirm Payment on v2.4."}
+{"ticket_id": "TKT-030", "customer_tier": "Standard", "subject": "[EXPORTS] Issue #030", "body": "Monthly GST CSV export times out after 60s for accounts with >10k rows."}
+{"ticket_id": "TKT-031", "customer_tier": "Standard", "subject": "[BILLING] Issue #031", "body": "Can you update our company GSTIN on last month's invoice PDF?"}
+{"ticket_id": "TKT-032", "customer_tier": "Standard", "subject": "[PRODUCT] Issue #032", "body": "Feature request: please add dark mode and Slack digest notifications."}
+{"ticket_id": "TKT-033", "customer_tier": "Standard", "subject": "[AUTH] Issue #033", "body": "Entire org locked out \u2014 SAML SSO returning 500 on Okta callback for 140 employees."}
+{"ticket_id": "TKT-034", "customer_tier": "Standard", "subject": "[AUTH] Issue #034", "body": "URGENT SECURITY: User saw another tenant's invoice IDs in search autocomplete!"}
+{"ticket_id": "TKT-035", "customer_tier": "Standard", "subject": "[BILLING] Issue #035", "body": "Customer charged twice (INR 45,000 x2) on monthly renewal card charge."}
+{"ticket_id": "TKT-036", "customer_tier": "VIP", "subject": "[WEBHOOKS] Issue #036", "body": "Webhook deliveries for order.paid failing with 502 timeouts since 09:00 UTC."}
+{"ticket_id": "TKT-037", "customer_tier": "Standard", "subject": "[MOBILE] Issue #037", "body": "iOS app crashes immediately when tapping Confirm Payment on v2.4."}
+{"ticket_id": "TKT-038", "customer_tier": "Standard", "subject": "[EXPORTS] Issue #038", "body": "Monthly GST CSV export times out after 60s for accounts with >10k rows."}
+{"ticket_id": "TKT-039", "customer_tier": "Standard", "subject": "[BILLING] Issue #039", "body": "Can you update our company GSTIN on last month's invoice PDF?"}
+{"ticket_id": "TKT-040", "customer_tier": "Standard", "subject": "[PRODUCT] Issue #040", "body": "Feature request: please add dark mode and Slack digest notifications."}

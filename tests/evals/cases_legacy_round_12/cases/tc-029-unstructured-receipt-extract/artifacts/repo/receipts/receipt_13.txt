@@ -1,0 +1,8 @@
+*** TAX INVOICE ***
+Seller: Baroda Hardware Depot (GST No. 24AAECB7731R1Z8)
+Invoice#: RCP-2026013  |  Date: 2026-11-14
+Description: Monthly Service / Material Supply
+Taxable Value: 4185.00
+GST @ 18%: 753.30
+Total Payable: ₹4,938.30
+Status: PAID VIA UPI

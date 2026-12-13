@@ -1,0 +1,20 @@
+{
+  "note": "12-question enterprise (ServiceNow) pilot, stratified over all seven V2 question types so every memory ability is exercised. Generated with seed 20261206, which is also the CLI default. 7 questions are scored deterministically (no judge needed), 5 need the LLM judge (3 abstention + 1 gotchas + 1 abstention). One question ships a screenshot; text-only ingest skips it and the question is still asked from its text.",
+  "domain": "enterprise",
+  "seed": 20261206,
+  "stratified": true,
+  "ids": [
+    "85fc5722",
+    "9c24f41e",
+    "571b841c",
+    "8e21c6e5",
+    "0b50ca0d",
+    "aca57021",
+    "99bc5d0d",
+    "8b09f378",
+    "c0593d69",
+    "e823a94a",
+    "247bf724",
+    "3daef058"
+  ]
+}

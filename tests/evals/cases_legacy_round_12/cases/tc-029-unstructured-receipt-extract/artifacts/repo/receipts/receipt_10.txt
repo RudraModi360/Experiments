@@ -1,0 +1,8 @@
+*** TAX INVOICE ***
+Seller: Shree Ganesh Logistics (GST No. 24AABCS3319Q1Z4)
+Invoice#: RCP-2026010  |  Date: 2026-10-11
+Description: Monthly Service / Material Supply
+Taxable Value: 3450.00
+GST @ 18%: 621.00
+Total Payable: ₹4,071.00
+Status: PAID VIA UPI

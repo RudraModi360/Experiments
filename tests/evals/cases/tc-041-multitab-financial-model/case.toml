@@ -1,0 +1,65 @@
+id = "tc-041-multitab-financial-model"
+name = "Build 4-tab FY2026 XLSX financial model with SUMIFS, IFERROR & dynamic scenario toggle"
+enabled = true
+tags = ["multiturn", "excel", "batch3", "hard", "tc", "xlsx", "finance"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 creates output/fy2026_model.xlsx with Assumptions, Raw_Sales (1,800 rows), and Budget_Targets (72 rows) tabs. Turn 2 adds the Summary tab with live SUMIFS/IFERROR formulas excluding returned/cancelled orders across all 6 regions plus TOTAL. Turn 3 wires the dynamic Scenario toggle (Assumptions!B2 Base/Upside/Downside) into Scenario_Forecast_Revenue and Scenario_Forecast_GP formulas. Turn 4 audits all cross-sheet formulas and writes FORMULA_AUDIT.md confirming zero hardcoded totals, zero syntax/ref errors, and exact Base/Upside/Downside forecast numbers.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Our FP&A team needs a clean, formula-driven FY2026 Excel financial model (`output/fy2026_model.xlsx`) built from `data/raw_sales.csv` (1,800 rows, including returned/cancelled orders) and `data/budget_targets.csv` (72 rows) following `model_spec.md`.
+
+Let's build it cleanly in stages. First, read `model_spec.md` and create `output/fy2026_model.xlsx` with the `Assumptions`, `Raw_Sales` (all 1,800 rows), and `Budget_Targets` (all 72 rows) tabs properly formatted with headers and types.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Now add the `Summary` tab to `output/fy2026_model.xlsx` with one row per region (all 6 regions) plus a `TOTAL` row, using live Excel `SUMIFS` and `IFERROR` formulas for `Actual_Net_Revenue` (only `status="completed"`!), `Actual_COGS`, `Gross_Profit`, `Gross_Margin_%`, `Budget_Target`, and `Attainment_%`. Remember: zero hardcoded calculated values!
+"""
+
+[[turns]]
+role = "user"
+content = """
+Next, wire the dynamic Scenario Toggle (`Assumptions!B2` supporting `"Base"`, `"Upside"`, `"Downside"`) so `Assumptions!B10` and `B11` look up the active multipliers via Excel formulas (`IF`/`VLOOKUP`/`INDEX-MATCH`), and add `Scenario_Forecast_Revenue` and `Scenario_Forecast_GP` columns to `Summary` referencing `Assumptions!$B$10` and `Assumptions!$B$11`. Leave `B2` set to `"Base"` when saving.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Finally, run an automated Python audit script over `output/fy2026_model.xlsx` inspecting every formula cell across `Assumptions` and `Summary` (checking for balanced parens, valid sheet references, `SUMIFS`/`IFERROR` presence, and zero hardcoded totals), and write `FORMULA_AUDIT.md` with the exact computed Base, Upside, and Downside consolidated Revenue & Gross Profit figures.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 55
+timeout_seconds = 1200
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "output/fy2026_model.xlsx"
+exists = true
+min_bytes = 30000
+
+[[expect.files]]
+path = "FORMULA_AUDIT.md"
+exists = true
+min_bytes = 300
+contains = ["Base", "Upside", "Downside", "SUMIFS"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

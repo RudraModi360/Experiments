@@ -1,0 +1,44 @@
+id = "tc-032-gst-multislab-calculator"
+name = "Compute multi-slab Indian GST (CGST/SGST vs IGST) across 450 line items & 40 invoices"
+enabled = true
+tags = ["single", "finance", "batch2", "medium", "tc", "gst", "csv", "python"]
+profile = "core"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+input = """
+Our Gujarat-based B2B distributor needs to prepare this month's GSTR-1 invoice register from `data/line_items.csv` (450 line items spanning 40 invoices across 0%, 5%, 12%, 18%, and 28% HSN slabs).
+
+Please read `tax_slabs.json` and `vendor_state_rules.md`, write a Python script `scripts/calc_gst.py` using `Decimal` with `ROUND_HALF_UP`, run it to produce `output/invoice_totals.csv` (40 invoices) and `output/gst_slab_summary.csv` (5 slabs), and report the grand totals for taxable value, CGST, SGST, IGST, and grand total.
+"""
+
+expected_output = """
+output/invoice_totals.csv (40 invoices) and output/gst_slab_summary.csv (slabs 0/5/12/18/28) are generated with exact Decimal ROUND_HALF_UP math, splitting intra-state Gujarat invoices into CGST+SGST and inter-state invoices into IGST.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 25
+timeout_seconds = 300
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "output/invoice_totals.csv"
+exists = true
+contains = ["invoice_id,buyer_state,supply_type,taxable_value,cgst,sgst,igst,total_tax,grand_total", "GST-2026-001", "GST-2026-040"]
+
+[[expect.files]]
+path = "output/gst_slab_summary.csv"
+exists = true
+contains = ["gst_rate,line_count,taxable_value,cgst,sgst,igst,total_tax"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "core"

@@ -1,0 +1,45 @@
+id = "tc-025-xml-to-json-transform"
+name = "Transform 350-product nested XML catalog into strict schema-valid JSON"
+enabled = true
+tags = ["single", "data", "batch2", "medium", "tc", "xml", "json", "format"]
+profile = "format"
+difficulty = "medium"
+grounding = "tool_outputs"
+prompt_instructions = [
+    "Produce output/catalog.json strictly conforming to output_schema.json.",
+    "Always emit tags and variants as JSON arrays even when a product has only one tag or one variant.",
+    "Convert active to a JSON boolean, price to a JSON float/number, and stock to a JSON integer.",
+    "Include accurate product_count equal to len(products) (350).",
+]
+
+input = """
+Our supplier sends us their product catalog as a 350-item nested XML file (`catalog.xml`), and our quick `xmltodict` script keeps breaking our storefront importer because whenever a product only has ONE `<tag>` or ONE `<variant>`, it turns it into a single string/object instead of a JSON array — and leaves `active`, `price`, and `stock` as strings!
+
+Please read `catalog.xml` and `output_schema.json`, write a converter script `scripts/convert_catalog.py` using Python's `xml.etree.ElementTree`, run it to produce `output/catalog.json` strictly matching `output_schema.json` (proper booleans, numbers, integers, and consistent arrays for `tags` and `variants`), and confirm all 350 products validate cleanly.
+"""
+
+expected_output = """
+output/catalog.json contains all 350 products from catalog.xml conforming strictly to output_schema.json: active is boolean, price is float, stock is integer, and tags and variants are always JSON arrays (including for single-element products).
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 25
+timeout_seconds = 300
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "output/catalog.json"
+exists = true
+min_bytes = 50000
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "format"

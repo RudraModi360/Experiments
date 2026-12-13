@@ -1,0 +1,58 @@
+id = "tc-045-inventory-reorder-tracker"
+name = "Build 250-SKU inventory reorder & safety-stock XLSX tracker with live Excel formulas"
+enabled = true
+tags = ["single", "excel", "batch3", "medium", "tc", "xlsx", "inventory"]
+profile = "format"
+difficulty = "medium"
+grounding = "tool_outputs"
+prompt_instructions = [
+    "Create output/inventory_reorder.xlsx with Stock_Data, Sales_Velocity, Suppliers, and Reorder_Dashboard tabs.",
+    "Use live Excel formulas on Reorder_Dashboard for Available_Stock (on_hand - reserved), Avg_Daily_Sales (SUMIFS/10), Days_of_Supply (IFERROR), Safety_Stock, Reorder_Point, Recommended_Order_Qty (respecting MOQ), and Status (URGENT / REORDER / OK).",
+    "Export all URGENT SKUs to output/urgent_po_list.csv with exact order quantities and estimated PO value.",
+]
+
+input = """
+Our supply-chain manager needs an automated inventory reorder workbook (`output/inventory_reorder.xlsx`) covering 250 SKUs from `data/sku_stock.csv`, 2,500 daily sales rows in `data/sales_velocity.csv` (10 days per SKU), and supplier lead times/MOQs in `data/supplier_lead_times.csv`.
+
+Build `output/inventory_reorder.xlsx` with `Stock_Data`, `Sales_Velocity`, `Suppliers`, and `Reorder_Dashboard` tabs where every calculated column on `Reorder_Dashboard` uses live Excel formulas:
+- `Available_Stock` = `on_hand - reserved`
+- `Avg_Daily_Sales` = `SUMIF(Sales_Velocity!A:A, sku, Sales_Velocity!C:C) / 10`
+- `Days_of_Supply` = `IFERROR(Available_Stock / Avg_Daily_Sales, 999)`
+- `Lead_Time_Days` & `MOQ` looked up from `Suppliers` via `VLOOKUP` / `INDEX-MATCH`
+- `Safety_Stock` = `ROUNDUP(Avg_Daily_Sales * Lead_Time_Days * 0.25, 0)`
+- `Reorder_Point` = `ROUNDUP(Avg_Daily_Sales * Lead_Time_Days + Safety_Stock, 0)`
+- `Status` = `IF(Available_Stock + in_transit < Safety_Stock, "URGENT", IF(Available_Stock + in_transit <= Reorder_Point, "REORDER", "OK"))`
+- `Order_Qty` = `IF(Status="OK", 0, MAX(MOQ, Reorder_Point + ROUNDUP(Avg_Daily_Sales*14, 0) - (Available_Stock + in_transit)))`
+
+Also export all `URGENT` SKUs to `output/urgent_po_list.csv` and report total `URGENT` / `REORDER` / `OK` counts and total urgent PO spend.
+"""
+
+expected_output = """
+output/inventory_reorder.xlsx contains all 4 tabs with 250 SKU formula rows on Reorder_Dashboard (SUMIF/IFERROR/VLOOKUP/ROUNDUP/IF/MAX) and output/urgent_po_list.csv lists all URGENT SKUs with MOQ-compliant order quantities and INR spend.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 30
+timeout_seconds = 600
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "output/inventory_reorder.xlsx"
+exists = true
+min_bytes = 35000
+
+[[expect.files]]
+path = "output/urgent_po_list.csv"
+exists = true
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "format"

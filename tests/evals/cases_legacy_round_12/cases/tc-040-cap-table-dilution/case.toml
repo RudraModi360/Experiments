@@ -1,0 +1,76 @@
+id = "tc-040-cap-table-dilution"
+name = "Model Series A cap table, SAFE cap-vs-discount conversion, option pool shuffle & exit waterfall"
+enabled = true
+tags = ["multiturn", "finance", "batch2", "hard", "tc", "captable", "modeling", "python"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 models the baseline fully diluted cap table from cap_table.json (10,000,000 shares, exact ownership percentages). Turn 2 converts all 3 SAFEs from safes.md (SAFE-1 and SAFE-2 convert on their valuation caps; SAFE-3 converts on its 20% discount) alongside the $6M Series A at $24M pre-money with the initial 10% post-money unallocated option pool shuffle, saving output/cap_table_pool10.csv. Turn 3 adjusts the post-money unallocated option pool target from 10% to 12% per revised term sheet, recalculating share price, dilution, and saving output/cap_table_pool12.csv. Turn 4 outputs a complete exit payout waterfall ($15M, $40M, $100M exits) to output/exit_waterfall.csv and CAP_TABLE_SUMMARY.md.
+"""
+
+[[turns]]
+role = "user"
+content = """
+We just received a Series A term sheet (`term_sheet.md`) and need to model our exact founder dilution. First, please load `cap_table.json` and show our baseline fully diluted cap table (exact shares and ownership `%` for each holder, confirming total = 10,000,000 shares).
+"""
+
+[[turns]]
+role = "user"
+content = """
+Now let's model the Series A round (`$6,000,000` new money at `$24,000,000` pre-money) with all 3 SAFEs in `safes.md` converting and the **10.0%** post-money unallocated option pool shuffle.
+
+Write a Python script to solve the exact Series A share price, each SAFE's conversion price (stating whether Cap or Discount won for each of SAFE-1, SAFE-2, SAFE-3), new option pool top-up shares, Series A shares, and post-closing ownership `%`. Save the post-closing cap table to `output/cap_table_pool10.csv`.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Horizon Ventures just came back asking to bump the post-money unallocated option pool from **10.0%** to **12.0%** (still out of the pre-money valuation!).
+
+Please re-run the model with the **12.0%** post-money unallocated pool, save the revised cap table to `output/cap_table_pool12.csv`, and show the exact drop in Series A share price and founder ownership `%` compared to the 10% pool case.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Finally, using the **12% option pool** post-closing cap table, model the `1.0x` non-participating liquidation preference exit waterfall at three exit valuations: **`$15,000,000`**, **`$40,000,000`**, and **`$100,000,000`** (remember preferred holders convert to common whenever pro-rata payout exceeds their `1.0x` preference!).
+
+Save the waterfall table to `output/exit_waterfall.csv` and write a concise board summary in `CAP_TABLE_SUMMARY.md`.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 50
+timeout_seconds = 900
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "output/cap_table_pool10.csv"
+exists = true
+
+[[expect.files]]
+path = "output/cap_table_pool12.csv"
+exists = true
+
+[[expect.files]]
+path = "output/exit_waterfall.csv"
+exists = true
+
+[[expect.files]]
+path = "CAP_TABLE_SUMMARY.md"
+exists = true
+min_bytes = 400
+contains = ["SAFE-1", "SAFE-2", "SAFE-3", "Horizon Ventures", "12%"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

@@ -371,6 +371,8 @@ def cmd_run(args) -> int:
         env["EVAL_TAG"] = args.tag
     if args.judge_model:
         env["EVAL_JUDGE_MODEL"] = args.judge_model
+    if getattr(args, "judge_chain", None):
+        env["EVAL_JUDGE_CHAIN"] = args.judge_chain
     if args.judge_provider:
         env["EVAL_JUDGE_PROVIDER"] = args.judge_provider
     judge_provider = (args.judge_provider or "").strip().lower()
@@ -430,6 +432,34 @@ def cmd_run(args) -> int:
     if args.no_serving_fallback:
         env["EVAL_SERVING_DISABLE"] = "1"
 
+    # Make the selection visible. --tag/--case/--profile are applied inside
+    # discover_cases() in the pytest subprocess via the EVAL_* env vars, so
+    # without this line a run can silently execute a subset of the corpus.
+    try:
+        _saved = {k: os.environ.get(k) for k in ("EVAL_TAG", "EVAL_CASES", "EVAL_PROFILE")}
+        for key in ("EVAL_TAG", "EVAL_CASES", "EVAL_PROFILE"):
+            os.environ.pop(key, None)
+        try:
+            total = len(discover_cases(strict=False))
+            for key in ("EVAL_TAG", "EVAL_CASES", "EVAL_PROFILE"):
+                if env.get(key):
+                    os.environ[key] = env[key]
+            selected = [c.id for c in discover_cases(strict=False)]
+        finally:
+            for key, value in _saved.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
+        filters = [f"--tag {args.tag}" if args.tag else "",
+                   f"--case x{len(args.cases)}" if args.cases else "",
+                   f"--profile {args.profile}" if args.profile else ""]
+        print(f"[eval-cases] {len(selected)}/{total} case(s) selected"
+              + (" by " + ", ".join(f for f in filters if f) if any(filters) else "")
+              + f": {', '.join(selected)}")
+    except Exception:
+        pass  # never block a run on a reporting convenience
+
     # Keep the CLI honest about which model will actually answer first.
     previous_env = os.environ.copy()
     os.environ.update(env)
@@ -438,12 +468,12 @@ def cmd_run(args) -> int:
         try:
             # Same fail-fast rule as the judge: a missing/absent SUT key would
             # otherwise produce one 401 per case and skip the entire suite.
-            serving_preflight()
+            serving_preflight(probe=not args.no_probe)
         except RuntimeError as exc:
             print(f"[eval-serving] {exc}", file=sys.stderr)
             return 2
         try:
-            judge_preflight()
+            judge_preflight(probe=not args.no_probe)
         except RuntimeError as exc:
             # Fail before the SUT runs: a missing judge key would turn every
             # metric into a null after all cases have already been executed.
@@ -667,6 +697,59 @@ def cmd_clean(args) -> int:
     return 0
 
 
+def _print_probes(results, prefix: str) -> int:
+    for result in results:
+        print(f"  {result.render()}")
+    ok = sum(1 for result in results if result.ok)
+    print(f"{prefix}: {ok}/{len(results)} target(s) reachable")
+    return 0 if ok else 1
+
+
+def cmd_probe(args) -> int:
+    """Probe endpoints: one minimal request per serving/judge target.
+
+    Any provider/model/endpoint combination can be checked:
+
+        evalctl probe                                   # both chains as configured
+        evalctl probe --judge                           # judge chain only
+        evalctl probe --provider nvidia --model thinkingmachines/inkling-2-small
+        evalctl probe --serving-chain "openai:m@https://host/v1,nvidia:n"
+        evalctl probe --provider local --model m --base-url http://127.0.0.1:8000/v1
+
+    Exit code is 0 when at least one target answers, 1 when all fail.
+    """
+    from .probe import probe_target
+
+    if args.provider or args.model:
+        result = probe_target(
+            args.provider or "openai", args.model or "", args.base_url or "",
+            api_key=args.api_key, timeout=args.timeout,
+        )
+        print(f"  {result.render()}")
+        return 0 if result.ok else 1
+
+    if args.serving_chain:
+        os.environ["EVAL_SERVING_CHAIN"] = args.serving_chain
+    if args.judge_chain:
+        os.environ["EVAL_JUDGE_CHAIN"] = args.judge_chain
+    only_judge = bool(args.judge or args.judge_chain) and not (args.serving or args.serving_chain)
+    only_serving = bool(args.serving or args.serving_chain) and not (args.judge or args.judge_chain)
+
+    code = 0
+    if not only_judge:
+        from .serving import probe_serving_targets
+        code |= _print_probes(probe_serving_targets(), "serving probe")
+    if not only_serving:
+        from .judge import probe_judge_targets
+        try:
+            results = probe_judge_targets()
+        except RuntimeError as exc:
+            print(f"judge probe: {exc}", file=sys.stderr)
+            return 2
+        code |= _print_probes(results, "judge probe")
+    return code
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="evalctl", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -701,6 +784,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--judge-api-key", "--api-key", dest="judge_api_key",
                    help="Judge key for --judge-provider: NVIDIA_API_KEY when nvidia, "
                         "otherwise the Google/Gemini key used for the judge and the Gemini SUT")
+    p.add_argument("--judge-chain",
+                   help="explicit judge chain: provider:model[@base_url],... "
+                        "(e.g. 'nvidia:poolside/laguna-xs-2.1,local:qwen@http://127.0.0.1:11434/v1')")
+    p.add_argument("--no-probe", action="store_true",
+                   help="skip the one-request endpoint probe during preflight")
     p.add_argument("--optimize", dest="optimize", action="store_true", default=None,
                    help="enable opt-in judge optimizations: compact traces, cache "
                         "GEval evaluation steps, pace requests to the quota")
@@ -738,6 +826,18 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--skip-on-missing-params", action="store_true", default=True)
     p.add_argument("pytest_args", nargs="*", help="extra pytest args after --")
     p.set_defaults(func=cmd_run)
+
+    p = sub.add_parser("probe", help="probe serving/judge endpoints with one request each")
+    p.add_argument("--serving", action="store_true", help="probe the serving (SUT) chain only")
+    p.add_argument("--judge", action="store_true", help="probe the judge chain only")
+    p.add_argument("--serving-chain", help="explicit serving chain: provider:model[@url],...")
+    p.add_argument("--judge-chain", help="explicit judge chain: provider:model[@url],...")
+    p.add_argument("--provider", help="ad-hoc probe provider (nvidia, openai, local, google, ollama)")
+    p.add_argument("--model", help="ad-hoc probe model name")
+    p.add_argument("--base-url", help="ad-hoc probe endpoint base URL")
+    p.add_argument("--api-key", help="ad-hoc probe API key (never printed)")
+    p.add_argument("--timeout", type=float, default=None, help="seconds per request (default 15)")
+    p.set_defaults(func=cmd_probe)
 
     p = sub.add_parser("export", help="export enabled cases to .dataset.json")
     p.add_argument("--output")

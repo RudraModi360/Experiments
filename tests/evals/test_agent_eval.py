@@ -103,7 +103,7 @@ def test_agent_case(case):
             progress.set_phase("report")
             write_report(case, result, checks, metrics=metrics,
                          metric_error=metric_error or infra, run_id=RUN_ID,
-                         views=views)
+                         views=views, is_infra=(infra is not None))
             progress.finish(result=result, error=metric_error or infra)
 
             if infra is not None:

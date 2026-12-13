@@ -1,0 +1,45 @@
+id = "tc-028-schema-drift-detector"
+name = "Detect breaking vs non-breaking schema drift across 3 daily JSON/CSV snapshots"
+enabled = true
+tags = ["single", "data", "batch2", "medium", "tc", "schema", "docs"]
+profile = "docs"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+input = """
+Our downstream warehouse ETL broke twice this week because upstream teams quietly changed their daily export schemas without warning us. We saved 3 daily snapshots (`snapshots/day1.json`, `snapshots/day2.json`, and `snapshots/day3.csv`, 500–550 records each) along with our `drift_rules.md`.
+
+Please analyze the schemas across all 3 snapshots using a quick Python script, classify every drift as BREAKING or NON-BREAKING per `drift_rules.md`, and write both `SCHEMA_DRIFT_REPORT.md` and `schema_drift.json`.
+"""
+
+expected_output = """
+SCHEMA_DRIFT_REPORT.md and schema_drift.json accurately capture all drifts: Day 1->2 breaking changes (amount_cents int->str, warehouse_code removed, currency became nullable) and non-breaking addition (channel); Day 2->3 breaking changes (customer_id missing / renamed to acct_id, discount_pct mixed with 'N/A' string).
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 25
+timeout_seconds = 300
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "SCHEMA_DRIFT_REPORT.md"
+exists = true
+min_bytes = 350
+contains = ["amount_cents", "warehouse_code", "currency", "channel", "customer_id", "acct_id", "discount_pct"]
+
+[[expect.files]]
+path = "schema_drift.json"
+exists = true
+min_bytes = 150
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "docs"

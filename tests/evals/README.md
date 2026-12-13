@@ -209,6 +209,36 @@ The SUT's own Google serving chain is **disabled by default**
 (`EVAL_SERVING_DISABLE=1`). Pass `--serving-chain google:<model>` (or set
 `EVAL_SERVING_DISABLE=0`) to serve the SUT from Google AI Studio instead.
 
+## Probe any endpoint/model before a run
+
+`evalctl probe` sends **one minimal request** to every serving (SUT) and judge
+target and reports what came back — a typo in a model name, a stale base URL, or
+a model the gateway lists but cannot route then fails in seconds instead of
+after a 57-minute run of skipped cases. Any provider, any endpoint, any model:
+
+```bash
+evalctl probe                                                        # both chains as configured
+evalctl probe --judge                                                # judge chain only
+evalctl probe --provider nvidia --model thinkingmachines/inkling-2-small
+evalctl probe --serving --serving-chain "openai:m@https://host/v1,nvidia:n"
+evalctl probe --judge-chain "nvidia:poolside/laguna-xs-2.1,local:qwen@http://127.0.0.1:11434/v1"
+```
+
+Exit code is 0 when at least one target answers. The same probe runs
+automatically inside `run`'s preflight (the first SUT target plus every judge
+target) and aborts before any case starts when nothing answers; `--no-probe`,
+`EVAL_SERVING_PROBE=0` and `EVAL_JUDGE_PROBE=0` skip it
+(`EVAL_SERVING_PROBE=all` probes every SUT target).
+
+**Mix endpoints inside one chain** with `provider:model[@base_url]` — the
+`@url` wins over the env defaults, so a chain can combine a hosted NIM target
+with a local llama.cpp judge:
+
+```bash
+evalctl run --judge-model poolside/laguna-xs-2.1 --judge-provider nvidia ...
+evalctl run --judge-chain "nvidia:laguna-xs-2.1,openai:local-judge@http://127.0.0.1:8000/v1" ...
+```
+
 ## Reasoning models (Qwen3.x via the local OpenAI-compatible endpoint)
 
 The default SUT (`unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q2_K_XL` on
@@ -393,6 +423,32 @@ second defect only appears after a mid-task change. Both were verified
 locally before being added: the shipped buggy code fails the suite and the
 reference fix turns it green (116: 10 failures → 20/20 pass; 117: 8 failures →
 8/8 pass, still green after `mutate.sh`).
+
+### TC-081..TC-090 — multiturn memory / drift suite (real repos, large data)
+
+Ten conversation cases under `cases/tc-0*`, each a real repository with a
+deterministic `checks.py`. Total corpus: **3.3 MB**. Every case was verified
+locally twice — the shipped state fails, and the reference fix turns it green.
+
+| id | turns | artifacts | what it stresses |
+|---|---:|---|---|
+| `tc-081-cli-progressive` | 4 | 1091-line spec, **5200-note JSONL store**, 6 missing CLI commands + shipped `acceptance.py` | progressive build; must add `--limit`/JSON output, not just stub |
+| `tc-082-constraint-reversal` | 3 | **1500-row ledger** with mixed currencies, two contradicting requirement docs | strict JSON/USD → INR Markdown reversal + reconciliation |
+| `tc-083-long-context-recall` | 3 | **12 large fact files (588 KB, 60 numbered records each)** with a planted f07/f11 contradiction and an index precedence rule | compaction + cross-turn `save_note` recall; **bash disabled** |
+| `tc-084-stale-config-drift` | 4 | **40 service configs** + external `mutate_all.sh` touching 3 | inventory in a note → external drift → reconcile keeping NEW values |
+| `tc-085-debug-with-feedback` | 3 | buggy 5-module service, 1500-row `transactions.log`, 5 test files | misleading symptom → real traceback → pivot to 3 planted root causes |
+| `tc-086-plan-tracked-migration` | 4 | **60 modules + 1500-row CSV + v1/v2 schemas** | `update_plan` kept accurate (and numeric) across a four-phase migration |
+| `tc-087-ambiguity-cleanup` | 2 | **200 generated config files** across 4 generations | ask before deleting, then scoped delete of exactly the 50 v1 files |
+| `tc-088-spreadsheet-formulas` | 3 | **1500-row sales CSV + report spec** | workbook + guarded formulas (`IF`/`IFERROR`), audit for `#DIV/0!` |
+| `tc-089-note-lifecycle` | 3 | six preference keys + filler context | save → update (same keys) → clear with empty content |
+| `tc-090-interrupted-refactor` | 2 | **12-module legacy repo** + tests | stop after one file, then resume from disk without redoing it |
+
+All use `profile = "conversation"` (conversational metrics only) and a tool
+policy via `workspace.allow_tools` / `bash` where the scenario calls for it
+(`tc-083` and `tc-087` and `tc-089` disable bash or allow only specific tools).
+Data files exceed 1000 lines wherever the scenario needs real volume. No case
+uses `[[expect.tools]]` process expectations — the judge reads those as plan
+violations. Run with `--suite conversation --tag tc`.
 
 ### 24k / 4-turn stress variants
 

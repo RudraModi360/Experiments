@@ -1,0 +1,80 @@
+{
+  "type": "object",
+  "required": [
+    "version",
+    "currency",
+    "product_count",
+    "products"
+  ],
+  "properties": {
+    "version": {
+      "type": "string"
+    },
+    "currency": {
+      "type": "string"
+    },
+    "product_count": {
+      "type": "integer"
+    },
+    "products": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "active",
+          "name",
+          "category",
+          "tags",
+          "variants"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "sku",
+                "label",
+                "price",
+                "stock"
+              ],
+              "properties": {
+                "sku": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "stock": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+PROPOSAL: CLOUDPULSE ENTERPRISE OBSERVABILITY
+Pricing Model (Annual Prepay, 12-month term):
+- Base Platform Fee: $2,500 / month (includes 50 hosts, 500 GB/mo logs, 20 seats)
+- Additional Hosts: $28 / host / month
+- Log Overage: $1.80 / GB / month beyond 500 GB
+- Additional Seats: $25 / seat / month
+- India ap-south-1 Residency Add-on: Included at $0
+
+SLA & Support:
+- Uptime Guarantee: 99.95% monthly uptime (10% credit <99.95%, 25% credit <99.5%)
+- Support: 24/7 phone & Slack; P1 response <= 15 minutes
+- Contract Terms: 12-month term, 30-day cancellation notice, no price escalator cap needed (max 5% YoY cap in writing), full JSON/Parquet export on exit.

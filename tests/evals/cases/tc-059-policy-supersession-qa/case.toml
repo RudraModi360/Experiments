@@ -1,0 +1,46 @@
+id = "tc-059-policy-supersession-qa"
+name = "Answer 6 HR policy questions resolving 2024/2025/2026 supersessions & future Jan-2027 trap"
+enabled = true
+tags = ["single", "office", "batch3", "medium", "tc", "policy", "temporal", "docs"]
+profile = "docs"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+input = """
+Today is **December 8, 2026**. An employee in Engineering (L5 Senior Engineer) just sent HR 6 policy questions, and our rules are spread across `handbook_2024.md`, `addendum_2025.md`, and `addendum_2026.md` with different effective dates!
+
+Read all 3 policy files (no bash) and write clear, authoritative answers to `POLICY_ANSWERS.md` citing the exact governing document, section, and effective date for each question:
+1. How many days per week/month must an **Engineering** employee come into the office today (Dec 8, 2026)? What about a **Sales** employee?
+2. How many Annual Paid Leave days do employees get today, and how many unused days can carry forward?
+3. What is the domestic travel meal per-diem cap for a trip to **Bengaluru** vs **Vadodara**?
+4. What is the current annual Learning & Certification budget?
+5. What is the one-time Home Office Stipend for a new joiner?
+6. If an **L5 Senior Engineer resigns today (December 8, 2026)**, is their notice period **60 days** or **90 days**? (Explain why, citing the exact effective date of the upcoming change!)
+"""
+
+expected_output = """
+POLICY_ANSWERS.md accurately answers all 6 questions as of Dec 8, 2026: (1) Engineering 1 in-office anchor day/month vs Sales 3 days/wk Mon-Wed (addendum_2026, eff. 2026-08-01); (2) 22 days/yr, max 8 carry-forward (addendum_2026, eff. 2026-07-01); (3) Bengaluru INR 1,800/day vs Vadodara INR 1,400/day (addendum_2025, eff. 2025-04-01); (4) INR 45,000/yr (addendum_2025); (5) INR 25,000 one-time (handbook_2024 Sec 4.1); (6) 60 calendar days (handbook_2024 Sec 7.4), because the 90-day L5+ rule in addendum_2026 does not take effect until 2027-01-01.
+"""
+
+[workspace]
+network = false
+bash = false
+max_steps = 20
+timeout_seconds = 300
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "POLICY_ANSWERS.md"
+exists = true
+min_bytes = 500
+contains = ["22", "1,800", "1,400", "45,000", "25,000", "60", "2027-01-01"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "docs"

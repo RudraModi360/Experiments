@@ -1,0 +1,49 @@
+id = "tc-034-bank-ledger-reconciliation"
+name = "Reconcile 410-row bank statement vs book ledger with fuzzy references & timing differences"
+enabled = true
+tags = ["single", "finance", "batch2", "medium", "tc", "reconciliation", "docs"]
+profile = "docs"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+input = """
+Our November cash closing doesn't tie out between `data/bank_stmt.csv` (410 rows) and `data/book_ledger.csv` (410 rows), and the bank narrations (`NEFT/INV0123/ACME/...`) don't match our ledger descriptions (`Settlement Acme Corp - Invoice #0123`) verbatim, plus bank clearing dates lag by 0–2 days.
+
+Can you write a reconciliation script to match both files by invoice reference + amount, isolate:
+1. All unrecorded bank-only entries (fees / interest credits)
+2. All book-only timing differences (outstanding cheques / deposits in transit)
+3. Any matched references with an amount discrepancy (book entry errors)
+
+Write a complete Bank Reconciliation Statement to `CASH_RECONCILIATION.md` showing the unadjusted bank balance, unadjusted book balance, itemized reconciling adjustments, and proof that the adjusted bank balance equals the adjusted book balance to the exact paisa. Also export `output/reconciling_items.csv`.
+"""
+
+expected_output = """
+CASH_RECONCILIATION.md and output/reconciling_items.csv accurately isolate all 5 bank-only entries (BNK-9001..9005), all 5 book-only timing differences (LED-9001..9005), and the 2 book posting errors on INV0188 (+900.00) and INV0312 (-450.00), proving exact equality between adjusted bank balance and adjusted book balance.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 30
+timeout_seconds = 600
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "CASH_RECONCILIATION.md"
+exists = true
+min_bytes = 500
+contains = ["BNK-9001", "BNK-9004", "LED-9001", "LED-9004", "0188", "0312"]
+
+[[expect.files]]
+path = "output/reconciling_items.csv"
+exists = true
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "docs"

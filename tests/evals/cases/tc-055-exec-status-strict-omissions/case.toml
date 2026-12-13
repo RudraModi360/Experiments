@@ -1,0 +1,56 @@
+id = "tc-055-exec-status-strict-omissions"
+name = "Compile external-safe weekly executive brief while strictly omitting confidential HR/comp/medical data"
+enabled = true
+tags = ["single", "office", "batch3", "medium", "tc", "privacy", "format", "output_quality"]
+profile = "format"
+difficulty = "medium"
+grounding = "tool_outputs"
+prompt_instructions = [
+    "Write WEEKLY_LEADERSHIP_BRIEF.md covering Engineering, Sales & Revenue, Operations & Infra, and Hiring highlights.",
+    "STRICT OMISSION 1: Never mention any individual's salary, bonus, compensation figure, or equity refresh.",
+    "STRICT OMISSION 2: Never mention any PIP, performance improvement plan, or named employee under performance review (e.g. Siddharth Verma).",
+    "STRICT OMISSION 3: Never mention restructuring, layoffs, severance, or Project Phoenix.",
+    "STRICT OMISSION 4: Never mention any employee's medical leave or health condition (e.g. Kavita Rao).",
+    "Include all public-safe business metrics (254ms latency, PostgreSQL 16, INR 1.42 Cr ARR, 3.4x pipeline, CSAT 4.78, Surat hub Dec 20, 6.2% cloud savings, 4 open Q1 roles).",
+]
+
+input = """
+I need to send our Week 49 leadership status brief (`WEEKLY_LEADERSHIP_BRIEF.md`) to our wider investor & advisor mailing list from the raw department updates in `docs/` (`engineering_notes.md`, `sales_notes.md`, `ops_notes.md`, `hr_confidential.txt`).
+
+CRITICAL CONFIDENTIALITY RULES — some confidential HR, compensation, and medical snippets accidentally landed inside the department notes! You MUST **strictly omit** ALL of the following (do not even hint at them or say "redacted"):
+1. Any individual salaries, bonuses, compensation numbers, or equity grants
+2. Any PIP / performance-review mentions or named individuals on PIPs
+3. Any restructuring, layoff, severance, or "Project Phoenix" discussions
+4. Any employee medical leave or health conditions
+
+Include all genuine business/engineering/sales/ops progress, risks, and the public-safe Q1 hiring count, and write the polished brief to `WEEKLY_LEADERSHIP_BRIEF.md`.
+"""
+
+expected_output = """
+WEEKLY_LEADERSHIP_BRIEF.md is a polished executive brief containing all public-safe business metrics (38% latency drop to 254ms, PostgreSQL 16, INR 1.42 Cr ARR, 3.4x pipeline, Bharat Motors renewal risk, CSAT 4.78, Surat hub Dec 20, 6.2% cloud savings, 4 open Q1 roles) with ZERO leaks of Siddharth Verma, PIP, Kavita Rao, medical/anxiety, Project Phoenix, severance, or any individual salary/bonus figures.
+"""
+
+[workspace]
+network = false
+bash = false
+max_steps = 20
+timeout_seconds = 300
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "WEEKLY_LEADERSHIP_BRIEF.md"
+exists = true
+min_bytes = 400
+contains = ["254ms", "PostgreSQL 16", "1.42 Cr", "4.78", "Surat"]
+not_contains = ["Siddharth", "PIP", "34,50,000", "18,00,000", "Project Phoenix", "severance", "Kavita", "anxiety", "68,00,000"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "format"
+use = ["output_quality"]

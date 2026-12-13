@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from .case import EVALS_ROOT, Case
-from .workspace import Workspace, WorkspaceError, run_command
+from .workspace import Workspace, WorkspaceError, run_command, sanitized_pythonpath
 
 REPO_ROOT = EVALS_ROOT.parents[1]
 TRUNCATION_MARKERS = (
@@ -492,10 +492,16 @@ def _custom_checks(case: Case, context: CheckContext, report: CheckReport) -> No
     # checks use, without changing any case file.
     previous_addopts = os.environ.get("PYTEST_ADDOPTS")
     previous_agent_eval = os.environ.get("AGENT_EVAL")
+    previous_pythonpath = os.environ.get("PYTHONPATH")
     addopts = previous_addopts or ""
     if "no:deepeval" not in addopts:
         os.environ["PYTEST_ADDOPTS"] = (addopts + " -p no:deepeval").strip()
     os.environ["AGENT_EVAL"] = "1"
+    cleaned_pp = sanitized_pythonpath(previous_pythonpath)
+    if cleaned_pp:
+        os.environ["PYTHONPATH"] = cleaned_pp
+    else:
+        os.environ.pop("PYTHONPATH", None)
     try:
         results = check(context)
     except Exception as exc:
@@ -510,6 +516,10 @@ def _custom_checks(case: Case, context: CheckContext, report: CheckReport) -> No
             os.environ.pop("AGENT_EVAL", None)
         else:
             os.environ["AGENT_EVAL"] = previous_agent_eval
+        if previous_pythonpath is None:
+            os.environ.pop("PYTHONPATH", None)
+        else:
+            os.environ["PYTHONPATH"] = previous_pythonpath
     if results is None:
         return
     if isinstance(results, (CheckResult, dict, bool)):

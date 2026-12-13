@@ -1,0 +1,63 @@
+id = "tc-042-broken-excel-formula-auditor"
+name = "Audit & repair 7 planted Excel formula bugs (#REF!, #DIV/0!, circular ref, silent hardcode, off-by-one)"
+enabled = true
+tags = ["multiturn", "excel", "batch3", "hard", "tc", "xlsx", "audit"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 scans broken_model.xlsx via Python/openpyxl without modifying it and uncovers all 7 planted bugs (#REF! in J9, typo sheet ref 'Assumption'! in D5, unguarded #DIV/0! in B7/Row 7, silent hardcoded 999999 in H4, off-by-one SUM(B10:L10) missing Dec in N10, wrong sign +B10 instead of -B10 in Row 11 Operating_Profit, and circular reference between Row 12 Bonus_Accrual and Row 13 PreTax_Income). Turn 2 writes a complete FORMULA_AUDIT_REPORT.md with cell coordinates and proposed fixes. Turn 3 applies all 7 approved fixes into fixed_model.xlsx (keeping broken_model.xlsx untouched) and confirms exact repaired FY totals.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Our CFO opened `broken_model.xlsx` right before the board meeting and noticed `#REF!` errors, a `#DIV/0!` in January, a circular-reference warning, and suspiciously inflated July revenue and Operating Profit numbers!
+
+First, please run a Python inspection script over `broken_model.xlsx` (do NOT modify `broken_model.xlsx`!) and audit every single formula and numeric cell across `Assumptions`, `Monthly_P&L`, and `Executive_Rollup`. List every bug you find with exact sheet name, cell coordinate, current formula/value, and why it's wrong.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Whoa, catching the silent hardcoded `999999` in `H4`, the off-by-one `SUM(B10:L10)` in `N10`, and the `+` sign bug in `Operating_Profit` saved us from a huge embarrassment!
+
+Please write your full findings and exact proposed replacement formulas to `FORMULA_AUDIT_REPORT.md` for CFO sign-off. For the circular reference in `Bonus_Accrual` (Row 12), propose computing `Bonus_Accrual = MAX(0, Operating_Profit * 0.10)` (i.e., `=MAX(0, <col>11*0.10)`) so `PreTax_Income = Operating_Profit - Bonus_Accrual` is completely non-circular.
+"""
+
+[[turns]]
+role = "user"
+content = """
+CFO approved all 7 fixes! Please apply every fix and save the repaired workbook as `fixed_model.xlsx` (keep `broken_model.xlsx` untouched), verify via Python that zero `#REF!`, `#DIV/0!`, circular refs, or silent hardcodes remain, and report the exact corrected FY Total Revenue, FY Total OpEx, FY Operating Profit, and FY PreTax Income.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 45
+timeout_seconds = 900
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[expect]
+files_unchanged = ["broken_model.xlsx"]
+
+[[expect.files]]
+path = "FORMULA_AUDIT_REPORT.md"
+exists = true
+min_bytes = 500
+contains = ["H4", "D5", "J9", "N10", "999999"]
+
+[[expect.files]]
+path = "fixed_model.xlsx"
+exists = true
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

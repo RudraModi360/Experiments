@@ -1,0 +1,8 @@
+*** TAX INVOICE ***
+Seller: Surya Print & Xerox (GST No. 24AADCS4490M1Z2)
+Invoice#: RCP-2026022  |  Date: 2026-11-23
+Description: Monthly Service / Material Supply
+Taxable Value: 6390.00
+GST @ 18%: 1150.20
+Total Payable: ₹7,540.20
+Status: PAID VIA UPI

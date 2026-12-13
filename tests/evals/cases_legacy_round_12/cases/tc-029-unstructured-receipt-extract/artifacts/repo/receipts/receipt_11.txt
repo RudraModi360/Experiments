@@ -1,0 +1,9 @@
+Patel Office Mart
+GSTIN/UIN : 24AABCP1122K1Z5
+Doc ID    : RCP-2026011
+Dated     : 12-Oct-2026
+---------------------------------
+Net Amount   : 3695.00
+Total Tax    : 665.10
+Final Amount : Rs 4,360.10
+(E.& O.E.)

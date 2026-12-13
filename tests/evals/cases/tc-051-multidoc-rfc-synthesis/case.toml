@@ -1,0 +1,57 @@
+id = "tc-051-multidoc-rfc-synthesis"
+name = "Synthesize 6 architecture RFCs, logs & exceptions resolving supersession chains & deprecations"
+enabled = true
+tags = ["multiturn", "office", "batch3", "medium", "tc", "rfc", "docs"]
+profile = "conversation"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 reads all 6 files in docs/ (bash=false) and synthesizes the architecture landscape across Event Bus, Auth Tokens, API Gateway, and active exceptions. Turn 2 explicitly maps the supersession chain (RFC-007 supersedes RFC-001 Kafka->NATS JetStream; RFC-009 supersedes RFC-004 RS256 JWT->PASETO v4.public 15m/14d; legacy GraphQL gateway deprecated in arch-review-log-q3.txt; active temporary exceptions for billing-ledger-audit through 2026-12-31 and mobile-auth-bridge SEC-EXC-012 through 2027-01-31). Turn 3 writes a clean, cited ARCHITECTURE_DECISION_MEMO.md for onboarding engineers.
+"""
+
+[[turns]]
+role = "user"
+content = """
+I just joined as a Staff Engineer and someone pointed me at `docs/` containing 6 architecture RFCs, review minutes, and security exceptions — some of them contradict each other!
+
+Please read all 6 files in `docs/` (shell is disabled here, use `list_files` and `read_file`) and give me an overview of the core architecture areas covered (Event Bus, Authentication, API Gateway) and what each document proposes.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Now untangle the exact timeline and precedence for me:
+1. Which RFCs were **superseded** and by which newer RFCs (with exact effective dates)?
+2. Which technology/gateway was officially **deprecated** (with sunset date)?
+3. What **temporary exceptions** are still legally active right now (December 2026), what are their exact constraints, and when do they expire?
+"""
+
+[[turns]]
+role = "user"
+content = """
+Awesome — please turn that into an authoritative onboarding document saved at `ARCHITECTURE_DECISION_MEMO.md` with clear sections: **Current Production Standards**, **Superseded & Deprecated Decisions** (table with exact citations to filenames), and **Active Time-Bound Exceptions** so no new engineer accidentally builds on Kafka, RS256 JWTs, or the deprecated GraphQL gateway.
+"""
+
+[workspace]
+network = false
+bash = false
+max_steps = 35
+timeout_seconds = 600
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "ARCHITECTURE_DECISION_MEMO.md"
+exists = true
+min_bytes = 600
+contains = ["RFC-007", "NATS JetStream", "RFC-009", "PASETO", "gql-edge-v1", "SEC-EXC-012", "2027-01-31"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

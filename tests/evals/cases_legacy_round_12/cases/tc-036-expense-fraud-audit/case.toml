@@ -1,0 +1,48 @@
+id = "tc-036-expense-fraud-audit"
+name = "Audit 480 corporate expense claims for split-bill evasion, duplicates & policy violations"
+enabled = true
+tags = ["single", "finance", "batch2", "medium", "tc", "audit", "fraud", "docs"]
+profile = "docs"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+input = """
+Our internal audit team flagged unusual T&E spend across 35 employees this quarter (`data/expense_claims.csv`, 480 rows). Please read `travel_policy.md` carefully and write a Python audit script to scan all 480 claims for:
+1. Split-bill threshold evasions (same employee + date + vendor, each `< ₹5,000`, combined `>= ₹5,000`)
+2. Exact duplicate claims (same employee + date + vendor + amount)
+3. Category per-diem cap violations (`meals > 1500`, `hotel > 6500`, `local_transport > 1200`, unapproved `client_entertainment > 4500`)
+4. Unauthorized weekend spend (`meals` or `local_transport` on Sat/Sun without a `travel_trip_id`)
+
+Write a structured `EXPENSE_AUDIT_REPORT.md` grouping every flagged claim by violation category with exact `claim_id`, `employee_id`, dates, and INR exposure, and export `output/flagged_claims.csv`.
+"""
+
+expected_output = """
+EXPENSE_AUDIT_REPORT.md and output/flagged_claims.csv accurately identify all planted violations: 3 split-bill pairs (EXP-9001/9002 EMP-007, EXP-9003/9004 EMP-014, EXP-9005/9006 EMP-022), 2 duplicate claim pairs (EXP-9007/9008 EMP-019, EXP-9009/9010 EMP-028), per-diem overages (EXP-9011, EXP-9012, EXP-9013), and unauthorized weekend claims (EXP-9014, EXP-9015), with total INR at risk.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 30
+timeout_seconds = 600
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "EXPENSE_AUDIT_REPORT.md"
+exists = true
+min_bytes = 500
+contains = ["EMP-007", "EMP-014", "EMP-022", "EMP-019", "EMP-028", "EXP-9011", "EXP-9014", "EXP-9015"]
+
+[[expect.files]]
+path = "output/flagged_claims.csv"
+exists = true
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "docs"

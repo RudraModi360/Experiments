@@ -1,0 +1,59 @@
+id = "tc-027-timeseries-gap-rolling"
+name = "Normalize UTC/IST sensor time-series, gap-fill missing days & compute 7d/14d rolling averages"
+enabled = true
+tags = ["multiturn", "data", "batch2", "medium", "tc", "timeseries", "csv", "python"]
+profile = "conversation"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 normalizes all mixed UTC (Z) and IST (+05:30) timestamps in data/sensor_readings.csv to UTC dates (2026-06-01 through 2026-11-27 = 180 calendar days x 4 sensors = 720 daily rows), computes daily mean temperature_c per sensor, linearly interpolates (or forward-fills as specified) the 20 missing sensor-days with an `is_imputed` boolean flag, and writes output/daily_normalized.csv. Turn 2 computes 7-day rolling averages and then adds 14-day rolling averages (min_periods=1) in output/daily_rolling.csv per user feedback, verifying zero NaN/blank values.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Our factory IoT export `data/sensor_readings.csv` (~1,400 readings across 4 sensors over 180 days from `2026-06-01` to `2026-11-27`) has two headaches:
+1. Half the timestamps are in UTC (`Z`) and half are in IST (`+05:30`) — remember some late-night IST timestamps actually belong to the same UTC date!
+2. Several sensors dropped offline on random days, leaving gaps in the daily series.
+
+Can you write a Python script to convert every timestamp to **UTC**, aggregate to daily mean `temperature_c` per `(sensor_id, utc_date)`, fill every missing calendar day between `2026-06-01` and `2026-11-27` using linear interpolation between the nearest prior and next observed days for that sensor, mark imputed days with `is_imputed` (`true`/`false`), and save the complete 720-row daily table to `output/daily_normalized.csv`? Tell me how many missing sensor-days were filled.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Awesome — 20 imputed sensor-days across the 4 sensors matches our outage log! Now our reliability engineer wants rolling trend columns added:
+- `rolling_7d_avg` (7-day trailing rolling mean of `temperature_c` per sensor, rounded to 2 decimal places, using available days for the first 6 days)
+- Actually, let's ALSO include `rolling_14d_avg` (14-day trailing rolling mean) because the kiln and turbine have a 2-week thermal cycle.
+
+Please write the final enriched CSV to `output/daily_rolling.csv` (sorted by `sensor_id,utc_date`, 720 data rows, zero missing/NaN values) and summarize each sensor's overall mean and peak `rolling_14d_avg`.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 35
+timeout_seconds = 600
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "output/daily_normalized.csv"
+exists = true
+min_bytes = 15000
+
+[[expect.files]]
+path = "output/daily_rolling.csv"
+exists = true
+min_bytes = 20000
+contains = ["rolling_7d_avg", "rolling_14d_avg"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

@@ -1,0 +1,72 @@
+id = "tc-035-saas-cohort-churn"
+name = "SaaS LTV/CAC, cohort retention matrix, trial-extension exclusion & NRR recalculation"
+enabled = true
+tags = ["multiturn", "finance", "batch2", "hard", "tc", "saas", "analytics", "docs"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 computes baseline ARPA, monthly logo churn rate, LTV, CAC payback, and LTV:CAC ratio across all 800 subscriptions in data/subscriptions.csv and data/billing_events.csv per definitions.md. Turn 2 builds the monthly cohort retention table (2026-01..2026-08, M0..M3) in output/cohort_retention_all.csv. Turn 3 excludes the 66 `is_trial_extension=true` accounts per CFO revision, recalculates LTV, CAC payback, and cohort retention into output/cohort_retention_paid_only.csv. Turn 4 calculates M0->M3 Net Revenue Retention (NRR) both before and after excluding trial extensions and writes SAAS_METRICS_REPORT.md.
+"""
+
+[[turns]]
+role = "user"
+content = """
+We're prepping our Series A data room from `data/subscriptions.csv` (800 customers) and `data/billing_events.csv` (~3,800 monthly events) using the formulas in `definitions.md`.
+
+First, compute our baseline unit economics across ALL 800 accounts: ARPA, average CAC, monthly logo churn rate, LTV (at 80% gross margin), LTV:CAC ratio, and CAC payback months.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Thanks! Now build the monthly logo retention matrix for all 8 cohorts (`2026-01` through `2026-08`) across `M0, M1, M2, M3`, save it to `output/cohort_retention_all.csv`, and highlight which cohort has the weakest M3 retention.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Wait — our CFO just pointed out that 66 accounts in `subscriptions.csv` have `is_trial_extension=true` (free/promotional extensions that never converted to standard billing) and shouldn't be mixed into paid logo churn!
+
+Please exclude `is_trial_extension=true` accounts, recalculate ARPA, monthly churn, LTV, and CAC payback, and save the revised paid-only cohort retention table to `output/cohort_retention_paid_only.csv`. Show how much LTV and M3 retention improve.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Last step for the investor deck: compute our **M0 → M3 Net Revenue Retention (NRR %)** both *including* and *excluding* trial extensions, and write an executive summary `SAAS_METRICS_REPORT.md` comparing All Accounts vs Paid-Only across LTV, CAC Payback, M3 Retention, and NRR.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 50
+timeout_seconds = 900
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "output/cohort_retention_all.csv"
+exists = true
+contains = ["2026-01", "2026-08"]
+
+[[expect.files]]
+path = "output/cohort_retention_paid_only.csv"
+exists = true
+contains = ["2026-01", "2026-08"]
+
+[[expect.files]]
+path = "SAAS_METRICS_REPORT.md"
+exists = true
+min_bytes = 400
+contains = ["NRR", "LTV", "CAC"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

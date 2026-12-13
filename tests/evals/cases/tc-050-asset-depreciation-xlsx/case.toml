@@ -1,0 +1,48 @@
+id = "tc-050-asset-depreciation-xlsx"
+name = "Build 85-asset Straight-Line vs WDV 5-year depreciation XLSX schedule with live formulas"
+enabled = true
+tags = ["single", "excel", "batch3", "medium", "tc", "xlsx", "accounting"]
+profile = "format"
+difficulty = "medium"
+grounding = "tool_outputs"
+prompt_instructions = [
+    "Create output/depreciation_schedule.xlsx with Asset_Register, SLM_Schedule, WDV_Schedule, and Comparison_Summary tabs.",
+    "Use live Excel formulas for SLM (zeroing out after useful_life_yrs=3 for IT_Hardware) and WDV (capping depreciation so NBV never drops below salvage_value_inr).",
+    "Summarize all 5 asset classes + TOTAL on Comparison_Summary using live SUMIFS formulas comparing 5-year SLM vs WDV totals.",
+]
+
+input = """
+Our statutory auditor asked for a 5-year fixed-asset depreciation comparison workbook (`output/depreciation_schedule.xlsx`) covering all 85 capital assets in `data/assets.csv` under both Straight-Line (SLM) and Written-Down Value (WDV) per `accounting_policy.md`.
+
+Watch out for two classic traps:
+- `IT_Hardware` has a 3-year useful life, so Years 4 and 5 under SLM must be `0`!
+- Under WDV, cumulative depreciation must never push Closing Net Book Value below `salvage_value_inr`.
+
+Build `output/depreciation_schedule.xlsx` with all 4 formula-driven tabs (`Asset_Register`, `SLM_Schedule`, `WDV_Schedule`, `Comparison_Summary`) and report the 5-year consolidated SLM total, WDV total, and timing delta in chat.
+"""
+
+expected_output = """
+output/depreciation_schedule.xlsx contains all 4 tabs (Asset_Register, SLM_Schedule, WDV_Schedule, Comparison_Summary) with live Excel formulas enforcing the 3-year useful life cutoff for IT_Hardware under SLM and the salvage-value floor under WDV, plus SUMIFS class rollups.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 30
+timeout_seconds = 600
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "output/depreciation_schedule.xlsx"
+exists = true
+min_bytes = 25000
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "format"

@@ -96,7 +96,7 @@ def test_two_models_produce_two_targets(monkeypatch):
 
 def test_chain_spec_keeps_explicit_provider_pairs(monkeypatch):
     monkeypatch.setenv("EVAL_SERVING_CHAIN", "openai:model-a,openai:model-b")
-    assert serving._chain_specs() == [("openai", "model-a"), ("openai", "model-b")]
+    assert serving._chain_specs() == [("openai", "model-a", ""), ("openai", "model-b", "")]
 
 
 def test_default_is_a_single_target(monkeypatch):
@@ -134,7 +134,9 @@ def test_preflight_passes_with_nvidia_key(monkeypatch):
     monkeypatch.setenv("EVAL_OPENAI_BASE_URL", NIM_URL)
     monkeypatch.setenv("EVAL_OPENAI_MODEL", "model-a,model-b")
     monkeypatch.setenv("NVIDIA_API_KEY", MOCK_KEY)
-    serving.serving_preflight()  # no exception
+    # Key resolution only: the connectivity probe is covered by
+    # tests/test_eval_probe.py so this test stays offline.
+    serving.serving_preflight(probe=False)
 
 
 def test_preflight_skipped_when_serving_disabled(monkeypatch):
@@ -144,7 +146,7 @@ def test_preflight_skipped_when_serving_disabled(monkeypatch):
 
 def test_preflight_passes_for_a_local_endpoint(monkeypatch):
     monkeypatch.setenv("EVAL_OPENAI_BASE_URL", "http://127.0.0.1:8000/v1")
-    serving.serving_preflight()
+    serving.serving_preflight(probe=False)
 
 
 if __name__ == "__main__":

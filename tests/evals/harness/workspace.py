@@ -24,6 +24,8 @@ from context_agent.utilities.html_text import HtmlTextExtractor
 
 from .case import ARTIFACTS_DIR, ArtifactSpec, Case, SetupCommand
 
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
 IGNORE_DIRS = {
     ".git", "node_modules", "__pycache__", ".mypy_cache", ".pytest_cache",
     ".ruff_cache", ".venv", "venv", "env", ".DS_Store",
@@ -250,6 +252,27 @@ def _shell() -> str:
     return shutil.which("bash") or os.environ.get("SHELL") or "/bin/sh"
 
 
+def sanitized_pythonpath(raw: str | None, exclude_root: Path = REPO_ROOT) -> str:
+    """Drop *exclude_root* so sandbox ``tests/`` modules are not shadowed."""
+    if not raw:
+        return ""
+    try:
+        excluded = exclude_root.resolve()
+    except OSError:
+        excluded = exclude_root
+    kept: list[str] = []
+    for entry in raw.split(os.pathsep):
+        if not entry:
+            continue
+        try:
+            if Path(entry).resolve() == excluded:
+                continue
+        except OSError:
+            pass
+        kept.append(entry)
+    return os.pathsep.join(kept)
+
+
 def _subprocess_env() -> dict[str, str]:
     """Environment for commands run inside a case workspace.
 
@@ -261,6 +284,11 @@ def _subprocess_env() -> dict[str, str]:
     env = os.environ.copy()
     env.setdefault("PYTHONUNBUFFERED", "1")
     env["AGENT_EVAL"] = "1"
+    cleaned_pp = sanitized_pythonpath(env.get("PYTHONPATH"))
+    if cleaned_pp:
+        env["PYTHONPATH"] = cleaned_pp
+    else:
+        env.pop("PYTHONPATH", None)
     addopts = env.get("PYTEST_ADDOPTS", "")
     if "no:deepeval" not in addopts:
         env["PYTEST_ADDOPTS"] = (addopts + " -p no:deepeval").strip()

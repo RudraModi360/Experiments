@@ -1,0 +1,9 @@
+Shree Ganesh Logistics
+GSTIN/UIN : 24AABCS3319Q1Z4
+Doc ID    : RCP-2026020
+Dated     : 21-Nov-2026
+---------------------------------
+Net Amount   : 5900.00
+Total Tax    : 1062.00
+Final Amount : Rs 6,962.00
+(E.& O.E.)

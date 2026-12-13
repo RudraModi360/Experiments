@@ -1,0 +1,8 @@
+*** TAX INVOICE ***
+Seller: Patel Office Mart (GST No. 24AABCP1122K1Z5)
+Invoice#: RCP-2026016  |  Date: 2026-11-17
+Description: Monthly Service / Material Supply
+Taxable Value: 4920.00
+GST @ 18%: 885.60
+Total Payable: ₹5,805.60
+Status: PAID VIA UPI

@@ -1,0 +1,9 @@
+Narmada Cloud Hosting
+GSTIN/UIN : 24AAACN8812P1Z1
+Doc ID    : RCP-2026014
+Dated     : 15-Nov-2026
+---------------------------------
+Net Amount   : 4430.00
+Total Tax    : 797.40
+Final Amount : Rs 5,227.40
+(E.& O.E.)

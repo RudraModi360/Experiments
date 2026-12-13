@@ -1,0 +1,14 @@
+========================================
+        PATEL OFFICE MART
+    Alkapuri, Vadodara - 390007
+    GSTIN: 24AABCP1122K1Z5
+----------------------------------------
+Receipt No : RCP-2026021
+Bill Date  : 22/11/2026
+Items:
+  1. Office Supplies & Consumables   Rs. 6145.00
+  CGST (9%) + SGST (9%)              Rs. 1106.10
+----------------------------------------
+GRAND TOTAL : INR 7,251.10
+Thank you for your business!
+========================================

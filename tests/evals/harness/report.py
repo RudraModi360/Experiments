@@ -44,14 +44,22 @@ def _metric_failures(rows: list[dict[str, Any]]) -> list[str]:
     ]
 
 
-def _status(checks, metric_rows: list[dict[str, Any]], metric_error: str | None) -> str:
+def _status(
+    checks,
+    metric_rows: list[dict[str, Any]],
+    metric_error: str | None,
+    *,
+    is_infra: bool = False,
+) -> str:
     """Mirror the pytest verdict: only infra and LLM metric failures gate.
 
     Deterministic checks are evidence (see test_agent_eval.py and README); they
     are still reported in `checks_passed` / `deterministic_failures`, but they
     must not turn a metric-passing case into a reported failure.
     """
-    if checks.infra_failures:
+    if is_infra or checks.infra_failures:
+        return "infra"
+    if any(row.get("error") and row.get("score") is None for row in metric_rows):
         return "infra"
     if metric_error or _metric_failures(metric_rows):
         return "fail"
@@ -171,13 +179,14 @@ def _final_markdown(
 
 
 def _summary_row(case: Case, result, checks, metric_rows: list[dict[str, Any]],
-                 metric_error: str | None, run_id: str, views=None) -> dict[str, Any]:
+                 metric_error: str | None, run_id: str, views=None,
+                 is_infra: bool = False) -> dict[str, Any]:
     row = {
         "case": case.id,
         "name": case.name,
         "profile": case.profile,
         "tags": case.tags,
-        "status": _status(checks, metric_rows, metric_error),
+        "status": _status(checks, metric_rows, metric_error, is_infra=is_infra),
         "checks_passed": checks.passed,
         "deterministic_failures": [x.name for x in checks.deterministic_failures],
         "infra_failures": [x.name for x in checks.infra_failures],
@@ -249,6 +258,7 @@ def write_report(
     metric_error: str | None = None,
     run_id: str | None = None,
     views=None,
+    is_infra: bool = False,
 ) -> Path:
     run_id = run_id or current_run_id()
     out = case_run_dir(run_id, case.id)
@@ -282,6 +292,9 @@ def write_report(
         _final_markdown(case, result, checks, metric_rows, views=views), encoding="utf-8"
     )
 
-    row = _summary_row(case, result, checks, metric_rows, metric_error, run_id, views=views)
+    row = _summary_row(
+        case, result, checks, metric_rows, metric_error, run_id,
+        views=views, is_infra=is_infra,
+    )
     _update_summary(run_id, row)
     return out

@@ -1,0 +1,54 @@
+id = "tc-047-pivot-aggregation-ranking"
+name = "Build 2,000-row POS pivot-style XLSX workbook with SUMIFS/COUNTIFS/SUMPRODUCT & Top-10 ranking"
+enabled = true
+tags = ["single", "excel", "batch3", "medium", "tc", "xlsx", "pivot"]
+profile = "format"
+difficulty = "medium"
+grounding = "tool_outputs"
+prompt_instructions = [
+    "Create output/pos_analytics.xlsx with Transactions (all 2,000 rows), Store_Category_Matrix, and Top_10_Products tabs.",
+    "Use live Excel SUMIFS, COUNTIFS, and/or SUMPRODUCT formulas on Store_Category_Matrix (6 stores x 5 categories + row/column totals).",
+    "Rank the Top 10 products by net_revenue (sold transactions only) on Top_10_Products using live SUMIFS/COUNTIFS formulas and share-of-total % (IFERROR).",
+    "Export output/top10_products.csv matching the ranked Top 10 table.",
+]
+
+input = """
+Our retail ops team exported 2,000 POS transactions (`data/pos_transactions.csv`) spanning 6 stores, 5 categories, and 45 products (including ~5% returned orders).
+
+Build `output/pos_analytics.xlsx` with 3 tabs:
+1. `Transactions`: all 2,000 rows from `data/pos_transactions.csv`.
+2. `Store_Category_Matrix`: a pivot-style cross-tab of all 6 stores (rows) × 5 categories (columns) + `Store_Total` and `Category_Total` using live Excel `SUMIFS` (or `SUMPRODUCT`) formulas for `net_revenue` (only `status="sold"`), plus a companion `Transaction_Count` matrix using `COUNTIFS`.
+3. `Top_10_Products`: the top 10 products ranked descending by `net_revenue`, with `Units_Sold`, `Order_Count`, `Net_Revenue`, and `Share_of_Total_%` all driven by live Excel `SUMIFS`/`COUNTIFS`/`IFERROR` formulas referencing `Transactions`.
+
+Also export the Top 10 table to `output/top10_products.csv` and list the #1 store and #1 product in your reply.
+"""
+
+expected_output = """
+output/pos_analytics.xlsx contains all 2,000 rows in Transactions, dynamic SUMIFS/COUNTIFS/SUMPRODUCT cross-tabs in Store_Category_Matrix, and a formula-driven Top_10_Products tab matching output/top10_products.csv.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 30
+timeout_seconds = 600
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "output/pos_analytics.xlsx"
+exists = true
+min_bytes = 40000
+
+[[expect.files]]
+path = "output/top10_products.csv"
+exists = true
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "format"

@@ -1,0 +1,58 @@
+id = "tc-033-loan-amortization-prepay"
+name = "Home loan 240-month EMI amortization schedule & annual lump-sum prepayment simulator"
+enabled = true
+tags = ["multiturn", "finance", "batch2", "medium", "tc", "loan", "python"]
+profile = "conversation"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 computes the exact 240-month baseline EMI amortization schedule for ₹65,00,000 at 8.75% p.a. into output/baseline_schedule.csv (EMI ≈ ₹57,441.20, closing balance 0.00 at month 240) and reports exact EMI and total interest. Turn 2 models an annual ₹2,50,000 lump-sum prepayment at every 12th month keeping EMI constant, writes output/prepayment_schedule.csv and output/prepayment_comparison.json, and reports exact months saved and interest saved.
+"""
+
+[[turns]]
+role = "user"
+content = """
+I'm evaluating a ₹65 lakh home loan (`loan_terms.md`: 8.75% annual interest, 240 months) and want to see the real numbers before signing.
+
+Can you write a Python script to compute the full 240-month baseline amortization schedule into `output/baseline_schedule.csv` per `loan_terms.md`, and tell me the exact monthly EMI, total interest paid over 20 years, and total amount repaid?
+"""
+
+[[turns]]
+role = "user"
+content = """
+Ouch, that total interest is huge! What if I put my annual bonus — **₹2,50,000** — as a lump-sum principal prepayment at the end of every 12th month (`month 12, 24, 36, ...`, capped at whatever balance remains) while keeping the monthly EMI the same so the loan tenure shrinks?
+
+Please generate `output/prepayment_schedule.csv` and `output/prepayment_comparison.json` (with `baseline_months`, `prepay_months`, `months_saved`, `baseline_total_interest`, `prepay_total_interest`, `interest_saved`), and show me how many months and how much exact interest this saves.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 35
+timeout_seconds = 600
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "output/baseline_schedule.csv"
+exists = true
+min_bytes = 8000
+
+[[expect.files]]
+path = "output/prepayment_schedule.csv"
+exists = true
+min_bytes = 4000
+
+[[expect.files]]
+path = "output/prepayment_comparison.json"
+exists = true
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

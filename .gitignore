@@ -29,3 +29,6 @@ runs/
 **.runs/
 **/result/
 **/results/
+**/data/
+**outputs/
+llm-portal/

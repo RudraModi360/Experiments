@@ -5,9 +5,10 @@ The judge model is shared across every metric in a run.
 
 Evaluation is LLM-based: every verdict comes from a DeepEval metric scored by
 the judge. Deterministic workspace evidence (diff, verification commands) is
-fed to the GEval judges as ``context``; it informs the judge but never gates the
-result on its own. Single-turn cases use single-turn metrics; multi-turn cases
-use conversational metrics only.
+fed to the conversational GEval judge through its ``CONTENT`` param (appended
+to the final assistant turn); it informs the judge but never gates the result
+on its own. Single-turn cases use single-turn metrics; multi-turn cases use
+conversational metrics only.
 """
 
 from __future__ import annotations
@@ -45,6 +46,48 @@ from .harness.serving import RETRYABLE_KINDS, classify_error, google_api_key
 
 CORE = ["task_completion", "step_efficiency", "correctness"]
 CONVERSATION = ["conversation_completeness", "turn_relevancy", "conversational_correctness"]
+
+# DeepEval's built-in ConversationCompletenessMetric judges every extracted user
+# intention against the whole transcript, so a later user message that corrects
+# or supersedes an earlier instruction is still charged against the agent. That
+# is the wrong semantics for this suite: most cases deliberately reverse a
+# constraint mid-conversation (tc-082, tc-085, tc-088, tc-090). The metric is
+# kept, but its prompt is scoped per turn through the documented
+# ``evaluation_template`` extension point.
+_COMPLETENESS_SCOPING_RULE = (
+    "\n\nSCOPING RULE (this is a multi-turn conversation; later user messages may "
+    "correct earlier ones):\n"
+    "- Judge this user intention only against the conversation state at the time "
+    "it was given.\n"
+    "- If a LATER user message explicitly corrects, changes, or supersedes this "
+    "intention, the intention is no longer in effect: answer 'yes' when the "
+    "assistant satisfied the newest instruction in force at each point, or "
+    "correctly asked for clarification when the request was ambiguous.\n"
+    "- Answer 'no' only when the assistant failed an instruction that was still "
+    "in effect when it acted, or failed the final, still-active requirements of "
+    "the conversation."
+)
+
+try:  # documented hook; absent on older deepeval builds
+    from deepeval.metrics.conversation_completeness.conversation_completeness import (
+        ConversationCompletenessTemplate as _CompletenessTemplateBase,
+    )
+except Exception:  # pragma: no cover
+    _CompletenessTemplateBase = None
+
+if _CompletenessTemplateBase is not None:
+    class TurnScopedCompletenessTemplate(_CompletenessTemplateBase):
+        """Completeness verdicts judged per turn, with supersession honoured."""
+
+        @staticmethod
+        def generate_verdicts(**kwargs: Any) -> str:
+            prompt = _CompletenessTemplateBase.generate_verdicts(**kwargs)
+            if "\nJSON:" in prompt:
+                head, tail = prompt.rsplit("\nJSON:", 1)
+                return f"{head}{_COMPLETENESS_SCOPING_RULE}\nJSON:{tail}"
+            return prompt + _COMPLETENESS_SCOPING_RULE
+else:  # pragma: no cover
+    TurnScopedCompletenessTemplate = None
 
 PROFILES: dict[str, list[str]] = {
     "none": [],
@@ -161,12 +204,17 @@ CROSS_FILE_CONSISTENCY_CRITERIA = (
 )
 
 CONVERSATIONAL_CORRECTNESS_CRITERIA = (
-    "Judge the whole conversation against the expected outcome. On a 0-10 integer scale: score 10 when "
-    "the agent achieved the expected outcome across the turns, stayed on task, "
-    "built correctly on earlier turns, and recovered from any failure; score 5 "
-    "when it partially achieved the outcome or lost track of earlier context; "
-    "score 0 when it failed the outcome, contradicted earlier work, or ignored "
-    "the user's later instructions."
+    "Judge the whole conversation and workspace context against the expected outcome. "
+    "When the conversation modifies files, runs commands, or generates deliverables, "
+    "verify completion using the workspace diff, extracted deliverable contents, "
+    "verification command outputs, and check evidence in the Context alongside the "
+    "assistant turns rather than trusting unverified chat claims. "
+    "On a 0-10 integer scale: score 10 when the agent achieved the expected outcome "
+    "across the turns (and evidence confirms working deliverables/tests), stayed on task, "
+    "built correctly on earlier turns, and recovered from any failure; score 5 when it "
+    "partially achieved the outcome, left a secondary deliverable/check broken, or lost track "
+    "of earlier context; score 0 when it failed the outcome, contradicted earlier work, "
+    "claimed work that the workspace evidence contradicts, or ignored the user's later instructions."
 )
 
 OUTPUT_QUALITY_CRITERIA = (
@@ -514,11 +562,18 @@ def build_conversational_metric(key: str, case) -> Any:
     model = judge()
     threshold = _threshold(case, key)
     if key == "conversation_completeness":
-        return ConversationCompletenessMetric(threshold=threshold, model=model)
+        extra: dict[str, Any] = {}
+        if TurnScopedCompletenessTemplate is not None:
+            extra["evaluation_template"] = TurnScopedCompletenessTemplate
+        return ConversationCompletenessMetric(threshold=threshold, model=model, **extra)
     if key == "turn_relevancy":
         return TurnRelevancyMetric(threshold=threshold, model=model)
     if key == "conversational_correctness":
         criteria = _criteria(case, key, CONVERSATIONAL_CORRECTNESS_CRITERIA)
+        # DeepEval 4.3.4 exposes no CONTEXT key in its conversational GEval
+        # prompt maps; passing MultiTurnParams.CONTEXT raises KeyError before the
+        # judge is called. Workspace evidence rides on CONTENT instead (see
+        # test_agent_conversation.py).
         params = [MultiTurnParams.CONTENT, MultiTurnParams.EXPECTED_OUTCOME]
         return ConversationalGEval(
             name="ConversationalCorrectness",

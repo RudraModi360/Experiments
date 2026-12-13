@@ -1,0 +1,47 @@
+id = "tc-044-budget-vs-actuals-variance"
+name = "Build Budget vs Actuals variance XLSX (360 budget lines, 1,440 postings) & dept rollup flags"
+enabled = true
+tags = ["multiturn", "excel", "batch3", "medium", "tc", "xlsx", "finance"]
+profile = "conversation"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 builds output/budget_variance.xlsx with Budget (360 rows), Actuals (1,440 rows), and Variance_Detail (360 rows with live SUMIFS actuals, Variance_USD, and IFERROR Variance_%) tabs. Turn 2 adds a Dept_Rollup tab using Excel SUMIFS/IF formulas with tightened ±5% thresholds for Engineering and Marketing (±10% for other departments), accurately flagging Engineering and Marketing as OVER_BUDGET.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Finance needs a dynamic Budget vs. Actuals variance workbook (`output/budget_variance.xlsx`) built from `data/budget.csv` (360 monthly department/cost-center lines) and `data/actuals.csv` (1,440 raw GL postings) per `variance_rules.md`.
+
+First, build `output/budget_variance.xlsx` with `Budget`, `Actuals`, and `Variance_Detail` tabs where `Variance_Detail` pulls aggregated actuals from `Actuals` using live `SUMIFS` formulas and computes `Variance_USD`, `Variance_%` (`IFERROR`), and initial `±10%` status flags via Excel `IF` formulas.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Now the CFO wants a `Dept_Rollup` tab added to `output/budget_variance.xlsx` aggregating all 6 departments + `TOTAL` via `SUMIFS` formulas, with tightened `±5%` thresholds for **Engineering** and **Marketing** (keeping `±10%` for all other departments) using Excel `IF` formulas to flag `OVER_BUDGET`, `UNDER_BUDGET`, or `ON_TRACK`. Report each department's FY budget, actual, variance %, and final flag.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 40
+timeout_seconds = 600
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "output/budget_variance.xlsx"
+exists = true
+min_bytes = 25000
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

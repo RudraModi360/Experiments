@@ -1,0 +1,12 @@
+PROPOSAL: STRATAGUARD OBSERVABILITY SUITE
+Pricing (12-Month Flexible Term):
+- Tiered Bundle ("Scale 100"): $5,200 / month flat
+  Includes up to 100 hosts, 1,500 GB/mo logs, and 50 engineering seats!
+- Overages: $2.00/GB beyond 1,500 GB (not triggered at 1,200 GB workload)
+- India ap-south-1 Region: Included at $0
+- One-time Onboarding Fee: $4,000 (Year 1 only)
+
+SLA & Support:
+- Uptime Guarantee: 99.99% contractual SLA (15% credit <99.99%, 30% credit <99.9%)
+- Support: 24/7 dedicated TAM & PagerDuty bridge; P1 response <= 15 minutes
+- Contract Terms: 12-month term, month-to-month option after Year 1, 30-day notice, 3% max annual renewal cap, full OTLP export.

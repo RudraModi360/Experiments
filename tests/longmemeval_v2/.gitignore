@@ -1,0 +1,5 @@
+# LongMemEval-V2 dataset (1.2 GB) and run artefacts
+data/
+*.part
+runs/
+agent_homes/

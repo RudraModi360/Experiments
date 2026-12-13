@@ -1,0 +1,46 @@
+{
+  "seller_state": "Gujarat",
+  "seller_state_code": "24",
+  "hsn_slabs": {
+    "0401": {
+      "description": "Fresh Dairy / Exempt Basics",
+      "gst_rate": 0
+    },
+    "1006": {
+      "description": "Packaged Rice & Grains",
+      "gst_rate": 5
+    },
+    "3004": {
+      "description": "Medical Consumables",
+      "gst_rate": 5
+    },
+    "4819": {
+      "description": "Corrugated Packaging Boxes",
+      "gst_rate": 12
+    },
+    "8414": {
+      "description": "Industrial Air Pumps",
+      "gst_rate": 12
+    },
+    "8471": {
+      "description": "Computing Hardware",
+      "gst_rate": 18
+    },
+    "8504": {
+      "description": "Power Transformers & Inverters",
+      "gst_rate": 18
+    },
+    "9983": {
+      "description": "IT & Cloud Consulting Services",
+      "gst_rate": 18
+    },
+    "8415": {
+      "description": "Commercial Air Conditioning",
+      "gst_rate": 28
+    },
+    "8708": {
+      "description": "Heavy Auto Spare Parts",
+      "gst_rate": 28
+    }
+  }
+}

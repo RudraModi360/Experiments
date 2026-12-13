@@ -34,6 +34,8 @@ from .serving import (
     classify_error,
     google_api_key,
 )
+from . import probe as probe_module
+from .probe import probe_target, split_chain_spec
 from .tui import note as tui_note
 
 JUDGE_PREFIX = "[eval-judge]"
@@ -87,8 +89,16 @@ def nvidia_api_key() -> Optional[str]:
     return None
 
 
+def _normalize_openai_base(url: str) -> str:
+    """Strip trailing slashes and ``/chat/completions`` so OpenAI clients don't double it."""
+    cleaned = (url or "").strip().rstrip("/")
+    if cleaned.endswith("/chat/completions"):
+        cleaned = cleaned[: -len("/chat/completions")].rstrip("/")
+    return cleaned
+
+
 def nvidia_base_url() -> str:
-    return _env("EVAL_NVIDIA_BASE_URL", DEFAULT_NVIDIA_BASE_URL).rstrip("/")
+    return _normalize_openai_base(_env("EVAL_NVIDIA_BASE_URL", DEFAULT_NVIDIA_BASE_URL))
 
 
 def nvidia_model() -> str:
@@ -107,22 +117,35 @@ class JudgeTarget:
 
 
 def _parse_chain(raw: str) -> list[JudgeTarget]:
+    """``provider:model[@base_url]`` list, comma separated.
+
+    The optional ``@base_url`` lets one chain mix endpoints (e.g. a local
+    llama.cpp judge plus a hosted Gemini judge) without env juggling.
+    """
     targets: list[JudgeTarget] = []
     for item in raw.split(","):
-        item = item.strip()
-        if not item:
+        provider, model, base_url = split_chain_spec(item)
+        if not provider and not model:
             continue
-        provider, _, model = item.partition(":")
-        provider = provider.strip().lower()
-        model = model.strip()
         if not model:
             provider, model = "ollama", provider
         if provider in {"gemini", "google-ai-studio", "aistudio"}:
             provider = "google"
         if provider in {"nim", "nvidia-nim", "nvidia_nim", "nvidia-ai"}:
             provider = "nvidia"
-        targets.append(JudgeTarget(provider, model))
+        targets.append(JudgeTarget(provider, model, base_url))
     return targets
+
+
+def target_base_url(target: JudgeTarget) -> str:
+    """The endpoint the judge client will actually call for ``target``."""
+    if target.base_url:
+        return _normalize_openai_base(target.base_url)
+    if target.provider == "nvidia":
+        return nvidia_base_url()
+    if target.provider in {"ollama", "local", "openai-compatible", "openai_compatible"}:
+        return _normalize_openai_base(_env("EVAL_JUDGE_BASE_URL", DEFAULT_OLLAMA_BASE_URL))
+    return ""
 
 
 def judge_chain() -> list[JudgeTarget]:
@@ -179,13 +202,32 @@ def judge_settings() -> dict[str, Any]:
     }
 
 
-def judge_preflight() -> None:
+def probe_judge_targets() -> List["probe_module.ProbeResult"]:
+    """Probe every judge target in the effective chain with one token each."""
+    targets = judge_chain()
+    return [
+        probe_target(
+            target.provider,
+            target.model,
+            base_url=target_base_url(target),
+            api_key=nvidia_api_key() if target.provider == "nvidia" else None,
+            label=target.label,
+        )
+        for target in targets
+    ]
+
+
+def judge_preflight(probe: bool = True) -> None:
     """Fail before a run when the selected judge chain has no credentials.
 
     ``judge_chain()`` can intentionally describe a provider via
     ``EVAL_JUDGE_PROVIDER`` / ``EVAL_JUDGE_CHAIN`` even when its key is absent.
     Without this check the SUT completes every case and then every metric
     returns ``null`` with the same ``RuntimeError``. Raise immediately instead.
+
+    When ``probe`` is on (``EVAL_JUDGE_PROBE=0`` disables it) every target is
+    additionally called with one token: a model that is listed but unroutable
+    (a 404 from the gateway) then fails in seconds instead of after the run.
     """
     targets = judge_chain()
     problems: list[str] = []
@@ -215,6 +257,29 @@ def judge_preflight() -> None:
         raise RuntimeError(
             "judge preflight failed (no model was called):\n  - "
             + "\n  - ".join(problems)
+        )
+
+    if not probe or _env_flag("EVAL_JUDGE_PROBE", True) is False:
+        return
+    results = [
+        probe_target(
+            target.provider,
+            target.model,
+            base_url=target_base_url(target),
+            api_key=nvidia_api_key() if target.provider == "nvidia" else None,
+            label=target.label,
+        )
+        for target in targets
+    ]
+    for result in results:
+        if result.ok:
+            _log(f"[eval-judge] probe {result.render()}")
+        else:
+            _log(f"[eval-judge] probe {result.render()}")
+    if results and not any(result.ok for result in results):
+        raise RuntimeError(
+            "judge preflight failed - no judge target answers (nothing was scored):\n  - "
+            + "\n  - ".join(result.render() for result in results)
         )
 
 
@@ -267,7 +332,7 @@ def _build_model(target: JudgeTarget) -> Any:
             temperature = 0.0
         model = LocalModel(
             model=target.model,
-            base_url=target.base_url or nvidia_base_url(),
+            base_url=_normalize_openai_base(target.base_url) or nvidia_base_url(),
             api_key=api_key,
             temperature=temperature,
             generation_kwargs={
@@ -289,7 +354,10 @@ def _build_model(target: JudgeTarget) -> Any:
 
         model = LocalModel(
             model=target.model,
-            base_url=target.base_url or DEFAULT_OLLAMA_BASE_URL,
+            base_url=(
+                _normalize_openai_base(target.base_url)
+                or _normalize_openai_base(_env("EVAL_JUDGE_BASE_URL", DEFAULT_OLLAMA_BASE_URL))
+            ),
             api_key=_env("EVAL_JUDGE_API_KEY", "local"),
             temperature=0.0,
         )

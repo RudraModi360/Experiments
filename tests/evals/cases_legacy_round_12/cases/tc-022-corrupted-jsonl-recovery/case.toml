@@ -1,0 +1,67 @@
+id = "tc-022-corrupted-jsonl-recovery"
+name = "Recover 5,000-line corrupted JSONL stream into clean.jsonl & categorized dead_letter.csv"
+enabled = true
+tags = ["multiturn", "data", "batch2", "medium", "tc", "jsonl", "python"]
+profile = "conversation"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 separates all 5,000 lines of data/raw_stream.jsonl into output/clean.jsonl (4,986 valid JSON lines) and output/dead_letter.csv (14 malformed lines with 1-indexed line_no and raw preview) without losing or crashing on invalid UTF-8 bytes. Turn 2 categorizes all 14 dead-letter rows by exact error_type (5 utf8_error, 5 truncated_json, 4 syntax_error / trailing_comma), updates output/dead_letter.csv with the error_type column, and writes output/recovery_summary.json with exact counts per category.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Our Kafka-to-disk consumer crashed halfway through flushing `data/raw_stream.jsonl` (5,000 lines), and now our BigQuery loader rejects the entire file because of corrupted lines (some have bad raw bytes, some got cut off mid-JSON, and some have syntax errors).
+
+Can you write a script to split `data/raw_stream.jsonl` safely into:
+1. `output/clean.jsonl` — containing every valid JSON line (preserving original fields)
+2. `output/dead_letter.csv` — containing every malformed line with at least `line_no` (1-indexed), `error_message`, and `raw_preview` (safe UTF-8 escaped/replaced text)
+
+Report the exact count of clean lines vs dead-letter lines.
+"""
+
+[[turns]]
+role = "user"
+content = """
+That saved our ingestion pipeline! Now the platform team wants to know *why* those 14 lines broke so they can fix the upstream producer.
+
+Please update `output/dead_letter.csv` to include a normalized `error_type` column classifying each of the 14 malformed lines into one of three categories:
+- `utf8_error` (invalid UTF-8 byte sequence)
+- `truncated_json` (incomplete/cut-off JSON object missing closing brace/quote)
+- `syntax_error` (valid UTF-8 and complete structure, but invalid JSON syntax such as a trailing comma)
+
+Also write `output/recovery_summary.json` with `total_lines`, `clean_count`, `dead_letter_count`, and `error_type_counts` mapping each category to its exact count.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 35
+timeout_seconds = 600
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "output/clean.jsonl"
+exists = true
+min_bytes = 400000
+
+[[expect.files]]
+path = "output/dead_letter.csv"
+exists = true
+contains = ["utf8_error", "truncated_json", "syntax_error"]
+
+[[expect.files]]
+path = "output/recovery_summary.json"
+exists = true
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

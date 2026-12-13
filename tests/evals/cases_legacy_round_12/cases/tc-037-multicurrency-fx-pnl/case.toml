@@ -1,0 +1,51 @@
+id = "tc-037-multicurrency-fx-pnl"
+name = "Multi-currency (USD/EUR/GBP/INR) FX P&L and realized FX gain/loss across 600 transactions"
+enabled = true
+tags = ["single", "finance", "batch2", "medium", "tc", "fx", "pnl", "python"]
+profile = "core"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+input = """
+Our export SaaS business bills and pays vendors in USD, EUR, GBP, and INR (`data/transactions.csv`, 600 transactions) and reports P&L in INR using daily RBI reference rates (`data/fx_rates_daily.csv`, 180 days).
+
+Because settlements happen 5–20 days after invoicing, we need exact realized FX gain/loss accounting:
+- Booked INR = `amount_foreign * fx_rate(invoice_date)` (rounded to 2 dp, `ROUND_HALF_UP`)
+- Settled INR = `amount_foreign * fx_rate(settlement_date)` (rounded to 2 dp, `ROUND_HALF_UP`)
+- For `revenue`: `realized_fx_gain_loss = settled_inr - booked_inr` (positive = FX gain when INR weakens)
+- For `cost`: `realized_fx_gain_loss = booked_inr - settled_inr` (positive = FX gain when INR strengthens, lowering INR payout)
+
+Please write a Python script `scripts/compute_fx_pnl.py`, run it to produce:
+1. `output/transactions_inr.csv` (all 600 rows with `booked_inr`, `settled_inr`, `realized_fx_gain_loss`)
+2. `output/pnl_summary.json` with `booked_revenue_inr`, `booked_cost_inr`, `operating_profit_inr` (`booked_revenue - booked_cost`), `total_realized_fx_gain_loss_inr`, `net_profit_after_fx_inr` (`operating_profit + total_realized_fx_gain_loss`), and per-currency breakdown.
+"""
+
+expected_output = """
+output/transactions_inr.csv (600 rows) and output/pnl_summary.json are generated with exact date-matched Decimal FX conversion, accurate revenue vs cost realized FX gain/loss signs, and exact INR operating and net profit totals.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 25
+timeout_seconds = 300
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "output/transactions_inr.csv"
+exists = true
+min_bytes = 30000
+
+[[expect.files]]
+path = "output/pnl_summary.json"
+exists = true
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "core"

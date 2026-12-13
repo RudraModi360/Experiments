@@ -1,0 +1,47 @@
+id = "tc-046-excel-to-md-exec-summary"
+name = "Extract KPIs, YoY deltas, top/bottom cities & SLA breaches from 3-sheet XLSX into Exec Summary"
+enabled = true
+tags = ["single", "excel", "batch3", "easy", "tc", "xlsx", "docs"]
+profile = "docs"
+difficulty = "easy"
+grounding = "tool_outputs"
+
+input = """
+Our COO needs a crisp board-ready executive memo (`EXECUTIVE_SUMMARY.md`) plus machine-readable `output/kpi_extract.json` distilled from `quarterly_ops.xlsx` (3 sheets: `KPI_Quarterly`, `Regional_Units`, and `Support_SLA`).
+
+Please parse all 3 sheets via Python and include:
+1. **Q4 2026 vs Q4 2025 YoY performance** (exact Revenue, EBITDA, EBITDA Margin %, Active Customers, Churn, and NPS deltas) and **Q4 vs Q3 2026 QoQ** deltas.
+2. **Regional Performance**: Top 3 and Bottom 2 cities by FY2026 total revenue AND target attainment %.
+3. **Support SLA Risk**: Highlight every queue/month that breached its `Target_SLA_Pct` (especially the Q4 degradation in `API_Webhooks`).
+"""
+
+expected_output = """
+EXECUTIVE_SUMMARY.md and output/kpi_extract.json accurately report 2026-Q4 Revenue 31.8 Cr (+37.07% YoY vs 23.2 Cr), EBITDA 7.1 Cr (+61.36% YoY), top cities Bengaluru/Mumbai/Vadodara, bottom cities Kolkata/Jaipur, and the Q4 SLA breaches in API_Webhooks (Oct-Dec 2026).
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 25
+timeout_seconds = 300
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "EXECUTIVE_SUMMARY.md"
+exists = true
+min_bytes = 500
+contains = ["31.8", "Bengaluru", "Jaipur", "API_Webhooks"]
+
+[[expect.files]]
+path = "output/kpi_extract.json"
+exists = true
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "docs"

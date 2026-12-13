@@ -1,0 +1,9 @@
+ARCHITECTURE REVIEW BOARD — Q3 2026 MINUTES (2026-09-22)
+Attendees: CTO, Platform Lead, Security Lead, Mobile Lead
+
+1. Legacy GraphQL Federation Gateway (`gql-edge-v1`):
+   - DECISION: Officially **DEPRECATED** as of 2026-10-01. Zero new schemas or resolvers may be added. All clients must migrate to typed REST/OpenAPI v3 endpoints (`/api/v3/*`) by 2027-03-31.
+2. Event Bus Migration Status:
+   - Confirmed 14 of 15 services now live on NATS JetStream (RFC-007). Only `billing-ledger-audit` still drains Kafka through Dec 2026.
+3. Auth Token Rollout:
+   - Web and Partner APIs live on PASETO v4.public (RFC-009). Mobile iOS/Android v1.x exception logged separately in SEC-EXC-012.

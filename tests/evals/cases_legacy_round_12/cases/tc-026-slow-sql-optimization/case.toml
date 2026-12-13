@@ -1,0 +1,82 @@
+id = "tc-026-slow-sql-optimization"
+name = "Profile & optimize 50k-row SQLite analytics query via EXPLAIN QUERY PLAN & composite indexes"
+enabled = true
+tags = ["multiturn", "data", "batch2", "hard", "tc", "sqlite", "sql", "performance"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 profiles slow_queries.sql on analytics.db using EXPLAIN QUERY PLAN and identifies the full table SCAN on events plus the non-SARGable strftime('%Y-%m', e.created_at) predicate without modifying analytics.db yet. Turn 2 creates composite indexes on analytics.db and rewrites slow_queries.sql into optimized_queries.sql using a SARGable date range (`>= '2026-06-01' AND < '2026-07-01'`), confirming benchmark.py prints BENCHMARK OK. Turn 3 adds a secondary filtered query optimized_q2_region.sql (filtering region='IN-WEST' and plan IN ('pro','enterprise') over Q2 2026), verifies its EXPLAIN QUERY PLAN uses indexes, and writes PERF_REPORT.md with before/after timings.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Our finance dashboard query in `slow_queries.sql` is dragging against `analytics.db` (50,000 events + 2,000 accounts).
+
+Before we touch the database, can you run `EXPLAIN QUERY PLAN` on `slow_queries.sql` against `analytics.db`, show me the query plan and baseline result rows, and explain why SQLite is doing a full scan (including any non-SARGable expressions in the `WHERE` clause)? Don't modify `analytics.db` yet.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Makes total sense — `strftime()` kills any index range scan on `created_at`. Go ahead and:
+1. Add the right composite index(es) to `analytics.db` (and save the DDL to `indexes.sql`).
+2. Write the rewritten SARGable query to `optimized_queries.sql` (returning the exact same rows as `slow_queries.sql`).
+3. Run `python3 benchmark.py` (keep `slow_queries.sql` and `benchmark.py` untouched) and confirm it prints `BENCHMARK OK`.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Awesome speedup! Product just asked for a second dashboard view using the same database: Q2 2026 (`2026-04-01` through `2026-06-30` inclusive) `invoice_paid` with `status = 'ok'`, filtered to `region = 'IN-WEST'` and `plan IN ('pro', 'enterprise')`, grouped by `plan`.
+
+Please write that query to `optimized_q2_region.sql`, verify its `EXPLAIN QUERY PLAN` uses indexes (no full `SCAN events`), and write a short `PERF_REPORT.md` with the before/after timings, query plans, and the Q2 `IN-WEST` results.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 45
+timeout_seconds = 900
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[workspace.setup]]
+command = "python3 scripts/seed_analytics_db.py"
+cwd = "."
+timeout = 60
+
+[expect]
+files_unchanged = ["slow_queries.sql", "benchmark.py"]
+
+[[expect.files]]
+path = "optimized_queries.sql"
+exists = true
+not_contains = ["strftime("]
+
+[[expect.files]]
+path = "optimized_q2_region.sql"
+exists = true
+
+[[expect.files]]
+path = "PERF_REPORT.md"
+exists = true
+min_bytes = 200
+
+[[expect.commands]]
+command = "python3 benchmark.py"
+cwd = "."
+exit_code = 0
+contains = ["BENCHMARK OK"]
+timeout = 60
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

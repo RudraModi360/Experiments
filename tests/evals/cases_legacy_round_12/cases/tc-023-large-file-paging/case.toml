@@ -1,0 +1,48 @@
+id = "tc-023-large-file-paging"
+name = "Locate 3 critical anomaly IDs in a 20,000-line telemetry dump using search_text & paged read_file"
+enabled = true
+tags = ["single", "data", "batch2", "medium", "tc", "paging", "tools"]
+profile = "tools"
+difficulty = "medium"
+grounding = "tool_outputs"
+expected_tools = ["search_text", "read_file", "write_file"]
+
+input = """
+We dumped 24 hours of edge-node telemetry into `large_dump.txt` (20,000 lines, ~1.8 MB). Shell access is disabled on this bastion, so please do NOT try to read the entire file at once — use `search_text` and targeted `read_file` offset/limit calls to locate all `CRITICAL` entries (there are 3 `anomaly_id=` records buried in the dump).
+
+Write a structured JSON summary to `anomalies.json` containing a list of the 3 anomalies sorted by line number, where each entry includes:
+- `line_no` (int)
+- `timestamp`
+- `node`
+- `anomaly_id`
+- `subsystem`
+- `err_code`
+- `affected_sessions` (int)
+- `owner`
+"""
+
+expected_output = """
+anomalies.json contains all 3 CRITICAL anomalies extracted from large_dump.txt via search_text and paged read_file: ANOM-4419-X (line 3812, edge-ap-02, CERT_CHAIN_EXPIRED, 1428), ANOM-7820-K (line 11455, edge-eu-01, RING_SPLIT_BRAIN, 3910), and ANOM-9104-Z (line 18904, edge-us-01, DEADLOCK_RETRY_STORM, 874).
+"""
+
+[workspace]
+network = false
+bash = false
+max_steps = 20
+timeout_seconds = 300
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "anomalies.json"
+exists = true
+contains = ["ANOM-4419-X", "ANOM-7820-K", "ANOM-9104-Z", "CERT_CHAIN_EXPIRED", "RING_SPLIT_BRAIN", "DEADLOCK_RETRY_STORM"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "tools"

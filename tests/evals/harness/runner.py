@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import os
 import shutil
 import signal
@@ -10,7 +11,7 @@ import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Iterator, Optional
 
 from context_agent.config import Config
 from deepeval.dataset import Golden
@@ -28,6 +29,7 @@ from .workspace import (
     Workspace,
     diff_manifests,
     diff_summary,
+    sanitized_pythonpath,
     snapshot_manifest,
 )
 
@@ -235,7 +237,48 @@ def _agent_config(case: Case, workspace: Workspace) -> Config:
         show_tools=False,
         show_context=False,
         request_timeout=timeout,
+        raise_on_llm_error=True,
     )
+
+
+def _agent_steps(agent: Any, history: list[dict[str, Any]] | None = None) -> int:
+    stats = getattr(agent, "last_stats", None) or {}
+    if "agent_steps" in stats:
+        return int(stats["agent_steps"] or 0)
+    if stats.get("steps") is not None:
+        return int(stats["steps"] or 0)
+    return _steps_from_history(history or [])
+
+
+@contextlib.contextmanager
+def _sandbox_env(work_dir: Path) -> Iterator[None]:
+    """Run agent turns inside *work_dir* without DeepEval plugin or host PYTHONPATH interference."""
+    previous_cwd = Path.cwd()
+    previous_addopts = os.environ.get("PYTEST_ADDOPTS")
+    previous_pythonpath = os.environ.get("PYTHONPATH")
+    addopts = previous_addopts or ""
+    if "no:deepeval" not in addopts:
+        # The agent's bash tool inherits this; keep DeepEval's pytest plugin out
+        # of sandbox test runs without touching the outer eval process.
+        os.environ["PYTEST_ADDOPTS"] = (addopts + " -p no:deepeval").strip()
+    cleaned_pp = sanitized_pythonpath(previous_pythonpath)
+    if cleaned_pp:
+        os.environ["PYTHONPATH"] = cleaned_pp
+    else:
+        os.environ.pop("PYTHONPATH", None)
+    try:
+        os.chdir(work_dir)
+        yield
+    finally:
+        os.chdir(previous_cwd)
+        if previous_addopts is None:
+            os.environ.pop("PYTEST_ADDOPTS", None)
+        else:
+            os.environ["PYTEST_ADDOPTS"] = previous_addopts
+        if previous_pythonpath is None:
+            os.environ.pop("PYTHONPATH", None)
+        else:
+            os.environ["PYTHONPATH"] = previous_pythonpath
 
 
 def _steps_from_history(history: list[dict[str, Any]]) -> int:
@@ -395,32 +438,19 @@ def run_traced_case(
         on_reasoning=on_reasoning,
     )
 
-    previous_cwd = Path.cwd()
-    previous_addopts = os.environ.get("PYTEST_ADDOPTS")
-    addopts = previous_addopts or ""
-    if "no:deepeval" not in addopts:
-        # The agent's bash tool inherits this; keep DeepEval's pytest plugin out
-        # of sandbox test runs without touching the outer eval process.
-        os.environ["PYTEST_ADDOPTS"] = (addopts + " -p no:deepeval").strip()
-
+    _, timeout = _steps_and_timeout(case)
     started = time.monotonic()
     timed_out = False
     error: str | None = None
     final_output = ""
     try:
-        os.chdir(workspace.root)
-        with _TimeLimit(case.workspace.timeout_seconds) as limit:
-            final_output = agent.process_query(case.input)
-        timed_out = limit.timed_out
+        with _sandbox_env(workspace.root):
+            with _TimeLimit(timeout) as limit:
+                final_output = agent.process_query(case.input)
+            timed_out = limit.timed_out
     except Exception as exc:  # the agent normally handles its own errors
         error = f"{type(exc).__name__}: {exc}"
         final_output = ""
-    finally:
-        os.chdir(previous_cwd)
-        if previous_addopts is None:
-            os.environ.pop("PYTEST_ADDOPTS", None)
-        else:
-            os.environ["PYTEST_ADDOPTS"] = previous_addopts
 
     duration = time.monotonic() - started
     history = recorder.capture_history()
@@ -435,7 +465,9 @@ def run_traced_case(
     )
 
     if timed_out:
-        error = error or f"agent run exceeded {case.workspace.timeout_seconds:.0f}s"
+        error = error or f"agent run exceeded {timeout:.0f}s"
+    elif not error and getattr(agent, "last_error", None):
+        error = str(agent.last_error)
     # Only a trailing marker means the run actually stopped early; a model that
     # merely *discusses* the phrase mid-answer must not be marked truncated.
     truncated = timed_out or any(marker in final_output[-400:] for marker in TRUNCATION_MARKERS)
@@ -487,7 +519,7 @@ def run_traced_case(
         before=workspace.before,
         after=after,
         duration=duration,
-        steps=(agent.last_stats or {}).get("steps") or _steps_from_history(history),
+        steps=_agent_steps(agent, history),
         truncated=truncated,
         timed_out=timed_out,
         error=error,
@@ -563,6 +595,11 @@ def run_traced_conversation(
     recorder = Recorder(on_tool_start=on_tool_start, on_tool_end=on_tool_end)
     policy = build_policy(case)
     step_base = {"total": 0}
+    # A case's max_steps is a whole-conversation budget (its timeout_seconds is
+    # one too), but the agent only exposes a per-turn cap. Spend the remaining
+    # budget as each turn's cap so the case limit is what actually bounds the
+    # run, matching what the budget:max_steps check measures.
+    max_steps, timeout = _steps_and_timeout(case)
 
     def _on_step(turn_steps: int) -> None:
         if progress is not None:
@@ -578,12 +615,6 @@ def run_traced_conversation(
         on_reasoning=on_reasoning,
     )
 
-    previous_cwd = Path.cwd()
-    previous_addopts = os.environ.get("PYTEST_ADDOPTS")
-    addopts = previous_addopts or ""
-    if "no:deepeval" not in addopts:
-        os.environ["PYTEST_ADDOPTS"] = (addopts + " -p no:deepeval").strip()
-
     turns: list[Turn] = []
     started = time.monotonic()
     timed_out = False
@@ -591,39 +622,47 @@ def run_traced_conversation(
     last_output = ""
     total_steps = 0
     try:
-        os.chdir(workspace.root)
-        with _TimeLimit(case.workspace.timeout_seconds) as limit:
-            for turn in case.turns:
-                role = str(turn.get("role", "user")).strip().lower()
-                content = str(turn.get("content", ""))
-                if role == "assistant":
-                    if turns and turns[-1].role == "assistant":
+        with _sandbox_env(workspace.root):
+            with _TimeLimit(timeout) as limit:
+                for turn in case.turns:
+                    role = str(turn.get("role", "user")).strip().lower()
+                    content = str(turn.get("content", ""))
+                    if role == "assistant":
+                        if turns and turns[-1].role == "assistant":
+                            continue
+                        # Scripted assistant context: inject without a model call.
+                        agent.ctx.add({"role": "assistant", "content": content})
+                        turns.append(Turn(role="assistant", content=content))
+                        last_output = content
+                        if progress is not None:
+                            progress.on_turn(len(turns), len(case.turns), "assistant", content)
                         continue
-                    # Scripted assistant context: inject without a model call.
-                    agent.ctx.add({"role": "assistant", "content": content})
-                    turns.append(Turn(role="assistant", content=content))
-                    last_output = content
+                    turns.append(Turn(role="user", content=content))
                     if progress is not None:
-                        progress.on_turn(len(turns), len(case.turns), "assistant", content)
-                    continue
-                turns.append(Turn(role="user", content=content))
-                if progress is not None:
-                    progress.on_turn(len(turns), len(case.turns), "user", content)
-                last_output = agent.process_query(content)
-                total_steps += (agent.last_stats or {}).get("steps", 0)
-                step_base["total"] = total_steps
-                turns.append(Turn(role="assistant", content=last_output))
-                if progress is not None:
-                    progress.on_turn(len(turns), len(case.turns), "assistant", last_output)
-        timed_out = limit.timed_out
+                        progress.on_turn(len(turns), len(case.turns), "user", content)
+                    # Always leave one step so the agent can still deliver a final
+                    # answer when the case budget is already spent.
+                    cfg.max_steps_per_turn = max(1, max_steps - total_steps)
+                    call_start = len(recorder.tool_calls)
+                    last_output = agent.process_query(content)
+                    turn_calls = recorder.tool_calls[call_start:]
+                    total_steps += _agent_steps(agent)
+                    step_base["total"] = total_steps
+                    turns.append(
+                        Turn(
+                            role="assistant",
+                            content=last_output,
+                            tools_called=_trace_tools(turn_calls) or None,
+                        )
+                    )
+                    if progress is not None:
+                        progress.on_turn(len(turns), len(case.turns), "assistant", last_output)
+                    if getattr(agent, "last_error", None):
+                        error = str(agent.last_error)
+                        break
+            timed_out = limit.timed_out
     except Exception as exc:
         error = f"{type(exc).__name__}: {exc}"
-    finally:
-        os.chdir(previous_cwd)
-        if previous_addopts is None:
-            os.environ.pop("PYTEST_ADDOPTS", None)
-        else:
-            os.environ["PYTEST_ADDOPTS"] = previous_addopts
 
     duration = time.monotonic() - started
     history = recorder.capture_history()
@@ -631,9 +670,21 @@ def run_traced_conversation(
     _archive_context_events(agent, case)
     after = snapshot_manifest(workspace.root)
     diff = diff_manifests(workspace.before, after)
+    collected = collect_deliverables(
+        workspace.root,
+        diff,
+        preview_dir=case_run_dir(current_run_id(), case.id) / "previews",
+    )
     if timed_out:
-        error = error or f"conversation exceeded {case.workspace.timeout_seconds:.0f}s"
-    truncated = timed_out or any(marker in last_output for marker in TRUNCATION_MARKERS)
+        error = error or f"conversation exceeded {timeout:.0f}s"
+    elif not error and getattr(agent, "last_error", None):
+        error = str(agent.last_error)
+    truncated = timed_out or any(
+        marker in t.content[-400:]
+        for t in turns
+        if t.role == "assistant"
+        for marker in TRUNCATION_MARKERS
+    )
     grounding = recorder.retrieval_context() if case.grounding == "tool_outputs" else list(case.retrieval_context)
 
     transcript_path = None
@@ -674,6 +725,8 @@ def run_traced_conversation(
         model_chain=model_chain,
         fallbacks=fallbacks,
         setup_results=list(workspace.setup_results),
+        deliverable_snapshots=collected["snapshots"],
+        deliverable_previews=collected["previews"],
         task_details=task_details,
     )
 

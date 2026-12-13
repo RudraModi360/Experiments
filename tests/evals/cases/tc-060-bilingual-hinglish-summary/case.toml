@@ -1,0 +1,50 @@
+id = "tc-060-bilingual-hinglish-summary"
+name = "Convert Hinglish/Gujarati wholesale shop notes into formal English summary & pending invoices CSV"
+enabled = true
+tags = ["single", "office", "batch3", "medium", "tc", "bilingual", "hinglish", "docs"]
+profile = "docs"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+input = """
+My uncle runs a wholesale supply business in Vadodara and sent me his November client payment notes (`client_notes.txt`) typed in mixed Hinglish/Gujarati business shorthand (`pakka bill`, `jama`, `baki`, `udhar`, `maal return`, `transport bhada`, `lakh`, `hazaar`).
+
+Please read `client_notes.txt` carefully (no bash needed) and produce two clean, formal English deliverables for his CA:
+1. `CLIENT_SUMMARY.md`: A crisp formal English executive summary covering all 6 clients, exact net billable amount (after returns/transport charges), amount received, pending balance (`baki`), payment status, and key follow-up action items (such as resending GST invoice to Kisan Agro Tools and dispatching replacement shade for Royal Interiors).
+2. `output/pending_invoices.csv` listing ONLY the **5 clients with a non-zero pending balance** (exclude Navkar Electricals since they paid in full!) with exact columns:
+   `invoice_id,client_name,city,net_bill_inr,received_inr,pending_inr,status_note`
+   (plain numbers without commas in the numeric columns, sorted ascending by `invoice_id`).
+"""
+
+expected_output = """
+CLIENT_SUMMARY.md and output/pending_invoices.csv accurately translate all 6 Hinglish/Gujarati entries and compute exact INR balances: INV-301 Shreeji Hardware (net 145000, rec 80000, pending 65000), INV-302 Desai Packaging (net 85000 after 7500 return, rec 50000, pending 35000), INV-303 Navkar Electricals (net 214500, paid in full -> excluded from pending CSV), INV-304 Kisan Agro Tools (net 68000, rec 0, pending 68000), INV-305 Metro Stationery (net 118000, rec 78000, pending 40000), INV-306 Royal Interiors (net 300000 after 20000 return, rec 150000, pending 150000); total pending = INR 3,58,000.
+"""
+
+[workspace]
+network = false
+bash = false
+max_steps = 20
+timeout_seconds = 300
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "CLIENT_SUMMARY.md"
+exists = true
+min_bytes = 500
+contains = ["Shreeji Hardware", "Desai Packaging", "Navkar Electricals", "Kisan Agro Tools", "Metro Stationery", "Royal Interiors"]
+
+[[expect.files]]
+path = "output/pending_invoices.csv"
+exists = true
+contains = ["INV-301", "INV-302", "INV-304", "INV-305", "INV-306"]
+not_contains = ["INV-303"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "docs"

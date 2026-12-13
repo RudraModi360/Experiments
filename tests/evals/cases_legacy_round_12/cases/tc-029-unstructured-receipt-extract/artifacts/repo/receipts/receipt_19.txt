@@ -1,0 +1,8 @@
+*** TAX INVOICE ***
+Seller: Narmada Cloud Hosting (GST No. 24AAACN8812P1Z1)
+Invoice#: RCP-2026019  |  Date: 2026-11-20
+Description: Monthly Service / Material Supply
+Taxable Value: 5655.00
+GST @ 18%: 1017.90
+Total Payable: ₹6,672.90
+Status: PAID VIA UPI

@@ -1,0 +1,56 @@
+id = "tc-056-incident-postmortem-sop"
+name = "Synthesize war-room chat & 60-min metrics CSV into blameless 5-Whys postmortem & recovery SOP"
+enabled = true
+tags = ["multiturn", "office", "batch3", "medium", "tc", "postmortem", "sre", "docs"]
+profile = "conversation"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 correlates incident_chat.txt and metrics_timeline.csv (60 rows, bash=false) into a precise minute-by-minute chronological timeline citing exact UTC timestamps, p95/error-rate/db-pool peaks, the false lead ruled out (Stripe/Razorpay), deploy v4.12.0 (PR #1488), rollback to v4.11.8 at 10:38, PgBouncer RECONNECT at 10:40-10:41, and full recovery at 10:49 (37 min impact). Turn 2 writes a blameless 5-Whys POSTMORTEM.md with all 4 owner-assigned action items and due dates, plus a reusable runbook SOP_DB_POOL_RECOVERY.md.
+"""
+
+[[turns]]
+role = "user"
+content = """
+We just recovered from a 37-minute SEV-1 checkout outage (`INC-2026-1205`) and I need to get the postmortem and recovery runbook ready for Monday's review.
+
+First, read `incident_chat.txt` and `metrics_timeline.csv` (no bash here) and construct a crisp, verified **chronological timeline (UTC)** correlating every key war-room event with exact `checkout_p95_ms`, `error_rate_pct`, `db_pool_used_pct`, and `retry_queue_depth` numbers from the metrics CSV (including peak values and when the false lead was ruled out).
+"""
+
+[[turns]]
+role = "user"
+content = """
+That timeline is rock-solid. Now please create two polished documents:
+1. `POSTMORTEM.md`: A **strictly blameless** SEV-1 postmortem including Executive Summary (impact: 37 min, ~2,840 failed checkouts), Chronological Timeline, **5-Whys Root Cause Analysis** (covering nested DB connection + external HTTP call inside transaction, staging load/mock gap, and stale PgBouncer alert), What Went Well / What Went Wrong, and the **Action Items table** with all 4 exact owners and due dates.
+2. `SOP_DB_POOL_RECOVERY.md`: A concise, step-by-step on-call Runbook/SOP for diagnosing and mitigating PgBouncer connection-pool saturation (`db_pool_used_pct > 80%`, rollback trigger, `RECONNECT checkout_pool;`, and verification metrics).
+"""
+
+[workspace]
+network = false
+bash = false
+max_steps = 30
+timeout_seconds = 600
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "POSTMORTEM.md"
+exists = true
+min_bytes = 700
+contains = ["v4.12.0", "v4.11.8", "PR #1488", "PgBouncer", "2,840", "2026-12-08", "2026-12-18"]
+
+[[expect.files]]
+path = "SOP_DB_POOL_RECOVERY.md"
+exists = true
+min_bytes = 350
+contains = ["RECONNECT checkout_pool", "db_pool_used_pct"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

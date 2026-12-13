@@ -1,0 +1,40 @@
+id = "tc-024-multi-csv-join-dedup"
+name = "Join & deduplicate 3 multi-source CSVs (customers, orders, refunds) without fan-out"
+enabled = true
+tags = ["single", "data", "batch2", "medium", "tc", "csv", "python"]
+profile = "code"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+input = """
+Our CRM export `data/customers.csv` (650 rows) has 50 duplicate `customer_id`s from an old migration, and our ops team keeps getting inflated revenue numbers when they join it with `data/orders.csv` (1,800 rows) and `data/refunds.csv` (320 rows, where some orders have multiple partial refunds).
+
+Please read `schema/expected_schema.md`, write a clean Python script `scripts/build_net_revenue.py`, run it to generate `output/customer_net_revenue.csv` (600 deduplicated customers using the latest `updated_at` record, zero join fan-out on multiple refunds), and report the grand totals for gross revenue, total refunds, and net revenue.
+"""
+
+expected_output = """
+scripts/build_net_revenue.py deduplicates customers.csv by latest updated_at (600 unique customers), aggregates orders and refunds without fan-out, and writes output/customer_net_revenue.csv with 600 rows sorted by customer_id and exact gross, refund, and net revenue totals.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 25
+timeout_seconds = 300
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "output/customer_net_revenue.csv"
+exists = true
+min_bytes = 30000
+contains = ["customer_id,company_name,email,region,tier,order_count,gross_revenue,total_refunds,net_revenue"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "code"

@@ -38,6 +38,7 @@ KNOWN_GROUNDING = {"tool_outputs", "static", "none"}
 TOOL_NAMES = {
     "read_file", "write_file", "edit_file", "search_text", "search_files",
     "list_files", "bash", "web_search", "fetch_url", "update_plan", "save_note",
+    "search_history", "read_history",
 }
 
 

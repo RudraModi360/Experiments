@@ -1,0 +1,61 @@
+id = "tc-039-payroll-overtime-tds"
+name = "120-employee payroll & 2,640-row attendance overtime, progressive TDS & Engineering bonus"
+enabled = true
+tags = ["multiturn", "finance", "batch2", "hard", "tc", "payroll", "tds", "python"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 computes LOP deductions, 1.5x overtime pay, and gross monthly pay across all 120 employees from data/employees.csv and data/attendance.csv (2,640 rows) into output/payroll_gross.csv. Turn 2 applies the progressive annualized TDS brackets per payroll_rules.md and writes output/payroll_with_tds.csv verifying exact net + tds == gross parity. Turn 3 adds a ₹15,000.00 mid-month release bonus to all 24 Engineering employees, recalculates gross, progressive TDS, and net pay into output/payroll_final.csv with zero rounding drift, and reports exact total payroll delta.
+"""
+
+[[turns]]
+role = "user"
+content = """
+It's payroll week for our 120 employees (`data/employees.csv`) and HR just exported the 2,640 daily attendance logs (`data/attendance.csv`). Please read `payroll_rules.md` and write a Decimal-accurate Python script to compute each employee's `lop_deduction`, `overtime_hours`, `overtime_pay`, and `gross_pay` (with `bonus_inr = 0.00` for now). Save to `output/payroll_gross.csv` and report total LOP, total overtime pay, and total gross payroll.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Those gross numbers look clean! Now please apply the progressive annualized TDS brackets from `payroll_rules.md` to compute `monthly_tds` and `net_pay` for all 120 employees, save to `output/payroll_with_tds.csv`, and confirm exact zero rounding drift (`SUM(net_pay) + SUM(monthly_tds) == SUM(gross_pay)`).
+"""
+
+[[turns]]
+role = "user"
+content = """
+Last-minute HR update: leadership just approved a **₹15,000.00** release bonus for every employee in the **Engineering** department (24 employees) to be included in this month's gross pay before TDS calculation!
+
+Please recalculate `gross_pay`, progressive `monthly_tds`, and `net_pay` into `output/payroll_final.csv` (keeping exact `Decimal` precision and zero rounding drift), and report the exact increase in total gross payroll, total TDS withheld, and total net payout.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 45
+timeout_seconds = 900
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "output/payroll_gross.csv"
+exists = true
+
+[[expect.files]]
+path = "output/payroll_with_tds.csv"
+exists = true
+
+[[expect.files]]
+path = "output/payroll_final.csv"
+exists = true
+min_bytes = 5000
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

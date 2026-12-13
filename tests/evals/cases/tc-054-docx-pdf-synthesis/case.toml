@@ -1,0 +1,47 @@
+id = "tc-054-docx-pdf-synthesis"
+name = "Extract & merge binary PDF deck, DOCX policy table & email overrides into master tracker"
+enabled = true
+tags = ["single", "office", "batch3", "medium", "tc", "pdf", "docx", "docs"]
+profile = "docs"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+input = """
+Our VP of Ops dropped three files in `docs/`: a binary 4-page presentation (`docs/meeting_deck.pdf`), a binary Word policy update (`docs/policy_update.docx`), and a plain-text follow-up email (`docs/email_followup.txt`) that overrides one deadline and one owner from the deck.
+
+Use bash/Python (`python-docx` / `zipfile` / PDF extraction) to extract all text and tables from the binary PDF and DOCX, apply the email overrides, cross-check each action item's budget against the approval tiers in `policy_update.docx`, and produce:
+1. `output/action_tracker.csv` with exact columns: `action_id,task,owner,due_date,budget_inr,approval_required` (all 5 action items `ACT-01`..`ACT-05`, with `ACT-02` due `2026-12-12`, `ACT-05` owned by `Kiran Mehta`, and exact approval tier per `policy_update.docx`)
+2. `SYNTHESIS_BRIEF.md` summarizing the policy update, all 5 action items, the 2 email overrides, and the exact 3 items requiring CFO Dual Sign-off (`ACT-02`, `ACT-04`, `ACT-05`).
+"""
+
+expected_output = """
+output/action_tracker.csv and SYNTHESIS_BRIEF.md accurately extract all 5 action items from meeting_deck.pdf and approval rules from policy_update.docx, apply both email_followup.txt overrides (ACT-02 due 2026-12-12, ACT-05 owner Kiran Mehta), and flag ACT-02 (600,000), ACT-04 (850,000), and ACT-05 (750,000) as requiring VP Operations + CFO Dual Sign-off.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 30
+timeout_seconds = 600
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "output/action_tracker.csv"
+exists = true
+contains = ["ACT-01", "ACT-02", "ACT-03", "ACT-04", "ACT-05", "2026-12-12", "Kiran Mehta"]
+
+[[expect.files]]
+path = "SYNTHESIS_BRIEF.md"
+exists = true
+min_bytes = 400
+contains = ["ACT-02", "ACT-04", "ACT-05", "CFO", "Kiran Mehta", "2026-12-12"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "docs"

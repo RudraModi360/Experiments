@@ -1,0 +1,54 @@
+id = "tc-043-messy-excel-consolidation"
+name = "Consolidate 4 messy regional XLSX tabs (880 rows, 4 units/currencies) into unified workbook & CSV"
+enabled = true
+tags = ["multiturn", "excel", "batch3", "medium", "tc", "xlsx", "consolidation"]
+profile = "conversation"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 reads all 4 tabs of regional_q3.xlsx (880 real data rows excluding blank and TOTAL subtotal rows), normalizes headers, dates (YYYY-MM-DD), and currency/unit scales (1x INR, 100k Lakhs, 1k K_INR, 84x USD) per notes/fx_and_units.md, and builds output/consolidated_q3.xlsx with the unified Consolidated_Q3 tab. Turn 2 adds a Regional_Summary tab with live SUMIFS/COUNTIFS formulas and exports output/clean_q3_consolidated.csv (880 rows).
+"""
+
+[[turns]]
+role = "user"
+content = """
+All 4 regional managers dumped their Q3 numbers into `regional_q3.xlsx`, and of course every tab uses different column names, different date formats, AND different units (plain INR, INR Lakhs, thousands of INR, and USD — details in `notes/fx_and_units.md`), plus subtotal rows at the bottom!
+
+Please inspect `regional_q3.xlsx` and `notes/fx_and_units.md`, normalize all 880 real transaction rows (stripping blank rows and `TOTAL` subtotal rows so nothing is double-counted), and write `output/consolidated_q3.xlsx` containing the normalized `Consolidated_Q3` tab. Report exact row count and total INR revenue per region.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Awesome — 220 rows per region = 880 clean records! Now please:
+1. Add a `Regional_Summary` tab to `output/consolidated_q3.xlsx` summarizing `North`, `South`, `West`, `East` + `TOTAL` using live Excel `SUMIFS` and `COUNTIFS` formulas referencing `Consolidated_Q3`.
+2. Export the exact 880 normalized rows from `Consolidated_Q3` to `output/clean_q3_consolidated.csv` using the canonical header `record_id,region,txn_date,account_name,product_line,revenue_inr,units`.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 40
+timeout_seconds = 600
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "output/consolidated_q3.xlsx"
+exists = true
+min_bytes = 25000
+
+[[expect.files]]
+path = "output/clean_q3_consolidated.csv"
+exists = true
+contains = ["record_id,region,txn_date,account_name,product_line,revenue_inr,units"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

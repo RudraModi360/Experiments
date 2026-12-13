@@ -112,7 +112,8 @@ def test_preflight_accepts_nvidia_with_key(monkeypatch):
     monkeypatch.setenv("EVAL_JUDGE_PROVIDER", "nvidia")
     monkeypatch.setenv("NVIDIA_API_KEY", "nvapi-test")
 
-    judge_preflight()  # must not raise
+    # Key resolution only; the connectivity probe is covered by test_eval_probe.
+    judge_preflight(probe=False)  # must not raise
 
 
 def test_preflight_rejects_explicit_google_without_key(monkeypatch):
@@ -130,7 +131,7 @@ def test_preflight_accepts_openai_compatible_without_key(monkeypatch):
         "EVAL_JUDGE_CHAIN", "openai-compatible:http://localhost:11434/v1"
     )
 
-    judge_preflight()  # must not raise
+    judge_preflight(probe=False)  # must not raise
 
 
 def test_openai_status_code_is_classified_for_fallback():

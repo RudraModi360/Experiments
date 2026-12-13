@@ -1,0 +1,67 @@
+id = "tc-048-formula-preserved-row-update"
+name = "Append 35 November rows to formula-driven XLSX tracker while preserving & expanding all formulas/ranges"
+enabled = true
+tags = ["multiturn", "excel", "batch3", "medium", "tc", "xlsx", "formulas"]
+profile = "conversation"
+difficulty = "medium"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 inspects tracker_template.xlsx without editing it and reports all row formulas (F/G/H), Row 62 TOTAL formulas, defined named ranges (SalesRange, MarginRange), and Dashboard SUMIFS formulas. Turn 2 inserts/appends all 35 rows from data/nov_entries.csv into Entries (rows 62..96), moves TOTAL cleanly to Row 97 with expanded SUM(D2:D96)..SUM(H2:H96), extends row formulas F/G/H for all 35 new rows, updates Dashboard SUMIFS ranges to $2:$96, and updates named ranges SalesRange/MarginRange to $2:$96 in tracker_updated.xlsx. Turn 3 audits tracker_updated.xlsx confirming all 95 data rows have live formulas and writes UPDATE_VERIFICATION.md.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Every month we append new sales deals to `tracker_template.xlsx`, and last month someone accidentally overwrote the `TOTAL` row and forgot to expand the `Dashboard` `SUMIFS` ranges and named ranges!
+
+First, please inspect `tracker_template.xlsx` (without modifying it) and report:
+1. How many data rows are currently in `Entries` and which row holds `TOTAL`
+2. Exact row-level formulas in columns `F`, `G`, `H`
+3. Exact `Dashboard` `SUMIFS` formulas and any workbook Defined Names (`SalesRange`, `MarginRange`)
+"""
+
+[[turns]]
+role = "user"
+content = """
+Great! Now please create `tracker_updated.xlsx` (keeping `tracker_template.xlsx` untouched) by appending all 35 rows from `data/nov_entries.csv` into `Entries` (rows 62..96):
+- Populate columns `F` (`=D<r>-E<r>`), `G` (`=F<r>*0.05`), and `H` (`=F<r>-G<r>`) with live Excel formulas for every new row
+- Move the `TOTAL` row cleanly to Row 97 with updated `=SUM(D2:D96)` .. `=SUM(H2:H96)` formulas
+- Update every `Dashboard` `SUMIFS` formula range from `$2:$61` to `$2:$96`
+- Update workbook named ranges `SalesRange` and `MarginRange` to `$2:$96`
+"""
+
+[[turns]]
+role = "user"
+content = """
+Now run a Python verification check on `tracker_updated.xlsx` confirming all 95 data rows (60 Oct + 35 Nov) have live formulas (zero hardcoded values in F/G/H, Row 97 TOTAL, or Dashboard), and write `UPDATE_VERIFICATION.md` with exact combined Oct+Nov totals per rep.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 45
+timeout_seconds = 900
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[expect]
+files_unchanged = ["tracker_template.xlsx"]
+
+[[expect.files]]
+path = "tracker_updated.xlsx"
+exists = true
+
+[[expect.files]]
+path = "UPDATE_VERIFICATION.md"
+exists = true
+min_bytes = 250
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"

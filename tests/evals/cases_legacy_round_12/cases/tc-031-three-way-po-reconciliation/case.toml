@@ -1,0 +1,64 @@
+id = "tc-031-three-way-po-reconciliation"
+name = "Three-way PO, GRN & Invoice reconciliation (250 POs) with updated GST tolerance rules"
+enabled = true
+tags = ["multiturn", "finance", "batch2", "hard", "tc", "reconciliation", "docs"]
+profile = "conversation"
+difficulty = "hard"
+grounding = "tool_outputs"
+
+expected_outcome = """
+Turn 1 reconciles all 250 POs in data/po.csv, data/grn.csv, and data/invoices.csv under strict zero-tolerance rules and flags all 6 mismatches (PO-0042 qty over-billed 50 vs GRN 45, PO-0089 unit price 1350 vs 1200, PO-0115 missing GRN, PO-0154 duplicate invoice INV-0154-DUP, PO-0198 GST slab 28% vs 18%, PO-0231 ₹4.50 GST rounding variance). Turn 2 applies the controller's updated ₹10.00 GST rounding tolerance (auto-approving PO-0231 while keeping the other 5 blocked). Turn 3 writes output/audit_exceptions.csv (5 blocked exceptions) and AUDIT_EXCEPTION_REPORT.md with exact INR exposure at risk.
+"""
+
+[[turns]]
+role = "user"
+content = """
+We're closing our Q3 payables run and have 250 purchase orders (`data/po.csv`), goods receipt notes (`data/grn.csv`), and vendor invoices (`data/invoices.csv`). Before releasing payment, our AP team needs a strict 3-way match (zero tolerance on quantity, unit price, GST rate, GST amount, missing GRNs, and duplicate invoices).
+
+Can you run a Python reconciliation script across all 3 files and report every single exception you find — with `po_id`, `invoice_id`, exception type, and exact INR variance?
+"""
+
+[[turns]]
+role = "user"
+content = """
+Good catch on all 6! Our financial controller just reviewed the list and approved one policy update: any invoice where the ONLY discrepancy is a GST amount rounding difference of `<= ₹10.00` (with matching qty, unit price, and GST %) should be **auto-approved** instead of blocked.
+
+Under this updated rule, which PO(s) move to auto-approved and which exceptions remain blocked for vendor dispute? Give me the updated count and total blocked INR invoice value.
+"""
+
+[[turns]]
+role = "user"
+content = """
+Perfect. Now please generate two deliverables for our AP controller sign-off:
+1. `output/audit_exceptions.csv` containing ONLY the 5 remaining blocked exceptions (columns: `po_id,invoice_id,vendor,exception_type,expected_total,billed_total,variance_inr`).
+2. `AUDIT_EXCEPTION_REPORT.md` summarizing total POs matched, auto-approved under the ₹10 GST tolerance (`PO-0231`), each of the 5 blocked exceptions with root cause and exact INR exposure, and total payable amount cleared vs held.
+"""
+
+[workspace]
+network = false
+bash = true
+max_steps = 45
+timeout_seconds = 900
+
+[[workspace.artifacts]]
+kind = "repo"
+source = "artifacts/repo"
+target = "."
+
+[[expect.files]]
+path = "output/audit_exceptions.csv"
+exists = true
+contains = ["PO-0042", "PO-0089", "PO-0115", "PO-0154", "PO-0198"]
+not_contains = ["PO-0231"]
+
+[[expect.files]]
+path = "AUDIT_EXCEPTION_REPORT.md"
+exists = true
+min_bytes = 400
+contains = ["PO-0042", "PO-0089", "PO-0115", "PO-0154", "PO-0198", "PO-0231"]
+
+[checks]
+module = "checks.py"
+
+[metrics]
+profile = "conversation"
