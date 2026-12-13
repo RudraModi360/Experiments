@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Optional
@@ -36,6 +37,22 @@ TEXT_PROMPT = """Produce ONE JSON value that validates against this JSON Schema:
 Rules: output ONLY the JSON value, no explanation and no markdown fences. Include every required property, respect types/enums/patterns/limits, and add no forbidden properties.
 
 JSON value:"""
+
+
+class RateLimiter:
+    """Minimum-spacing limiter shared across all cases in one run."""
+
+    def __init__(self, rpm: float) -> None:
+        self.min_interval = 60.0 / rpm if rpm and rpm > 0 else 0.0
+        self.last = 0.0
+
+    def acquire(self) -> None:
+        if not self.min_interval:
+            return
+        wait = self.min_interval - (time.monotonic() - self.last)
+        if wait > 0:
+            time.sleep(wait)
+        self.last = time.monotonic()
 
 
 @contextmanager
@@ -116,6 +133,9 @@ def run_case(case: Case, args: Any, home: Path, llm: Any = None) -> dict:
         original_chat = agent._chat
 
         def _recording_chat(*a: Any, **kw: Any):
+            limiter = getattr(args, "_limiter", None)
+            if limiter is not None:
+                limiter.acquire()
             reply = original_chat(*a, **kw)
             reply_meta["finish_reason"] = getattr(reply, "finish_reason", None)
             reply_meta["reasoning_tokens"] = getattr(reply, "reasoning_tokens", None)

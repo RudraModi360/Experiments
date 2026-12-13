@@ -11,7 +11,7 @@ from typing import Optional
 
 from . import REPO_DIR, TASKS
 from .dataset import DEFAULT_PER_TASK, load_cases, select_cases
-from .runner import run_case
+from .runner import RateLimiter, run_case
 from .score import render_markdown, score_record, summarize
 
 
@@ -54,6 +54,8 @@ def build_parser() -> argparse.ArgumentParser:
     sut.add_argument("--temperature", type=float, default=0.0)
     sut.add_argument("--max-steps", type=int, default=1)
     sut.add_argument("--timeout", type=float, default=120.0)
+    sut.add_argument("--rpm", type=float, default=20.0,
+                     help="Max SUT requests per minute (20 by default to avoid 429s; 0 disables).")
     return parser
 
 
@@ -85,6 +87,7 @@ def _write_summaries(run_dir: Path, manifest: dict | None = None) -> dict:
 
 def main(argv: Optional[list[str]] = None) -> int:
     args = build_parser().parse_args(argv)
+    args._limiter = RateLimiter(args.rpm)
     if args.smoke:
         from .smoke import run_smoke
         return run_smoke()
@@ -131,7 +134,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         "api_key_env": args.api_key_env, "num_ctx": args.num_ctx,
         "num_predict": args.num_predict, "temperature": args.temperature,
         "max_steps": args.max_steps, "timeout": args.timeout,
-        "max_user_ratio": args.max_user_ratio,
+        "max_user_ratio": args.max_user_ratio, "rpm": args.rpm,
     }
     (out / "config.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 

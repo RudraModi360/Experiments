@@ -97,7 +97,8 @@ Mendelian fur ratios instead of the stated outcome), plus one reasoning truncati
 
 ## Notes
 
-- Defaults: `--num-ctx 65536`, `--num-predict 8192`, `--max-steps 1`. Long
+- Defaults: `--rpm 20` (paced SUT calls to avoid 429s; `0` disables),
+  `--num-ctx 65536`, `--num-predict 8192`, `--max-steps 1`. Long
   contexts and reasoning models otherwise truncate or spill the user turn.
 - `fabrication_rate` in the summary is `1 - unanswerable_accuracy`: the share of
   cases where the agent answered instead of admitting the context lacked the answer.

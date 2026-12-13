@@ -102,6 +102,7 @@ emitted an object instead of an array.
   that rejects a schema is recorded as `infra_failure`, not a model error.
 - A schema with `properties` but no top-level `type` is treated as an object
   root (not wrapped). Wrapping those turns a valid object into a JSON string.
+- `--rpm` defaults to 20 (SUT calls are spaced to avoid 429s; `0` disables).
 - `--num-predict` defaults to 8192 and `--max-steps` to 1; the harness suppresses
   the extra wrap-up LLM call and records `finish_reason`. On the NVIDIA reasoning
   endpoint a few replies still spend the whole budget on thought
