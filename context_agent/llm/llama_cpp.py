@@ -65,9 +65,17 @@ class LlamaCppLLM:
             url = "http://127.0.0.1:8080/v1"
         if url.endswith("/chat/completions"):
             return url[:-len("/chat/completions")]
-        # Google AI Studio's compatible base is .../v1beta/openai, not .../v1.
+        # Google AI Studio's OpenAI-compatible base is .../v1beta/openai.
+        # A bare host (https://generativelanguage.googleapis.com) or a
+        # /v1-style path 404s, so complete it to the compatible endpoint.
         if "generativelanguage.googleapis.com" in url:
-            return url
+            if url.endswith("/v1beta/openai"):
+                return url
+            # Drop any trailing path (e.g. /v1, /v1beta, /chat/completions
+            # already stripped above) and append the compatible suffix.
+            host = url.split("generativelanguage.googleapis.com", 1)[0] + \
+                "generativelanguage.googleapis.com"
+            return f"{host}/v1beta/openai"
         if not url.endswith("/v1"):
             url = f"{url}/v1"
         return url
@@ -468,7 +476,12 @@ class LlamaCppLLM:
     def chat_stream(self, messages: List[Dict[str, Any]], tools: Optional[List[Dict[str, Any]]] = None, *,
                     on_token: TokenCallback, temperature: Optional[float] = None,
                     num_predict: Optional[int] = None, reasoning: Optional[str] = None,
-                     on_stats: Optional[Any] = None) -> LLMReply:
+                    on_reasoning: Optional[Any] = None,
+                    on_stats: Optional[Any] = None) -> LLMReply:
+        started = time.monotonic()
+        first_token_at: Optional[float] = None
+        approx_out_chars = 0
+        last_stats_emit = 0.0
         response = self._send(messages, tools, True, temperature, num_predict, reasoning)
         parts: List[str] = []
         reasoning_parts: List[str] = []
@@ -479,6 +492,32 @@ class LlamaCppLLM:
         # point must NOT be retried on the same request: replaying would print
         # the prefix twice and corrupt the conversation.
         emitted = False
+
+        def _maybe_emit_stats(force: bool = False) -> None:
+            nonlocal last_stats_emit
+            if on_stats is None:
+                return
+            now = time.monotonic()
+            if not force and now - last_stats_emit < 0.1:
+                return
+            elapsed = max(0.01, now - started)
+            est_out = output_tokens if output_tokens is not None else (
+                max(1, approx_out_chars // 4) if approx_out_chars else None
+            )
+            gen_window = elapsed - (first_token_at or 0.0)
+            tok_s = (
+                est_out / gen_window
+                if est_out is not None and gen_window > 0.05
+                else None
+            )
+            on_stats({
+                "prompt_tokens": prompt_tokens,
+                "output_tokens": est_out,
+                "tokens_per_second": tok_s,
+                "time_to_first_token": first_token_at,
+                "duration": elapsed,
+            })
+            last_stats_emit = now
 
         try:
             for line in self._stream_lines(response):
@@ -500,7 +539,8 @@ class LlamaCppLLM:
                         return self.chat_stream(
                             messages, tools, on_token=on_token,
                             temperature=temperature, num_predict=num_predict,
-                            reasoning=reasoning, on_stats=on_stats,
+                            reasoning=reasoning, on_reasoning=on_reasoning,
+                            on_stats=on_stats,
                         )
                     # Either text was already streamed (a replay would print the
                     # prefix twice) or the budget is spent. Hand the budget back
@@ -513,19 +553,30 @@ class LlamaCppLLM:
                 if usage:
                     prompt_tokens = usage.get("prompt_tokens") or prompt_tokens
                     output_tokens = usage.get("completion_tokens") or output_tokens
+                    reasoning_tokens = completion_reasoning_tokens(usage) or reasoning_tokens
                 choice = (chunk.get("choices") or [{}])[0]
                 if choice.get("finish_reason"):
                     finish_reason = choice["finish_reason"]
                 delta = choice.get("delta") or {}
                 content = delta.get("content")
                 if content:
+                    if first_token_at is None:
+                        first_token_at = time.monotonic() - started
+                    approx_out_chars += len(content)
                     parts.append(content)
                     emitted = True
                     on_token(content)
                 thinking = delta.get("reasoning_content") or delta.get("reasoning")
                 if thinking:
+                    if first_token_at is None:
+                        first_token_at = time.monotonic() - started
+                    approx_out_chars += len(thinking)
                     reasoning_parts.append(thinking)
+                    if on_reasoning is not None:
+                        on_reasoning(thinking)
                 for call in delta.get("tool_calls") or []:
+                    if first_token_at is None:
+                        first_token_at = time.monotonic() - started
                     index = int(call.get("index", 0))
                     current = call_parts.setdefault(index, {"id": "", "function": {"name": "", "arguments": ""}})
                     if call.get("id"):
@@ -533,13 +584,24 @@ class LlamaCppLLM:
                     function = call.get("function") or {}
                     if function.get("name"):
                         current["function"]["name"] += function["name"]
+                        approx_out_chars += len(function["name"])
                     if function.get("arguments"):
                         current["function"]["arguments"] += function["arguments"]
+                        approx_out_chars += len(function["arguments"])
+                if usage or content or thinking or delta.get("tool_calls"):
+                    _maybe_emit_stats(force=bool(usage))
         except requests.RequestException as exc:
             self._stream_retries = 0
             raise LLMError(f"{self.label} stream failed at {self.chat_url}: {exc}") from exc
 
         self._stream_retries = 0
+        elapsed = max(0.0, time.monotonic() - started)
+        gen_window = elapsed - (first_token_at or 0.0)
+        final_tps = (
+            output_tokens / gen_window
+            if output_tokens is not None and gen_window > 0.05
+            else None
+        )
 
         calls = []
         for index in sorted(call_parts):
@@ -560,6 +622,9 @@ class LlamaCppLLM:
             {"role": "assistant", "content": "".join(parts), "tool_calls": calls},
             prompt_tokens,
             output_tokens,
+            tokens_per_second=final_tps,
+            time_to_first_token=first_token_at,
+            duration=elapsed,
             reasoning="".join(reasoning_parts) or None,
             finish_reason=finish_reason,
             reasoning_tokens=reasoning_tokens,

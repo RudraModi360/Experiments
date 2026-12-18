@@ -43,13 +43,16 @@ class Toolbox:
             "search_text": self.search.search_text, "search_files": self.search.search_files,
             "list_files": self.search.list_files,
             "web_search": self.web.web_search, "fetch_url": self.web.fetch_url,
-            "update_plan": self.memory.update_plan, "save_note": self.memory.save_note,
+            "update_plan": self.memory.update_plan, "mark_milestone": self.memory.mark_milestone,
+            "save_note": self.memory.save_note,
             "search_history": self.memory.search_history, "read_history": self.memory.read_history,
         }
 
     # ------------------------------------------------------------------ dispatch
     def run(self, name: str, args: Any, cap: int) -> ToolResult:
-        self._cap = self.context.cap = cap
+        # Use thread-local context cap so concurrent read calls do not race on shared state.
+        self.context.cap = cap
+        self._cap = cap  # legacy readers; plain int assignment is atomic
         params = self._params.get(name)
         if params is None:
             return ToolResult(f"Unknown tool '{name}'. Available: {', '.join(self._handlers)}", ok=False)

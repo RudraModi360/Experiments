@@ -33,7 +33,7 @@ NVIDIA_PROVIDERS = {
 NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
 # Used only when nobody picked a model by name (--model / AGENT_MODEL); export
 # NVIDIA_MODEL to change it without touching the command line.
-DEFAULT_NVIDIA_MODEL = "poolside/laguna-xs-2.1"
+DEFAULT_NVIDIA_MODEL = "qwen/qwen4-35b-a3b"
 
 
 def google_api_key(cfg: Config) -> str:

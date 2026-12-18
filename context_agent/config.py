@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import re
 from dataclasses import dataclass, field
-from typing import Optional, Set, Union
+from typing import Optional, Set, Tuple, Union
 
 
 def parse_ctx_size(value: Union[int, str]) -> int:
@@ -30,9 +30,23 @@ def _env_int(name: str) -> Optional[int]:
     return parse_ctx_size(val) if val else None
 
 
+def _default_home() -> str:
+    """Where session state/transcripts live by default.
+
+    Visible in the current workspace as ``./intelligent_agent/`` (transcripts
+    at ``./intelligent_agent/sessions/<id>/transcript.jsonl``) instead of a
+    hidden home-directory folder, so sessions are right in front of the user.
+    ``AGENT_HOME`` still overrides.
+    """
+    env = os.environ.get("AGENT_HOME", "").strip()
+    if env:
+        return env
+    return os.path.join(os.getcwd(), "intelligent_agent")
+
+
 @dataclass
 class Config:
-    model: str = os.environ.get("AGENT_MODEL", "trymirai/Qwen3.5-9B-M")
+    model: str = (os.environ.get("AGENT_MODEL") or "").strip() or "qwen/qwen4-35b-a3b"
     host: Optional[str] = os.environ.get("OLLAMA_HOST") or None
     provider: str = (
         os.environ.get("AGENT_PROVIDER")
@@ -71,11 +85,24 @@ class Config:
     max_saved_items: Optional[int] = None
     max_urls_items: Optional[int] = None
 
-    # --- loop control ---
-    max_steps_per_turn: int = 25
+    # --- loop & goal control ---
+    max_steps_per_turn: int = 60
+    soft_steps_per_turn: int = 25
+    goal_checkpoint_interval: int = 8
+    goal_stall_steps: int = 8
+    parallel_read_workers: int = 4
     loop_warn: int = 3
     loop_stop: int = 5
     raise_on_llm_error: bool = False
+    benign_exit1_commands: Tuple[str, ...] = ("grep", "egrep", "fgrep", "rg", "diff", "cmp", "test", "[")
+    step_ledger_window: int = 8
+    max_milestones: int = 12
+    goal_followup_max_chars: int = 400
+    step_health_window: int = 4
+    step_failure_nudge_threshold: int = 2
+    max_premature_finish_checks: int = 1
+    enable_goal_loop: bool = True
+    resume_step_ledger_carryover: int = 3
 
     # --- reasoning models (Qwen3.x via Splash / llama.cpp / vLLM) ---
     # How much chain-of-thought an assistant message echoes back on the next
@@ -90,7 +117,7 @@ class Config:
     reasoning_retry_effort: str = "minimal"   # Splash/llama.cpp reasoning_effort
 
     # --- storage ---
-    home: str = os.environ.get("AGENT_HOME", os.path.join(os.path.expanduser("~"), ".intelligent_agent"))
+    home: str = field(default_factory=_default_home)
     retention_days: int = 14
 
     # --- tools ---

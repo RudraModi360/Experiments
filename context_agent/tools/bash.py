@@ -117,26 +117,77 @@ class BashTool:
 
         elapsed = time.monotonic() - started
         output = b"".join(chunks).decode("utf-8", "replace").rstrip("\n")
+        return self._build_result(
+            command, workdir, seconds, limit, elapsed, output,
+            proc.returncode, timed_out, truncated, meta,
+        )
+
+    _BASH_HARD_ERROR_RE = re.compile(
+        r"(?:No such file or directory|Permission denied|command not found|not found|"
+        r"invalid option|unrecognized option|illegal option|syntax error|Traceback \(most recent call last\)|"
+        r"Is a directory|Cannot open|binary file matches)",
+        re.I,
+    )
+
+    def _is_benign_exit1(self, command: str, returncode: int, timed_out: bool,
+                         truncated: bool, output: str) -> bool:
+        """Whether exit code 1 is a valid negative result (e.g. grep 0 matches, diff differs)."""
+        if returncode != 1 or timed_out or truncated:
+            return False
+        benign = tuple(getattr(self.ctx.cfg, "benign_exit1_commands", ()) or ())
+        if not benign:
+            return False
+        if output and self._BASH_HARD_ERROR_RE.search(output):
+            return False
+        # Inspect command segments (a pipeline like `grep ... | head -40` exits 1 under pipefail
+        # when grep finds 0 matches; compound `... && grep ...` exits 1 from its last segment).
+        segments = [s.strip() for s in re.split(r"\s*(?:&&|\|\||;|\|)\s*", command or "") if s.strip()]
+        if not segments:
+            return False
+        for seg in segments:
+            # Strip leading env assignments like FOO=bar
+            cleaned = re.sub(r"^(?:[A-Za-z_][A-Za-z0-9_]*=\S+\s+)+", "", seg).strip()
+            tok = cleaned.split(None, 1)[0] if cleaned else ""
+            base = os.path.basename(tok)
+            if base in benign:
+                return True
+        return False
+
+    def _build_result(self, command: str, workdir: str, seconds: int, limit: int,
+                      elapsed: float, output: str, returncode: int,
+                      timed_out: bool, truncated: bool, meta: dict) -> ToolResult:
         notes = [f"[bash output truncated at {limit} bytes]"] if truncated else []
         disp_cwd = self.ctx.short_path(workdir)
         pipe_closed = (
             not timed_out
             and not truncated
-            and proc.returncode == 141
+            and returncode == 141
             and bool(output)
             and bool(self._EARLY_PIPE_RE.search(command))
         )
+        benign_exit1 = self._is_benign_exit1(command, returncode, timed_out, truncated, output)
         if timed_out:
             status = f"[bash timeout after {seconds}s | {elapsed:.2f}s | cwd {disp_cwd}]"
             body = output or "(no output before timeout)"
         elif pipe_closed:
             status = f"[bash exit 0 (pipe closed early) | {elapsed:.2f}s | cwd {disp_cwd}]"
             body = output
+        elif benign_exit1:
+            status = f"[bash exit 1 (no matches/diff) | {elapsed:.2f}s | cwd {disp_cwd}]"
+            body = output or "(no matches)"
         else:
-            status = f"[bash exit {proc.returncode} | {elapsed:.2f}s | cwd {disp_cwd}]"
+            status = f"[bash exit {returncode} | {elapsed:.2f}s | cwd {disp_cwd}]"
             body = output or "(no output)"
         text = status + "\n" + body + ("\n" + "\n".join(notes) if notes else "")
-        exit_code = None if timed_out else (0 if pipe_closed else proc.returncode)
-        meta.update({"exit_code": exit_code,
-                     "timed_out": timed_out, "truncated": truncated, "duration": round(elapsed, 3)})
-        return ToolResult(text, ok=(proc.returncode == 0 or pipe_closed) and not timed_out and not truncated, meta=meta)
+        exit_code = None if timed_out else (0 if pipe_closed else returncode)
+        meta.update({
+            "exit_code": exit_code,
+            "timed_out": timed_out,
+            "truncated": truncated,
+            "duration": round(elapsed, 3),
+            "benign_exit1": benign_exit1,
+        })
+        if benign_exit1:
+            meta["outcome"] = "done-negative"
+        ok = (returncode == 0 or pipe_closed or benign_exit1) and not timed_out and not truncated
+        return ToolResult(text, ok=ok, meta=meta)

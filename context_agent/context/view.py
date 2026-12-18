@@ -100,6 +100,38 @@ class ContextView:
             request = self.state.current_request or "(see SESSION MEMORY)"
             body.insert(0, {"role": "user", "content":
                             "[Earlier messages were compacted into SESSION MEMORY.] Current request from the user:\n" + request})
+
+        # Keep echoed reasoning_content only on the latest assistant message (never
+        # replay older turns' thoughts), and drop it on loop/duplicate signals so
+        # reasoning models do not lock into repeating their previous tool call.
+        asst_idxs = [i for i, m in enumerate(body) if m.get("role") == "assistant"]
+        keep_idx = asst_idxs[-1] if asst_idxs else -1
+        has_loop_signal = any(
+            m.get("role") == "tool"
+            and ("[loop-guard BLOCKED]" in (m.get("content") or "")
+                 or "[duplicate:" in (m.get("content") or "")
+                 or "[duplicate warning" in (m.get("content") or ""))
+            for m in body[-8:]
+        )
+        # Parroted reasoning: when the latest assistant's reasoning text is a
+        # verbatim repeat of an earlier turn's, echoing it back makes the model
+        # regenerate the same plan (and often the same tool call) again. Drop
+        # all echoed reasoning then so it must act on the tool results instead.
+        def _norm_rz(idx: int) -> str:
+            return " ".join(str(body[idx].get("reasoning_content") or "").split())
+
+        rz_texts = [_norm_rz(i) for i in asst_idxs]
+        parroted = bool(rz_texts and rz_texts[-1]) and rz_texts[-1] in rz_texts[:-1]
+        for idx in asst_idxs:
+            if idx != keep_idx or has_loop_signal or parroted:
+                body[idx].pop("reasoning_content", None)
+
+        # The volatile [WORKING STATE] block (and any ephemeral checkpoint)
+        # goes AFTER the history body, never between an assistant tool-call
+        # message and its tool results: OpenAI-compatible endpoints (NVIDIA
+        # NIM/vLLM included) require tool results to immediately follow the
+        # assistant message that called them, and interleaving a user message
+        # breaks that pairing in the rendered prompt.
         view += body
         volatile = self.volatile_text(ephemeral)
         if volatile:

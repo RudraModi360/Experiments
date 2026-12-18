@@ -6,6 +6,7 @@ import difflib
 import hashlib
 import os
 import re
+import threading
 from typing import Iterator
 
 from ..config import Config
@@ -22,7 +23,21 @@ class ToolExecutionContext:
         self.files = files
         self.state = state
         self.store = store
-        self.cap = cfg.max_tool_chars
+        self._default_cap = cfg.max_tool_chars
+        self._local = threading.local()
+        self._spill_lock = threading.Lock()
+
+    @property
+    def cap(self) -> int:
+        val = getattr(self._local, "cap", None)
+        return self._default_cap if val is None else val
+
+    @cap.setter
+    def cap(self, value: int) -> None:
+        # Thread-local only: writing the shared default here lets a parallel
+        # worker's per-call cap leak into every other thread that has not set
+        # its own value yet.
+        self._local.cap = value
 
     @property
     def spill_dir(self) -> str:
@@ -92,8 +107,9 @@ class ToolExecutionContext:
 
     def save_spill(self, tag: str, text: str) -> str:
         digest = hashlib.sha1(text.encode("utf-8", "replace")).hexdigest()[:10]
-        os.makedirs(self.store.spill_dir, exist_ok=True)
-        path = os.path.join(self.store.spill_dir, f"{re.sub(r'[^A-Za-z0-9_]', '_', tag)}_{digest}.txt")
-        with open(path, "w", encoding="utf-8", errors="replace") as handle:
-            handle.write(text)
+        with self._spill_lock:
+            os.makedirs(self.store.spill_dir, exist_ok=True)
+            path = os.path.join(self.store.spill_dir, f"{re.sub(r'[^A-Za-z0-9_]', '_', tag)}_{digest}.txt")
+            with open(path, "w", encoding="utf-8", errors="replace") as handle:
+                handle.write(text)
         return path

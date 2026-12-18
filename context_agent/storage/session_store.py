@@ -258,6 +258,8 @@ class SessionStore:
         seq = self._transcript_seq
         payload = dict(record)
         payload.setdefault("seq", seq)
+        if self.is_tombstoned(self.sid):
+            return seq  # deleted session: drop transcript writes silently
         try:
             with open(self.transcript_path, "a", encoding="utf-8") as handle:
                 handle.write(_dumps_jsonl(payload) + "\n")
@@ -438,8 +440,19 @@ class SessionStore:
         """Load the newest context-maintenance records for this session."""
         return _read_jsonl_records(os.path.join(self.dir, "context_events.jsonl"))[-limit:]
 
+    def tombstone_path(self, sid: str) -> str:
+        """Marker file for a deleted session (shared across servers/processes)."""
+        return os.path.join(self.root, ".deleted-" + sid)
+
+    def is_tombstoned(self, sid: str) -> bool:
+        return bool(sid) and os.path.isfile(self.tombstone_path(sid))
+
     def save_snapshot(self, data: Dict[str, Any]) -> None:
         try:
+            # Never resurrect a deleted session: another server/process sharing
+            # this disk may have deleted it while this one still holds it active.
+            if self.is_tombstoned(self.sid):
+                return
             payload = json.dumps(data, ensure_ascii=False, default=str).encode("utf-8")
             atomic_write_bytes(os.path.join(self.dir, "state.json"), payload)
         except OSError:

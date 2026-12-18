@@ -136,9 +136,86 @@ class MemoryTools:
     def set_turn_start_seq(self, seq: Optional[int]) -> None:
         self.turn_start_seq = seq
 
-    def update_plan(self, plan: str) -> ToolResult:
-        self.state.plan = plan.strip()[:self.cfg.max_plan_chars]
-        return ToolResult("Plan updated.", capped=True)
+    def update_plan(
+        self,
+        plan: Optional[str] = None,
+        mark_id: Optional[str] = None,
+        mark_status: Optional[str] = None,
+        evidence: Optional[str] = None,
+    ) -> ToolResult:
+        did_plan = False
+        did_mark = False
+        notes: List[str] = []
+        if plan is not None and str(plan).strip():
+            self.state.plan = str(plan).strip()[:self.cfg.max_plan_chars]
+            parsed = self.state.set_plan_milestones(self.state.plan)
+            did_plan = True
+            if parsed:
+                pending = len(self.state.pending_milestones())
+                notes.append(f"Plan updated ({len(parsed)} milestone(s), {pending} pending).")
+            else:
+                notes.append("Plan updated.")
+        if mark_id is not None or mark_status is not None:
+            if not mark_id or not mark_status:
+                pending_ms = self.state.pending_milestones()
+                hint = ""
+                if pending_ms:
+                    ids = ", ".join(m["id"] for m in pending_ms)
+                    first_id = pending_ms[0]["id"]
+                    hint = (
+                        f" Pending milestones: {ids}. "
+                        f"Example: update_plan(mark_id='{first_id}', mark_status='completed', evidence='...')."
+                    )
+                raise ToolError(
+                    "Both 'mark_id' and 'mark_status' are required to update a milestone." + hint
+                )
+            updated = self.state.update_milestone(str(mark_id), str(mark_status), str(evidence or ""))
+            if updated is None:
+                valid_ids = ", ".join(m["id"] for m in self.state.goal.get("milestones", [])) or "(none)"
+                raise ToolError(
+                    f"Could not update milestone {mark_id!r} to {mark_status!r} "
+                    f"(valid ids: {valid_ids}; valid statuses: pending, in_progress, completed, failed, blocked)."
+                )
+            did_mark = True
+            pending = len(self.state.pending_milestones())
+            notes.append(
+                f"Milestone {updated['id']} -> {updated['status']} ({pending} pending)."
+            )
+        if not did_plan and not did_mark:
+            pending_ms = self.state.pending_milestones()
+            hint = ""
+            if pending_ms:
+                ids = ", ".join(m["id"] for m in pending_ms)
+                first_id = pending_ms[0]["id"]
+                hint = (
+                    f" Pending milestones: {ids}. "
+                    f"Use mark_milestone(mark_id='{first_id}', mark_status='completed', evidence='...') "
+                    f"or pass 'plan' to update_plan."
+                )
+            raise ToolError(
+                "update_plan requires 'plan' or ('mark_id' and 'mark_status')." + hint
+            )
+        return ToolResult(" ".join(notes), capped=True)
+
+    def mark_milestone(
+        self,
+        mark_id: str,
+        mark_status: str,
+        evidence: Optional[str] = None,
+    ) -> ToolResult:
+        updated = self.state.update_milestone(str(mark_id), str(mark_status), str(evidence or ""))
+        if updated is None:
+            valid_ids = ", ".join(m["id"] for m in self.state.goal.get("milestones", [])) or "(none)"
+            raise ToolError(
+                f"Could not update milestone {mark_id!r} to {mark_status!r} "
+                f"(valid ids: {valid_ids}; valid statuses: pending, in_progress, completed, failed, blocked)."
+            )
+        pending = len(self.state.pending_milestones())
+        ev = f" ({updated['evidence']})" if updated.get("evidence") else ""
+        return ToolResult(
+            f"Milestone {updated['id']} -> {updated['status']}{ev} ({pending} pending).",
+            capped=True,
+        )
 
     def save_note(self, key: str, content: str) -> ToolResult:
         key, content = clip(key.strip(), 40), content.strip()
