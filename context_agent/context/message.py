@@ -77,12 +77,42 @@ def message_units(history: List[Dict[str, Any]]) -> List[Tuple[int, int]]:
     return out
 
 
+def content_text(content: Any) -> str:
+    """Plain text of a message content that may be str or OpenAI-style parts."""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for part in content:
+            if isinstance(part, dict) and isinstance(part.get("text"), str):
+                parts.append(part["text"])
+            elif isinstance(part, str):
+                parts.append(part)
+        return "\n".join(parts)
+    return str(content or "")
+
+
+def message_images(m: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Image descriptors attached to a stored message (`_meta["images"]`)."""
+    imgs = ((m or {}).get("_meta") or {}).get("images") or []
+    return [i for i in imgs if isinstance(i, dict)]
+
+
+def image_placeholder(img: Dict[str, Any]) -> str:
+    name = img.get("source_name") or img.get("path") or "image"
+    dims = f"{img.get('width')}x{img.get('height')}" if img.get("width") else "?"
+    return f"[image: {name} ({dims}) — re-view with view_image('{img.get('path', '')}')]"
+
+
 def stub_message(m: Dict[str, Any], text: str) -> None:
     meta = m.setdefault("_meta", {})
     # Keep the original text available to the compaction summariser so a stub
     # never destroys the only copy of a finding (freshness/dedupe stubs used
     # to overwrite content without saving it).
     if "full" not in meta:
-        meta["full"] = m.get("content") or ""
+        meta["full"] = content_text(m.get("content") or "")
     meta["stubbed"] = True
+    # A stubbed observation must not keep sending its (possibly large) image.
+    if meta.get("images"):
+        meta.setdefault("images_cleared", meta.pop("images"))
     m["content"] = text

@@ -48,6 +48,8 @@ class ContextManager:
             for s in tool_schemas
         )
         self.view = ContextView(counter, state, files, cfg=cfg, history_tools=has_history_tools)
+        self.view.vision_enabled = self._vision_enabled
+        self.view.image_loader = self._image_data_url
         self.budget = BudgetPolicy(cfg, self.tools_tokens)
         self.trace_log = ContextTrace(cfg.verbose)
         self.trace: List[ContextTraceEvent] = self.trace_log.events
@@ -68,6 +70,21 @@ class ContextManager:
             self.clear_strategy, self.compact_strategy, self.view, self.note,
             state=state, summarizer=self.summarizer, episodic_sink=self.store.append_episodic,
         )
+
+    # ------------------------------------------------------------------ vision
+    def _vision_enabled(self) -> bool:
+        mode = str(getattr(self.cfg, "vision", "auto") or "auto").strip().lower()
+        if mode == "off":
+            return False
+        if mode == "on":
+            return True
+        # auto: attempt only when the adapter declares image support (the
+        # agent strips images and retries once if the endpoint rejects them).
+        return bool(getattr(self.llm, "supports_vision", False))
+
+    def _image_data_url(self, desc: Dict[str, Any]) -> Optional[str]:
+        loader = getattr(self.store, "attachment_data_url", None)
+        return loader(desc) if callable(loader) else None
 
     # ------------------------------------------------------------------ plumbing
     def emit(self, stage: str, action: str, **details: Any) -> None:
@@ -136,7 +153,11 @@ class ContextManager:
                         call_id: Optional[str] = None) -> None:
         meta: Dict[str, Any] = {"tool": name, "args": short_args(args, 120), "ok": res.ok}
         meta.update(res.meta)
-        sig = hashlib.sha1((name + json.dumps(args, sort_keys=True, default=str) + res.text)
+        tool_images = [dict(i) for i in (getattr(res, "images", None) or []) if isinstance(i, dict)]
+        if tool_images:
+            meta["images"] = tool_images
+        sig = hashlib.sha1((name + json.dumps(args, sort_keys=True, default=str) + res.text
+                            + json.dumps([i.get("sha") for i in tool_images], default=str))
                            .encode("utf-8", "replace")).hexdigest()[:12]
         meta["sig"] = sig
         if call_id:

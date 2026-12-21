@@ -39,7 +39,9 @@ from .tools.registry import Toolbox
 from .tools.result import ToolError, ToolResult
 from .tools.search import SearchTools
 from .tools.specs import TOOL_SPECS
+from .tools.vision import VisionTools
 from .tools.web import WebTools
+from .utilities.images import estimate_image_tokens, is_image_path, process_image_bytes
 from .utilities.file_text import decode_text_file, encode_text_file
 from .utilities.files import atomic_write_bytes, file_version, merge_ranges, path_key
 from .utilities.formatting import fmt_size
@@ -54,7 +56,8 @@ __all__ = [
     "OllamaLLM", "path_key", "SearchTools", "SessionStore", "short_args", "SKIP_DIRS", "strip_think",
     "SUMMARIZER_SYSTEM", "StreamPrinter", "ThinkFilter", "TokenCallback", "TokenCounter", "Toolbox",
     "ToolError", "ToolExecutionContext", "ToolResult",
-    "TOOL_SPECS", "WebTools", "WorkingState",
+    "TOOL_SPECS", "VisionTools", "WebTools", "WorkingState",
+    "estimate_image_tokens", "is_image_path", "process_image_bytes",
 ]
 
 

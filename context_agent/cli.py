@@ -19,9 +19,11 @@ from .config import Config
 from .llm.errors import LLMError
 from .llm.streaming import LiveTokenMeter, StreamPrinter
 from .utilities.formatting import dim, format_stats, format_tool_stats, hint
+from .tui import TurnRenderer, capture_stdout, make_prompt_session, tui_available
 
 HELP = """Commands
   /help                 show this help
+  /attach <path...>     attach image(s) to your next message (/attach clear = drop them)
   /model [NAME]         show the model, or switch to NAME
   /provider [NAME]      show the provider, or switch (mirai/uzu, ollama, llama-cpp, google, nvidia)
   /provider NAME:MODEL  switch provider and model in one step (e.g. /provider nvidia:poolside/laguna-xs-2.1)
@@ -46,7 +48,7 @@ def _make_printer(agent: IntelligentAgent, no_stream: bool):
 
 
 def _ask(agent: IntelligentAgent, text: str, printer: StreamPrinter | None,
-         meter: LiveTokenMeter | None) -> str:
+         meter: LiveTokenMeter | None, images: Optional[List[str]] = None) -> str:
     if meter:
         meter.begin()
     answer = agent.process_query(
@@ -54,11 +56,45 @@ def _ask(agent: IntelligentAgent, text: str, printer: StreamPrinter | None,
         on_token=printer.feed if printer else None,
         on_reply=meter.reset if meter else None,
         on_stats=meter.on_stats if meter else None,
+        images=images or None,
     )
     if printer:
         printer.finish()
     if meter:
         meter.finish()
+    return answer
+
+
+def _ask_tui(agent: IntelligentAgent, text: str, renderer: TurnRenderer,
+             images: Optional[List[str]] = None, no_stream: bool = False) -> str:
+    """Run one turn inside the Rich live region (interactive TTY only).
+
+    Streamed tokens, tool blocks and trace lines all render through
+    ``renderer``; stray ``print()`` calls from agent/LLM code are captured
+    by ``capture_stdout`` and shown as dim lines instead of corrupting the
+    live region. The plain path keeps its old behaviour for pipes/--query.
+    """
+    printer = None if no_stream else StreamPrinter(write=renderer.feed)
+    renderer.begin()
+    renderer.start_live()
+    try:
+        with capture_stdout(renderer):
+            answer = agent.process_query(
+                text,
+                on_token=printer.feed if printer else None,
+                on_reply=renderer.on_reply,
+                on_stats=renderer.on_stats,
+                on_reasoning=renderer.on_reasoning,
+                on_tool_start=renderer.on_tool_start,
+                on_tool_done=renderer.on_tool_done,
+                images=images or None,
+            )
+        if printer:
+            printer.finish()
+    finally:
+        renderer.stop_live()
+    if no_stream or not renderer.saw_text:
+        renderer.print_final(answer)
     return answer
 
 
@@ -232,7 +268,7 @@ def _handle_command(agent: IntelligentAgent, text: str,
     return False, False
 
 
-def _banner(cfg: Config, agent: IntelligentAgent) -> None:
+def _banner(cfg: Config, agent: IntelligentAgent, renderer: Optional[TurnRenderer] = None) -> None:
     provider_detail = f" provider={cfg.provider}"
     if cfg.provider == "llama-cpp":
         provider_detail += f" endpoint={cfg.base_url or 'http://127.0.0.1:8080/v1'}"
@@ -240,9 +276,20 @@ def _banner(cfg: Config, agent: IntelligentAgent) -> None:
         provider_detail += f" endpoint={cfg.base_url or 'Google AI Studio'}"
     elif cfg.provider == "nvidia":
         provider_detail += f" endpoint={cfg.base_url or 'https://integrate.api.nvidia.com/v1'}"
-    print("Intelligent Agent v2 - type /help for commands, /quit to exit.")
-    print(f"model={cfg.model} num_ctx={cfg.num_ctx} num_predict={cfg.num_predict}"
-          f"{provider_detail} session={agent.store.sid}")
+    lines = [
+        "Intelligent Agent v2 - type /help for commands, /quit to exit.",
+        f"model={cfg.model} num_ctx={cfg.num_ctx} num_predict={cfg.num_predict}"
+        f"{provider_detail} session={agent.store.sid}",
+        "Enter submits · Esc+Enter = new line · Ctrl-C cancels the line · Ctrl-D exits",
+    ]
+    if renderer is not None:
+        from rich.panel import Panel
+        from rich.text import Text
+
+        renderer.console.print(Panel(Text("\n".join(lines)), title="Intelligent Agent v2",
+                                     border_style="cyan", expand=False))
+        return
+    print("\n".join(lines[:2]))
     print("-" * 60)
 
 
@@ -268,7 +315,11 @@ def main() -> None:
     parser.add_argument("--no-tools", action="store_true", help="hide tool calls and result previews")
     parser.add_argument("--no-context", action="store_true", help="hide [ctx] compression/masking passes")
     parser.add_argument("--no-stream", action="store_true", help="wait for the full reply before printing it")
+    parser.add_argument("--no-tui", action="store_true",
+                        help="disable the Rich/prompt_toolkit TUI (plain input() + line streaming)")
     parser.add_argument("--query", metavar="TEXT", help="run one query and exit (useful for quick tests)")
+    parser.add_argument("--image", action="append", dest="images", metavar="PATH",
+                        help="attach an image to the query (repeatable; needs a vision-capable model)")
     args = parser.parse_args()
 
     cfg = Config()
@@ -306,29 +357,70 @@ def main() -> None:
         print(f"Startup error: {exc}")
         sys.exit(1)
 
-    _banner(cfg, agent)
-    _setup_readline()
+    # Interactive TUI (Rich + prompt_toolkit) only for the REPL on a real
+    # TTY; --query, pipes and --no-tui keep the plain path untouched.
+    use_tui = (not args.no_tui) and args.query is None and tui_available()
+    renderer = TurnRenderer() if use_tui else None
+    session = make_prompt_session() if renderer is not None else None
+    if renderer is not None:
+        agent.ctx.trace_log.sink = renderer.on_trace
+
+    _banner(cfg, agent, renderer)
+    if session is None:
+        _setup_readline()
 
     if args.query is not None:
         printer, meter = _make_printer(agent, args.no_stream)
-        answer = _ask(agent, args.query, printer, meter)
+        answer = _ask(agent, args.query, printer, meter, images=args.images)
         _show(agent, answer, printer)
         return
 
     sessions: List[Dict[str, Any]] = []
+    pending_images: List[str] = list(args.images or [])
+    if pending_images:
+        print(f"Attached for your first message: {', '.join(pending_images)}")
     while True:
         try:
-            text = input("\nYou: ").strip()
-        except (KeyboardInterrupt, EOFError):
+            suffix = "" if not pending_images else f" [+{len(pending_images)} image(s)]"
+            if session is not None:
+                text = session.prompt(f"You{suffix}: ").strip()
+            else:
+                text = input(f"\nYou{suffix}: ").strip()
+        except KeyboardInterrupt:
+            if session is not None:
+                print("  (line cancelled - Ctrl-D to exit)")
+                continue
+            print("\nGoodbye!")
+            break
+        except EOFError:
             print("\nGoodbye!")
             break
         if text.lower() in ("quit", "exit"):
             print("Goodbye!")
             break
-        if not text:
+        if not text and not pending_images:
             continue
         if text == "/":
             print(HELP)
+            continue
+        if text == "/attach" or text.startswith("/attach "):
+            import shlex
+            rest = text[len("/attach"):].strip()
+            if rest == "clear":
+                pending_images = []
+                print("Attachments cleared.")
+            elif rest:
+                try:
+                    pending_images.extend(shlex.split(rest))
+                except ValueError as exc:
+                    print(f"Could not parse paths: {exc}")
+                else:
+                    missing = [p for p in pending_images if not os.path.isfile(p)]
+                    shown = ", ".join(pending_images) + (f"  (not found yet: {', '.join(missing)})" if missing else "")
+                    print(f"Attached for next message: {shown}")
+            else:
+                print("Attached: " + (", ".join(pending_images) or "(none)") +
+                      "\nUsage: /attach <path...>  |  /attach clear")
             continue
         handled, should_exit = _handle_command(agent, text, sessions)
         if should_exit:
@@ -336,8 +428,16 @@ def main() -> None:
             break
         if handled:
             continue
+        if renderer is not None:
+            _ask_tui(agent, text, renderer, images=pending_images or None,
+                     no_stream=args.no_stream)
+            pending_images = []
+            _show_tools(agent)
+            _show_stats(agent)
+            continue
         printer, meter = _make_printer(agent, args.no_stream)
-        answer = _ask(agent, text, printer, meter)
+        answer = _ask(agent, text, printer, meter, images=pending_images or None)
+        pending_images = []
         _show(agent, answer, printer)
 
 

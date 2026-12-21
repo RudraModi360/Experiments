@@ -30,10 +30,33 @@ def _field(obj: Any, key: str) -> Any:
         return getattr(obj, key, None)
 
 
+def _ollama_messages(messages: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Convert lifted content-parts into Ollama's native {content, images} shape."""
+    out: List[Dict[str, Any]] = []
+    for m in messages or []:
+        msg = {k: v for k, v in dict(m).items() if k != "_meta"}
+        content = msg.get("content")
+        if isinstance(content, list):
+            texts, images = [], []
+            for part in content:
+                if isinstance(part, dict) and isinstance(part.get("text"), str):
+                    texts.append(part["text"])
+                elif isinstance(part, dict):
+                    url = ((part.get("image_url") or {}).get("url") or "")
+                    if isinstance(url, str) and url.startswith("data:") and "," in url:
+                        images.append(url.split(",", 1)[1])
+            msg["content"] = "\n".join(texts)
+            if images:
+                msg["images"] = images
+        out.append(msg)
+    return out
+
+
 class OllamaLLM:
     """Thin wrapper over the `ollama` python library. num_ctx is always sent explicitly."""
 
     supports_streaming = True
+    supports_vision = True  # attempted; text-only models error -> agent fallback
 
     def __init__(self, cfg: Config):
         self.cfg = cfg
@@ -53,7 +76,7 @@ class OllamaLLM:
             "num_predict": num_predict or self.cfg.num_predict,
             "temperature": self.cfg.temperature if temperature is None else temperature,
         }
-        kwargs: Dict[str, Any] = {"model": self.cfg.model, "messages": messages, "options": options,
+        kwargs: Dict[str, Any] = {"model": self.cfg.model, "messages": _ollama_messages(messages), "options": options,
                                   "stream": stream}
         if tools:
             kwargs["tools"] = tools

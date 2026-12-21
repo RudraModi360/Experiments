@@ -113,6 +113,21 @@ class EmergencyStrategy:
             self.emit("emergency", "truncated_message", role=m["role"], chars=len(text), spill=spill,
                       distilled=bool(meta.get("emergency_distilled")))
 
+    def _strip_largest_images(self, history: List[Dict[str, Any]], count_tokens: Callable[[List[Dict[str, Any]]], int], limit: int) -> None:
+        """Cheapest reversible relief first: drop pixels, keep descriptors."""
+        for _ in range(24):
+            if count_tokens(history) <= limit:
+                return
+            best, best_cost = None, 0
+            for m in history:
+                cost = sum(int(i.get("est_tokens") or 0) for i in ((m.get("_meta") or {}).get("images") or []) if isinstance(i, dict))
+                if cost > best_cost:
+                    best, best_cost = m, cost
+            if best is None:
+                return
+            if self.clear.clear_images(best):
+                self.emit("emergency", "stripped_image", role=best.get("role"), est_tokens=best_cost)
+
     def apply(self, history: List[Dict[str, Any]], lim: Limits) -> List[Dict[str, Any]]:
         def count_tokens(items: List[Dict[str, Any]]) -> int:
             return self.view.tokens(items)
@@ -127,5 +142,6 @@ class EmergencyStrategy:
             )
             if not changed:
                 break
+        self._strip_largest_images(history, count_tokens, lim.prompt_limit)
         self._truncate_largest(history, count_tokens, lim.prompt_limit)
         return history

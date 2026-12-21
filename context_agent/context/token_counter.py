@@ -19,7 +19,24 @@ class TokenCounter:
         return int((ascii_n / self.cpt + non_ascii * 1.3) * self.scale) + 1
 
     def message(self, m: Dict[str, Any]) -> int:
-        n = self.text(str(m.get("content") or "")) + 6
+        content = m.get("content")
+        if isinstance(content, list):
+            # Wire view: text parts count as text; image parts use their
+            # stored estimate (never size-of-base64, which would be absurd).
+            n = 6
+            for part in content:
+                if isinstance(part, dict) and isinstance(part.get("text"), str):
+                    n += self.text(part["text"])
+                elif isinstance(part, dict) and (part.get("type") == "image_url" or "image_url" in part):
+                    n += int(part.get("_est_tokens") or 765)
+        else:
+            n = self.text(str(content or "")) + 6
+        if not isinstance(content, list):
+            # Stored history: descriptor estimates. Lifted wire views (list
+            # content) already counted the same estimate via _est_tokens.
+            for img in ((m.get("_meta") or {}).get("images") or []):
+                if isinstance(img, dict):
+                    n += int(img.get("est_tokens") or 0)
         if m.get("tool_calls"):
             n += self.text(json.dumps(m["tool_calls"], ensure_ascii=False, default=str))
         # Reasoning echoed back must be budgeted too, or the window silently

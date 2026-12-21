@@ -18,6 +18,7 @@ from .memory import MemoryTools
 from .result import ToolError, ToolResult
 from .search import SearchTools
 from .specs import TOOL_SPECS
+from .vision import VisionTools
 from .web import WebTools
 
 
@@ -32,6 +33,7 @@ class Toolbox:
         self.filesystem = FileSystemTools(self.context)
         self.search = SearchTools(self.context)
         self.web = WebTools(self.context, self.filesystem)
+        self.vision = VisionTools(self.context)
         self.memory = MemoryTools(cfg, state, store)
         self.schemas = TOOL_SPECS
         self._cap = cfg.max_tool_chars
@@ -41,7 +43,7 @@ class Toolbox:
             "read_file": self.filesystem.read_file, "write_file": self.filesystem.write_file,
             "edit_file": self.filesystem.edit_file,
             "search_text": self.search.search_text, "search_files": self.search.search_files,
-            "list_files": self.search.list_files,
+            "list_files": self.search.list_files, "view_image": self.vision.view_image,
             "web_search": self.web.web_search, "fetch_url": self.web.fetch_url,
             "update_plan": self.memory.update_plan, "mark_milestone": self.memory.mark_milestone,
             "save_note": self.memory.save_note,

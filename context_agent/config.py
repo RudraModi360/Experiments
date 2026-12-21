@@ -30,6 +30,18 @@ def _env_int(name: str) -> Optional[int]:
     return parse_ctx_size(val) if val else None
 
 
+def _env_plain_int(name: str, default: int) -> int:
+    val = os.environ.get(name, "").strip()
+    try:
+        return int(val) if val else default
+    except ValueError:
+        return default
+
+
+def _env_str(name: str, default: str) -> str:
+    return (os.environ.get(name) or "").strip().lower() or default
+
+
 def _default_home() -> str:
     """Where session state/transcripts live by default.
 
@@ -115,6 +127,24 @@ class Config:
     reasoning_retry_max: int = 2
     reasoning_retry_multiplier: int = 4
     reasoning_retry_effort: str = "minimal"   # Splash/llama.cpp reasoning_effort
+    # User-selected reasoning effort for EVERY call ("", "low", "medium",
+    # "high"). Empty = let the server decide. Sent as ``reasoning_effort``
+    # (OpenAI-compatible field accepted by NVIDIA NIM, vLLM, llama.cpp/Splash
+    # and Google's OpenAI-compat layer).
+    reasoning_effort: str = ""
+
+    # --- vision / images (only used when the active model accepts images) ---
+    # "auto" = attempt when the adapter declares vision support, with a
+    # strip-and-retry fallback if the endpoint rejects an image; "on"/"off"
+    # force the attempt / never send pixels.
+    vision: str = _env_str("AGENT_VISION", "auto")
+    image_detail: str = _env_str("AGENT_IMAGE_DETAIL", "auto")  # auto | high | low
+    max_image_bytes: int = _env_plain_int("AGENT_MAX_IMAGE_BYTES", 10 * 1024 * 1024)
+    max_image_edge_auto: int = _env_plain_int("AGENT_MAX_IMAGE_EDGE", 1568)
+    max_image_edge_high: int = _env_plain_int("AGENT_MAX_IMAGE_EDGE_HIGH", 3072)
+    max_images_per_message: int = _env_plain_int("AGENT_MAX_IMAGES", 4)
+    max_image_ratio: float = 0.25   # share of prompt_limit one message's images may use
+    image_jpeg_quality: int = _env_plain_int("AGENT_IMAGE_QUALITY", 82)
 
     # --- storage ---
     home: str = field(default_factory=_default_home)

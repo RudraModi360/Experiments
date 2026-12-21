@@ -69,6 +69,10 @@ class FileSystemTools:
     def read_file(self, path: str, offset: int = 1, limit: Optional[int] = None, start_char: int = 0) -> ToolResult:
         p = self.ctx.resolve(path)
         disp = self.ctx.short_path(p)
+        from ..utilities.images import is_image_path
+        if is_image_path(p):
+            raise ToolError(f"'{disp}' is an image; use view_image(path='{disp}') "
+                            "(detail='high' for dense text, or x/y/w/h for a crop)")
         page_limit = self.ctx.cfg.read_default_lines if limit is None else limit
         info = self.read_core(p, offset, page_limit, start_char, max(800, self.ctx.cap - 400))
         first, last, total, version = info["first"], info["last"], info["total"], info["version"]

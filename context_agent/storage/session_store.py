@@ -169,6 +169,40 @@ class SessionStore:
         return os.path.join(self.dir, "spill")
 
     @property
+    def attachments_dir(self) -> str:
+        return os.path.join(self.dir, "attachments")
+
+    def save_attachment(self, data: bytes, ext: str) -> str:
+        """Store processed image bytes under their content hash; return attachments/<name>."""
+        import hashlib
+
+        digest = hashlib.sha256(data).hexdigest()[:16]
+        safe_ext = ext if ext.startswith(".") and ext[1:].isalnum() else ".png"
+        fname = digest + safe_ext
+        os.makedirs(self.attachments_dir, exist_ok=True)
+        path = os.path.join(self.attachments_dir, fname)
+        if not os.path.isfile(path):
+            atomic_write_bytes(path, data)
+        return "attachments/" + fname
+
+    def attachment_path(self, rel: str) -> str:
+        """Absolute path for an attachments/<name> descriptor (traversal-safe)."""
+        base = os.path.basename(str(rel or ""))
+        return os.path.join(self.attachments_dir, base)
+
+    def attachment_data_url(self, desc: Dict[str, Any]) -> Optional[str]:
+        import base64
+
+        path = self.attachment_path(str((desc or {}).get("path") or ""))
+        try:
+            with open(path, "rb") as handle:
+                raw = handle.read()
+        except OSError:
+            return None
+        mime = str((desc or {}).get("mime") or "image/png")
+        return f"data:{mime};base64," + base64.b64encode(raw).decode("ascii")
+
+    @property
     def transcript_path(self) -> str:
         return os.path.join(self.dir, "transcript.jsonl")
 
@@ -277,6 +311,10 @@ class SessionStore:
     def _searchable_record_text(rec: Dict[str, Any]) -> str:
         msg = rec.get("msg") or {}
         parts = [str(msg.get("content") or "")]
+        for img in ((msg.get("_meta") or {}).get("images") or []):
+            if isinstance(img, dict):
+                parts.append(f"image {img.get('source_name', '')} {img.get('path', '')} "
+                             f"{img.get('width', '')}x{img.get('height', '')}")
         if msg.get("tool_name"):
             parts.append(str(msg["tool_name"]))
         for call in msg.get("tool_calls") or []:

@@ -52,6 +52,7 @@ def _schema_tool_class() -> Any:
 
 class MiraiLLM:
     supports_streaming = True
+    supports_vision = False  # no verified image-block API in uzu yet
 
     def __init__(self, cfg: Config):
         self.cfg = cfg
@@ -195,6 +196,13 @@ class MiraiLLM:
                 message = uzu.ChatMessage.user()
 
             content = item.get("content")
+            if isinstance(content, list):
+                texts = [p["text"] for p in content if isinstance(p, dict) and isinstance(p.get("text"), str)]
+                names = [str(p.get("_image_name") or "image") for p in content
+                         if isinstance(p, dict) and (p.get("type") == "image_url" or "image_url" in p)]
+                if names:
+                    texts.append(f"[attached image omitted (vision unsupported here): {', '.join(names)}]")
+                content = "\n".join(texts)
             if content:
                 message = message.with_text(str(content))
 

@@ -226,6 +226,17 @@ class ContextSummarizer:
             items.append(f"{fn.get('name', '?')}({clip(raw, arg_chars)})")
         return "; ".join(items)
 
+    @staticmethod
+    def _image_note(m: Dict[str, Any]) -> str:
+        meta = m.get("_meta") or {}
+        imgs = (meta.get("images") or []) + (meta.get("images_cleared") or [])
+        bits = []
+        for img in imgs:
+            if isinstance(img, dict):
+                bits.append(f"[image: {img.get('source_name') or img.get('path')} "
+                            f"{img.get('width')}x{img.get('height')} path={img.get('path')}]")
+        return ("\n" + "\n".join(bits)) if bits else ""
+
     @classmethod
     def render_old(cls, msgs: List[Dict[str, Any]], scale: float = 1.0) -> List[str]:
         s = max(1.0, min(3.0, float(scale)))
@@ -233,7 +244,7 @@ class ContextSummarizer:
         for m in msgs:
             meta = m.get("_meta") or {}
             if m["role"] == "user":
-                lines.append("USER: " + head_tail(m.get("content") or "", int(2200 * s), int(500 * s)))
+                lines.append("USER: " + head_tail(m.get("content") or "", int(2200 * s), int(500 * s)) + cls._image_note(m))
             elif m["role"] == "assistant":
                 text = (m.get("content") or "").strip()
                 calls = cls._format_calls(m, int(300 * s))
@@ -299,7 +310,7 @@ class ContextSummarizer:
             tag_str = f"[{turn_tag}]" if turn_tag else ""
             role = m.get("role")
             if role == "user":
-                body = (meta.get("full") or m.get("content") or "").strip()
+                body = (meta.get("full") or m.get("content") or "").strip() + cls._image_note(m)
                 m_date = _SESSION_DATE_RE.search(body)
                 date_hint = f"Session Date: {m_date.group(1).strip()}" if m_date else ""
                 for seg in _split_segments(f"USER{tag_str}", body, segment_chars, date_hint):
@@ -320,7 +331,7 @@ class ContextSummarizer:
                 for seg in _split_segments(f"ASSISTANT{tag_str}", body, segment_chars):
                     items.append((turn_tag, "", seg))
             elif role == "tool":
-                body = (meta.get("full") or m.get("content") or "").strip()
+                body = (meta.get("full") or m.get("content") or "").strip() + cls._image_note(m)
                 tool_name = m.get("tool_name", "?")
                 spill = f" [spill: {meta['spill']}]" if meta.get("spill") else ""
                 prefix = f"RESULT[{tool_name}{'|' + turn_tag if turn_tag else ''}]{spill}"
@@ -371,6 +382,7 @@ class ContextSummarizer:
             "emit separate bullets per turn/topic so side discussions are never omitted.\n"
             "- Include: session/event dates, user intents & preferences, assistant answers/recommendations, "
             "exact names, numbers, quantities, IDs, file paths, URLs, edits made, verification results, and spill paths.\n"
+            "- Preserve facts, numbers and text read from attached/viewed images, noting the image filename.\n"
             "- For updates/changes, keep BOTH old and new values with their dates (e.g. 'old -> new').\n\n"
             "## Active working memory\n"
             f"- Merge PREVIOUS MEMORY with NEW EVENTS (STRICT limit: <= {word_target} words and <= {max_sum} chars).\n"

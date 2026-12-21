@@ -37,8 +37,34 @@ def _canonical_args(args: Any) -> str:
         return str(args)
 
 
+def _text_of_content(content: Any) -> str:
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "\n".join(p["text"] for p in content
+                         if isinstance(p, dict) and isinstance(p.get("text"), str))
+    return str(content or "")
+
+
+def _clean_wire_parts(content: Any) -> Any:
+    """Strip private `_`-prefixed keys from content parts before sending."""
+    if not isinstance(content, list):
+        return content
+    cleaned = []
+    for part in content:
+        if isinstance(part, dict):
+            part = {k: v for k, v in part.items() if not k.startswith("_")}
+            if isinstance(part.get("image_url"), dict):
+                part["image_url"] = {k: v for k, v in part["image_url"].items() if not k.startswith("_")}
+        cleaned.append(part)
+    return cleaned
+
+
 class LlamaCppLLM:
     supports_streaming = True
+    # OpenAI-compatible endpoints accept image_url parts when the *model* is
+    # vision-capable; the agent falls back to text-only if one rejects them.
+    supports_vision = True
 
     def __init__(self, cfg: Config, *, google: bool = False, label: str = ""):
         self.cfg = cfg
@@ -97,10 +123,12 @@ class LlamaCppLLM:
         if tools:
             payload["tools"] = tools
             payload["tool_choice"] = "auto"
-        # Reasoning models: cap the thinking budget on a retry so the model
-        # spends its tokens on an answer instead of on a longer chain of thought.
-        if reasoning:
-            payload["reasoning_effort"] = reasoning
+        # Reasoning effort: an explicit per-call override (retry capping,
+        # agent internals) wins; otherwise the user's UI selection applies.
+        # Empty string = let the server decide (field omitted).
+        effort = (reasoning or getattr(self.cfg, "reasoning_effort", "") or "").strip().lower()
+        if effort:
+            payload["reasoning_effort"] = effort
         return payload
 
     @staticmethod
@@ -137,6 +165,7 @@ class LlamaCppLLM:
             message = copy.deepcopy(original or {})
             role = message.get("role")
             message.pop("_meta", None)
+            message["content"] = _clean_wire_parts(message.get("content"))
             if role != "tool":
                 flatten_tools = False
 
@@ -180,7 +209,7 @@ class LlamaCppLLM:
                     # Gemini rejects a function-call history without its
                     # original signature. Replay it as text so a resumed or
                     # compacted session keeps working instead of erroring out.
-                    text = message.get("content") or ""
+                    text = _text_of_content(message.get("content") or "")
                     summary = "\n".join(
                         f"{call['function']['name']}({call['function']['arguments']})"
                         for call in calls
@@ -206,13 +235,28 @@ class LlamaCppLLM:
                         message["content"] = ""
 
             elif role == "tool":
-                if flatten_tools:
+                content = message.get("content") or ""
+                # Google's OpenAI-compat layer rejects image_url parts on
+                # tool-role messages ("Invalid content part type") but accepts
+                # the same parts on a user message — flatten those to user.
+                has_image_parts = isinstance(content, list) and any(
+                    isinstance(p, dict) and (p.get("type") == "image_url" or "image_url" in p)
+                    for p in content)
+                if flatten_tools or has_image_parts:
                     name = message.get("tool_name") or "tool"
-                    content = message.get("content") or ""
-                    prepared.append({
-                        "role": "user",
-                        "content": f"[Tool result: {name}]\n{content}",
-                    })
+                    if isinstance(content, list):
+                        # Keep image parts as parts: stringifying the list
+                        # would bury base64 in text the model cannot see.
+                        parts = [{"type": "text",
+                                  "text": f"[Tool result: {name}]\n{_text_of_content(content)}"}]
+                        parts.extend(p for p in content
+                                     if isinstance(p, dict) and (p.get("type") == "image_url" or "image_url" in p))
+                        prepared.append({"role": "user", "content": parts})
+                    else:
+                        prepared.append({
+                            "role": "user",
+                            "content": f"[Tool result: {name}]\n{content}",
+                        })
                     continue
                 call_id = message.get("tool_call_id")
                 if not call_id and pending_ids:
@@ -258,6 +302,7 @@ class LlamaCppLLM:
             message = copy.deepcopy(original or {})
             role = message.get("role")
             meta = message.pop("_meta", None) or {}
+            message["content"] = _clean_wire_parts(message.get("content"))
 
             if role == "assistant" and message.get("tool_calls"):
                 calls = []
@@ -411,6 +456,7 @@ class LlamaCppLLM:
         text = str(exc or "").lower()
         return "400" in text and (
             "thought_signature" in text or "thought signature" in text
+            or "invalid content part" in text
         )
 
     def _send(self, messages: List[Dict[str, Any]], tools: Optional[List[Dict[str, Any]]],
@@ -442,7 +488,7 @@ class LlamaCppLLM:
         return LLMReply(
             {
                 "role": message.get("role") or "assistant",
-                "content": message.get("content") or "",
+                "content": _text_of_content(message.get("content") or ""),
                 "tool_calls": self._normalize_calls(message.get("tool_calls")),
             },
             usage.get("prompt_tokens"),

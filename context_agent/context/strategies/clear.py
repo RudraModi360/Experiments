@@ -40,6 +40,25 @@ class OutputClearStrategy:
         meta["args_shrunk"] = True
         return changed
 
+    def clear_images(self, m: Dict[str, Any]) -> bool:
+        """Drop a message's image pixels (descriptor kept for re-viewing)."""
+        meta = m.setdefault("_meta", {})
+        imgs = meta.get("images") or []
+        if not imgs:
+            return False
+        meta["images_cleared"] = list(imgs)
+        meta["images"] = []
+        meta.pop("images", None)
+        meta["image_cleared"] = True
+        notes = "; ".join(
+            f"{i.get('source_name') or i.get('path')} ({i.get('width')}x{i.get('height')}, "
+            f"re-view: view_image('{i.get('path')}'))" for i in imgs if isinstance(i, dict)
+        )
+        text = m.get("content") or ""
+        if isinstance(text, str) and "[image cleared" not in text:
+            m["content"] = (text.rstrip() + f"\n[image cleared to save context: {notes}]").strip()
+        return True
+
     def _clear_tool_message(self, m: Dict[str, Any]) -> bool:
         meta = m.setdefault("_meta", {})
         if meta.get("cleared") or meta.get("stubbed"):
@@ -69,9 +88,13 @@ class OutputClearStrategy:
         for start, end in units[: max(0, len(units) - keep_units)]:
             for k in range(start, end):
                 m = history[k]
+                # Images cost hundreds of tokens regardless of text length:
+                # clear pixels (text note + descriptor remain) before text.
+                if (m.get("_meta") or {}).get("images"):
+                    n += int(self.clear_images(m))
                 if m["role"] == "assistant":
                     n += int(self._shrink_args(m))
-                elif m["role"] == "tool" and len(m.get("content") or "") > min_len:
+                elif m["role"] == "tool" and isinstance(m.get("content"), str) and len(m.get("content") or "") > min_len:
                     n += int(self._clear_tool_message(m))
             if target and count_tokens(history) <= target:
                 break

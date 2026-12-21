@@ -65,7 +65,7 @@ _NOOP_ENV_PROBE_RE = re.compile(
 )
 _PIP_INSTALL_RE = re.compile(r"\b(?:pip3?|uv\s+pip)\s+install\b", re.I)
 _READ_ONLY_TOOLS = frozenset({
-    "read_file", "search_text", "search_files", "list_files",
+    "read_file", "search_text", "search_files", "list_files", "view_image",
     "web_search", "fetch_url", "search_history", "read_history",
 })
 _WORKSPACE_WRITE_TOOLS = frozenset({"write_file", "edit_file"})
@@ -185,6 +185,8 @@ class IntelligentAgent:
         self._on_reply: Optional[Callable[[], None]] = None
         self._on_stats: Optional[Callable[[Dict[str, Any]], None]] = None
         self._on_reasoning: Optional[Callable[[str], None]] = None
+        self._on_tool_start: Optional[Callable[[str, Any], None]] = None
+        self._on_tool_done: Optional[Callable[[str, str, str, str, Any], None]] = None
         self._last_chat_streamed = False
         self._streamed_content = False
         self.last_streamed = False
@@ -194,6 +196,9 @@ class IntelligentAgent:
         self.tool_stats: Dict[str, int] = {"calls": 0, "ok": 0, "failed": 0, "blocked": 0}
         # Which optional chat() kwargs the active adapter declares.
         self._llm_capabilities: Dict[str, bool] = {}
+        # Set once an endpoint rejects image input: images are stripped to
+        # text placeholders for the rest of this LLM's lifetime.
+        self._vision_rejected = False
         self.last_reasoning: Optional[str] = None
         if self.cfg.num_ctx < 8192:
             print(f"[warn] num_ctx={self.cfg.num_ctx} is small; tool definitions alone use ~{self.ctx.tools_tokens} tokens.")
@@ -290,6 +295,8 @@ class IntelligentAgent:
         self.llm = new
         self.ctx.llm = new
         self.ctx.summarizer.llm = new
+        self._vision_rejected = False
+        self._llm_capabilities = {}
         close = getattr(old, "close", None)
         if callable(close):
             try:
@@ -388,24 +395,36 @@ class IntelligentAgent:
     def process_query(self, user_input: str, on_token: Optional[Callable[[str], None]] = None,
                       on_reply: Optional[Callable[[], None]] = None,
                       on_stats: Optional[Callable[[Dict[str, Any]], None]] = None,
-                      on_reasoning: Optional[Callable[[str], None]] = None) -> str:
+                      on_reasoning: Optional[Callable[[str], None]] = None,
+                      images: Optional[List[Any]] = None,
+                      on_tool_start: Optional[Callable[[str, Any], None]] = None,
+                      on_tool_done: Optional[Callable[[str, str, str, str, Any], None]] = None) -> str:
         self._on_token = on_token
         self._on_reply = on_reply
         self._on_stats = on_stats
         self._on_reasoning = on_reasoning
+        self._on_tool_start = on_tool_start
+        self._on_tool_done = on_tool_done
         self.last_streamed = False
         self.last_stats = None
         self.last_error = None
         user_input = (user_input or "").strip()
-        if not user_input:
+        if not user_input and not images:
             return ""
-        reply = self._command(user_input)
-        if reply is not None:
-            return reply
+        # Slash commands are text-only; an images-only turn falls through.
+        if user_input and not images:
+            reply = self._command(user_input)
+            if reply is not None:
+                return reply
         self.tool_stats = {"calls": 0, "ok": 0, "failed": 0, "blocked": 0}
         try:
-            self._start_turn(user_input)
+            self._start_turn(user_input, images=images)
             return self._run_turn()
+        except ValueError as exc:
+            # User-facing input problems (bad/oversized image, token budget):
+            # the turn never started, so nothing is in history to repair.
+            self.last_error = str(exc)
+            return str(exc)
         except KeyboardInterrupt:
             self.ctx.repair("interrupted by user")
             self._save()
@@ -429,7 +448,65 @@ class IntelligentAgent:
     _BOOKKEEPING_TOOLS = frozenset({"update_plan", "mark_milestone", "save_note", "search_history", "read_history"})
     _MAX_FREE_BOOKKEEPING = 6
 
-    def _start_turn(self, text: str) -> None:
+    def _ingest_image(self, item: Any) -> Dict[str, Any]:
+        """Copy+process one user-supplied image into the session attachments store.
+
+        Accepts a path string, ``{"path": …}``, or ``{"data": bytes, "name": …}``
+        (web uploads). Raises ``ValueError`` with a user-facing message.
+        """
+        from .utilities.images import make_descriptor, process_image_bytes
+
+        region = None
+        detail = str(getattr(self.cfg, "image_detail", "auto") or "auto")
+        source_name = ""
+        raw: bytes
+        if isinstance(item, (str, os.PathLike)):
+            source = str(item)
+            source_name = os.path.basename(source)
+            resolved = self.tools.context.resolve(source)
+            if not os.path.isfile(resolved):
+                raise ValueError(f"attached image not found: {source}")
+            raw = open(resolved, "rb").read()
+        elif isinstance(item, dict):
+            detail = str(item.get("detail") or detail)
+            region = item.get("region") if isinstance(item.get("region"), dict) else None
+            source_name = str(item.get("name") or item.get("source_name") or "")
+            data = item.get("data")
+            if isinstance(data, (bytes, bytearray)):
+                raw = bytes(data)
+            elif item.get("path"):
+                source = str(item["path"])
+                source_name = source_name or os.path.basename(source)
+                if source.startswith("attachments/"):
+                    resolved = self.store.attachment_path(source)
+                else:
+                    resolved = self.tools.context.resolve(source)
+                if not os.path.isfile(resolved):
+                    raise ValueError(f"attached image not found: {source}")
+                raw = open(resolved, "rb").read()
+            else:
+                raise ValueError("image attachment needs a path or bytes")
+        else:
+            raise ValueError(f"unsupported image attachment: {type(item).__name__}")
+        cap = int(getattr(self.cfg, "max_image_bytes", 10 * 1024 * 1024) or 10 * 1024 * 1024)
+        if len(raw) > cap:
+            raise ValueError(f"image {source_name or 'attachment'} is {len(raw)} bytes, "
+                             f"over the {cap}-byte limit")
+        try:
+            processed = process_image_bytes(
+                raw, detail=detail, region=region,
+                edge_auto=int(getattr(self.cfg, "max_image_edge_auto", 1568) or 1568),
+                edge_high=int(getattr(self.cfg, "max_image_edge_high", 3072) or 3072),
+                jpeg_quality=int(getattr(self.cfg, "image_jpeg_quality", 82) or 82),
+            )
+        except ValueError as exc:
+            raise ValueError(f"image {source_name or 'attachment'}: {exc}") from exc
+        rel = self.store.save_attachment(processed.data, processed.ext)
+        desc = make_descriptor(processed, rel_path=rel, source_name=source_name or rel,
+                               detail=detail, region=region)
+        return desc
+
+    def _start_turn(self, text: str, images: Optional[List[Any]] = None) -> None:
         self.ctx.repair()
         self.ctx.view.refresh_workspace()
         turn_seq = self.store.transcript_count() + 1
@@ -441,8 +518,27 @@ class IntelligentAgent:
         )
         lim = self.ctx.limits()
         raw_text = text
+        descriptors = [self._ingest_image(item) for item in (images or [])]
+        max_count = int(getattr(self.cfg, "max_images_per_message", 4) or 4)
+        if len(descriptors) > max_count:
+            raise ValueError(f"too many images: {len(descriptors)} attached, max {max_count} per message")
+        if descriptors:
+            est = sum(int(d.get("est_tokens") or 0) for d in descriptors)
+            budget = int(lim.prompt_limit * float(getattr(self.cfg, "max_image_ratio", 0.25) or 0.25))
+            if est > budget:
+                names = ", ".join(str(d.get("source_name") or d.get("path")) for d in descriptors)
+                raise ValueError(
+                    f"Images too large for this context window: {names} need ~{est} tokens, "
+                    f"over the {budget}-token image budget (25% of the usable prompt). "
+                    "Downscale/crop them, use a larger context (/ctx), or attach fewer images."
+                )
+        if not raw_text.strip() and descriptors:
+            names = ", ".join(str(d.get("source_name") or d.get("path")) for d in descriptors)
+            raw_text = f"[User attached {len(descriptors)} image(s): {names}. Analyze/describe them and answer accordingly.]"
         self.state.set_goal_for_turn(raw_text)
         msg: Dict[str, Any] = {"role": "user", "content": raw_text}
+        if descriptors:
+            msg["_meta"] = {"images": descriptors}
         # Persist the verbatim message in transcript.jsonl before replacing oversized live body
         self.ctx.add(msg)
         if self.counter.text(raw_text) > int(lim.prompt_limit * self.cfg.max_user_ratio):
@@ -515,33 +611,96 @@ class IntelligentAgent:
             self.ctx.emit("budget", "prompt_hit_window", prompt_tokens=reply.prompt_tokens,
                           usable=usable, num_ctx=self.cfg.num_ctx)
 
+    @staticmethod
+    def _view_has_images(messages: List[Dict[str, Any]]) -> bool:
+        for m in messages or []:
+            content = m.get("content")
+            if isinstance(content, list) and any(
+                isinstance(p, dict) and (p.get("type") == "image_url" or "image_url" in p)
+                for p in content
+            ):
+                return True
+        return False
+
+    @staticmethod
+    def _strip_view_images(messages: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        out = []
+        for m in messages or []:
+            msg = dict(m)
+            msg.pop("_meta", None)
+            content = msg.get("content")
+            if isinstance(content, list):
+                texts = []
+                for part in content:
+                    if isinstance(part, dict) and isinstance(part.get("text"), str):
+                        texts.append(part["text"])
+                    elif isinstance(part, dict) and (part.get("type") == "image_url" or "image_url" in part):
+                        texts.append(f"[image unavailable: {part.get('_image_name') or 'image'} — "
+                                     "the configured model rejected vision input]")
+                msg["content"] = "\n".join(texts)
+            out.append(msg)
+        return out
+
+    def _chat_once(self, messages: List[Dict[str, Any]], tools: Optional[List[Dict[str, Any]]],
+                   num_predict: Optional[int], reasoning: Optional[str],
+                   on_token: Optional[Callable[[str], None]]) -> LLMReply:
+        overrides: Dict[str, Any] = {}
+        if num_predict:
+            overrides["num_predict"] = num_predict
+        if reasoning:
+            overrides["reasoning"] = reasoning
+        supported = {k: v for k, v in overrides.items() if self._llm_accepts(k)}
+        if on_token is not None and getattr(self.llm, "supports_streaming", False):
+            self._last_chat_streamed = True
+            stream_kwargs: Dict[str, Any] = dict(supported)
+            if self._on_reasoning is not None and self._llm_accepts("on_reasoning"):
+                stream_kwargs["on_reasoning"] = self._on_reasoning
+            if self._on_stats is None:
+                return self.llm.chat_stream(messages, tools, on_token=on_token, **stream_kwargs)
+            return self.llm.chat_stream(messages, tools, on_token=on_token,
+                                        on_stats=self._on_stats, **stream_kwargs)
+        if supported:
+            return self.llm.chat(messages, tools, **supported)
+        return self.llm.chat(messages, tools)
+
     def _chat(self, messages: List[Dict[str, Any]], tools: Optional[List[Dict[str, Any]]],
                   num_predict: Optional[int] = None, reasoning: Optional[str] = None) -> LLMReply:
         self._last_chat_streamed = False
         if self._on_reply:
             self._on_reply()
+        emitted = {"n": 0}
+
+        def _forward(tok: str) -> None:
+            emitted["n"] += 1
+            if self._on_token is not None:
+                self._on_token(tok)
+
         try:
-            # ``num_predict`` / ``reasoning`` are passed only when the active
-            # adapter declares them, so stubs and older backends keep working.
-            overrides: Dict[str, Any] = {}
-            if num_predict:
-                overrides["num_predict"] = num_predict
-            if reasoning:
-                overrides["reasoning"] = reasoning
-            supported = {k: v for k, v in overrides.items() if self._llm_accepts(k)}
-            if self._on_token is not None and getattr(self.llm, "supports_streaming", False):
-                self._last_chat_streamed = True
-                stream_kwargs: Dict[str, Any] = dict(supported)
-                if self._on_reasoning is not None and self._llm_accepts("on_reasoning"):
-                    stream_kwargs["on_reasoning"] = self._on_reasoning
-                if self._on_stats is None:
-                    return self.llm.chat_stream(messages, tools, on_token=self._on_token,
-                                                **stream_kwargs)
-                return self.llm.chat_stream(messages, tools, on_token=self._on_token,
-                                            on_stats=self._on_stats, **stream_kwargs)
-            if supported:
-                return self.llm.chat(messages, tools, **supported)
-            return self.llm.chat(messages, tools)
+            return self._chat_once(messages, tools, num_predict, reasoning,
+                                   _forward if self._on_token is not None else None)
+        except LLMError as exc:
+            # Vision fallback: exactly once, only before any token streamed
+            # (a replay after partial output would duplicate the prefix), and
+            # only for errors an image plausibly caused — a 429/503 storm or a
+            # network failure must not permanently disable vision.
+            err = str(exc).lower()
+            image_plausible = any(k in err for k in (
+                "image", "vision", "multimodal", "safety screening",
+                "content part", "unsupported content", "invalid content", "400",
+            ))
+            if (self._vision_rejected or emitted["n"] or not image_plausible
+                    or not self._view_has_images(messages)):
+                raise
+            self._vision_rejected = True
+            try:
+                self.llm.supports_vision = False
+            except Exception:
+                pass
+            self.ctx.note("vision", "rejected_stripped")
+            self._last_chat_streamed = False
+            return self._chat_once(self._strip_view_images(messages), tools,
+                                   num_predict, reasoning,
+                                   _forward if self._on_token is not None else None)
         finally:
             # Close the live status before tool output / trace lines are printed,
             # so they never overwrite it and the next reply starts clean.
@@ -882,14 +1041,29 @@ class IntelligentAgent:
         return " ".join(bits)
 
     def _tool_start(self, name: str, args: Dict[str, Any]) -> bool:
-        """Show an in-progress header; return True when it can be rewritten in place."""
-        if not self.cfg.show_tools or not color_enabled():
+        """Show an in-progress header; return True when it can be rewritten in place.
+
+        With a TUI hook (Rich renderer) the hook owns display: no stdout
+        print and no in-place rewrite, which is what used to clobber lines.
+        """
+        if not self.cfg.show_tools:
+            return False
+        if self._on_tool_start is not None:
+            self._on_tool_start(name, args)
+            return False
+        if not color_enabled():
             return False
         print(self._tool_header("running", name, args), flush=True)
         return True
 
-    def _tool_done(self, name: str, status: str, note: str, text: str, rewrite: bool) -> None:
+    def _tool_done(self, name: str, status: str, note: str, text: str, rewrite: bool,
+                   args: Optional[Dict[str, Any]] = None) -> None:
         if not self.cfg.show_tools:
+            return
+        if self._on_tool_done is not None:
+            # Include args: the plain path below rewrites the running header
+            # with a header built without args, losing them (kept for compat).
+            self._on_tool_done(name, status, note, text, args)
             return
         line = self._tool_header(status, name, note=note)
         if rewrite:
@@ -1150,7 +1324,7 @@ class IntelligentAgent:
         """What a call is *about*, regardless of tool spelling or exact parameters."""
         if not isinstance(args, dict):
             args = {}
-        if name in ("read_file", "search_text", "write_file", "edit_file") and args.get("path"):
+        if name in ("read_file", "search_text", "write_file", "edit_file", "view_image") and args.get("path"):
             return "file:" + cls._canonical_path(args["path"])
         if name == "search_files":
             return "search:" + cls._canonical_path(args.get("path") or args.get("directory") or ".") + ":" + str(args.get("pattern") or "")
@@ -2267,7 +2441,7 @@ class IntelligentAgent:
             step_outcome = "done"
             step_delta = "modified file" if file_mutated else f"{len(res.text)} chars"
         self.state.record_step(self.state.step, name, coarse, step_outcome, step_delta)
-        self._tool_done(name, status, note, res.text, rewrite)
+        self._tool_done(name, status, note, res.text, rewrite, args)
         self.ctx.add_tool_result(name, args, res, call_id=call.get("id"))
 
     def _execute_calls(self, calls: List[Dict[str, Any]], loop: Dict[str, Any]) -> None:
@@ -2278,7 +2452,7 @@ class IntelligentAgent:
             self.cfg.max_tool_chars,
             max(cap, max(2400, int(lim.prompt_limit * 0.4 * 3.2) // max(1, len(calls)))),
         )
-        if self.cfg.show_tools and self._streamed_content:
+        if self.cfg.show_tools and self._streamed_content and self._on_tool_start is None:
             print()
         tracker = loop.setdefault("__tracker__", {
             "blocked_keys": {},
