@@ -1,0 +1,94 @@
+{
+  "n_records": 36,
+  "n_scored": 36,
+  "overall": {
+    "n": 36,
+    "mean_score": 0.9472,
+    "exact_rate": 0.8333
+  },
+  "by_task": {
+    "common_words_extraction": {
+      "n": 12,
+      "mean_score": 0.8583,
+      "exact_rate": 0.5833
+    },
+    "niah": {
+      "n": 12,
+      "mean_score": 1.0,
+      "exact_rate": 1.0
+    },
+    "variable_tracking": {
+      "n": 12,
+      "mean_score": 0.9833,
+      "exact_rate": 0.9167
+    }
+  },
+  "by_fraction": {
+    "0.8": {
+      "n": 12,
+      "mean_score": 0.975,
+      "exact_rate": 0.8333
+    },
+    "0.875": {
+      "n": 12,
+      "mean_score": 0.9333,
+      "exact_rate": 0.8333
+    },
+    "0.95": {
+      "n": 12,
+      "mean_score": 0.9333,
+      "exact_rate": 0.8333
+    }
+  },
+  "by_task_x_fraction": {
+    "common_words_extraction@0.8": {
+      "n": 4,
+      "mean_score": 0.975,
+      "exact_rate": 0.75
+    },
+    "common_words_extraction@0.875": {
+      "n": 4,
+      "mean_score": 0.8,
+      "exact_rate": 0.5
+    },
+    "common_words_extraction@0.95": {
+      "n": 4,
+      "mean_score": 0.8,
+      "exact_rate": 0.5
+    },
+    "niah@0.8": {
+      "n": 4,
+      "mean_score": 1.0,
+      "exact_rate": 1.0
+    },
+    "niah@0.875": {
+      "n": 4,
+      "mean_score": 1.0,
+      "exact_rate": 1.0
+    },
+    "niah@0.95": {
+      "n": 4,
+      "mean_score": 1.0,
+      "exact_rate": 1.0
+    },
+    "variable_tracking@0.8": {
+      "n": 4,
+      "mean_score": 0.95,
+      "exact_rate": 0.75
+    },
+    "variable_tracking@0.875": {
+      "n": 4,
+      "mean_score": 1.0,
+      "exact_rate": 1.0
+    },
+    "variable_tracking@0.95": {
+      "n": 4,
+      "mean_score": 1.0,
+      "exact_rate": 1.0
+    }
+  },
+  "n_infra_failures": 0,
+  "exact_match_rate": 0.8333,
+  "mean_score": 0.9472,
+  "errors": {}
+}

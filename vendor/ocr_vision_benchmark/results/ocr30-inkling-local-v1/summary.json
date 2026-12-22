@@ -1,0 +1,116 @@
+{
+  "n_records": 30,
+  "n_scored": 30,
+  "accuracy": 0.8667,
+  "correct": 26,
+  "per_source": {
+    "chartqa": {
+      "n": 10,
+      "correct": 8,
+      "accuracy": 0.8
+    },
+    "docvqa": {
+      "n": 10,
+      "correct": 10,
+      "accuracy": 1.0
+    },
+    "ocrbench": {
+      "n": 10,
+      "correct": 8,
+      "accuracy": 0.8
+    }
+  },
+  "per_category": {
+    "chartqa/human": {
+      "n": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    "chartqa/machine": {
+      "n": 5,
+      "correct": 4,
+      "accuracy": 0.8
+    },
+    "docvqa/figure/diagram": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "docvqa/form": {
+      "n": 2,
+      "correct": 2,
+      "accuracy": 1.0
+    },
+    "docvqa/free_text": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "docvqa/layout": {
+      "n": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    "docvqa/table/list": {
+      "n": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    "ocrbench/Artistic Text Recognition": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "ocrbench/Digit String Recognition": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "ocrbench/Doc-oriented VQA": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "ocrbench/Handwriting Recognition": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "ocrbench/Handwritten Mathematical Expression Recognition": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "ocrbench/Irregular Text Recognition": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "ocrbench/Key Information Extraction": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "ocrbench/Non-Semantic Text Recognition": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "ocrbench/Regular Text Recognition": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "ocrbench/Scene Text-centric VQA": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    }
+  },
+  "docvqa_mean_anls": 1.0,
+  "view_image_rate": 1.0,
+  "vision_rejected": 0,
+  "errors": {
+    "wrong_answer": 4
+  }
+}

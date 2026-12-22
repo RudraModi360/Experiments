@@ -1,0 +1,31 @@
+{
+  "run_id": "smoke1",
+  "created_utc": "2026-12-18T13:25:28+00:00",
+  "tasks": [
+    "niah",
+    "variable_tracking",
+    "common_words_extraction"
+  ],
+  "fractions": [
+    0.8,
+    0.875,
+    0.95
+  ],
+  "seeds_per_cell": 2,
+  "seed": 42,
+  "n_selected": 1,
+  "selected_ids": [
+    "niah-0.8-1"
+  ],
+  "provider": "nvidia",
+  "model": "qwen/qwen4-35b-a3b",
+  "base_url": "https://integrate.api.nvidia.com/v1/chat/completions",
+  "api_key_env": "NVIDIA_API_KEY",
+  "num_ctx": 32768,
+  "num_predict": 8192,
+  "temperature": 0.0,
+  "max_steps": 8,
+  "timeout": 300.0,
+  "rpm": 8.0,
+  "prompt": "ruler"
+}

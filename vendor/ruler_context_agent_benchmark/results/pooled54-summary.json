@@ -1,0 +1,284 @@
+{
+  "gate18_seed42": {
+    "n_records": 18,
+    "n_scored": 18,
+    "overall": {
+      "n": 18,
+      "mean_score": 0.9444,
+      "exact_rate": 0.8889
+    },
+    "by_task": {
+      "common_words_extraction": {
+        "n": 6,
+        "mean_score": 0.8333,
+        "exact_rate": 0.6667
+      },
+      "niah": {
+        "n": 6,
+        "mean_score": 1.0,
+        "exact_rate": 1.0
+      },
+      "variable_tracking": {
+        "n": 6,
+        "mean_score": 1.0,
+        "exact_rate": 1.0
+      }
+    },
+    "by_fraction": {
+      "0.8": {
+        "n": 6,
+        "mean_score": 1.0,
+        "exact_rate": 1.0
+      },
+      "0.875": {
+        "n": 6,
+        "mean_score": 0.9167,
+        "exact_rate": 0.8333
+      },
+      "0.95": {
+        "n": 6,
+        "mean_score": 0.9167,
+        "exact_rate": 0.8333
+      }
+    },
+    "by_task_x_fraction": {
+      "common_words_extraction@0.8": {
+        "n": 2,
+        "mean_score": 1.0,
+        "exact_rate": 1.0
+      },
+      "common_words_extraction@0.875": {
+        "n": 2,
+        "mean_score": 0.75,
+        "exact_rate": 0.5
+      },
+      "common_words_extraction@0.95": {
+        "n": 2,
+        "mean_score": 0.75,
+        "exact_rate": 0.5
+      },
+      "niah@0.8": {
+        "n": 2,
+        "mean_score": 1.0,
+        "exact_rate": 1.0
+      },
+      "niah@0.875": {
+        "n": 2,
+        "mean_score": 1.0,
+        "exact_rate": 1.0
+      },
+      "niah@0.95": {
+        "n": 2,
+        "mean_score": 1.0,
+        "exact_rate": 1.0
+      },
+      "variable_tracking@0.8": {
+        "n": 2,
+        "mean_score": 1.0,
+        "exact_rate": 1.0
+      },
+      "variable_tracking@0.875": {
+        "n": 2,
+        "mean_score": 1.0,
+        "exact_rate": 1.0
+      },
+      "variable_tracking@0.95": {
+        "n": 2,
+        "mean_score": 1.0,
+        "exact_rate": 1.0
+      }
+    },
+    "n_infra_failures": 0,
+    "exact_match_rate": 0.8889,
+    "mean_score": 0.9444,
+    "errors": {}
+  },
+  "ruler36_seed1234": {
+    "n_records": 36,
+    "n_scored": 36,
+    "overall": {
+      "n": 36,
+      "mean_score": 0.9472,
+      "exact_rate": 0.8333
+    },
+    "by_task": {
+      "common_words_extraction": {
+        "n": 12,
+        "mean_score": 0.8583,
+        "exact_rate": 0.5833
+      },
+      "niah": {
+        "n": 12,
+        "mean_score": 1.0,
+        "exact_rate": 1.0
+      },
+      "variable_tracking": {
+        "n": 12,
+        "mean_score": 0.9833,
+        "exact_rate": 0.9167
+      }
+    },
+    "by_fraction": {
+      "0.8": {
+        "n": 12,
+        "mean_score": 0.975,
+        "exact_rate": 0.8333
+      },
+      "0.875": {
+        "n": 12,
+        "mean_score": 0.9333,
+        "exact_rate": 0.8333
+      },
+      "0.95": {
+        "n": 12,
+        "mean_score": 0.9333,
+        "exact_rate": 0.8333
+      }
+    },
+    "by_task_x_fraction": {
+      "common_words_extraction@0.8": {
+        "n": 4,
+        "mean_score": 0.975,
+        "exact_rate": 0.75
+      },
+      "common_words_extraction@0.875": {
+        "n": 4,
+        "mean_score": 0.8,
+        "exact_rate": 0.5
+      },
+      "common_words_extraction@0.95": {
+        "n": 4,
+        "mean_score": 0.8,
+        "exact_rate": 0.5
+      },
+      "niah@0.8": {
+        "n": 4,
+        "mean_score": 1.0,
+        "exact_rate": 1.0
+      },
+      "niah@0.875": {
+        "n": 4,
+        "mean_score": 1.0,
+        "exact_rate": 1.0
+      },
+      "niah@0.95": {
+        "n": 4,
+        "mean_score": 1.0,
+        "exact_rate": 1.0
+      },
+      "variable_tracking@0.8": {
+        "n": 4,
+        "mean_score": 0.95,
+        "exact_rate": 0.75
+      },
+      "variable_tracking@0.875": {
+        "n": 4,
+        "mean_score": 1.0,
+        "exact_rate": 1.0
+      },
+      "variable_tracking@0.95": {
+        "n": 4,
+        "mean_score": 1.0,
+        "exact_rate": 1.0
+      }
+    },
+    "n_infra_failures": 0,
+    "exact_match_rate": 0.8333,
+    "mean_score": 0.9472,
+    "errors": {}
+  },
+  "pooled54": {
+    "n_records": 54,
+    "n_scored": 54,
+    "overall": {
+      "n": 54,
+      "mean_score": 0.9463,
+      "exact_rate": 0.8519
+    },
+    "by_task": {
+      "common_words_extraction": {
+        "n": 18,
+        "mean_score": 0.85,
+        "exact_rate": 0.6111
+      },
+      "niah": {
+        "n": 18,
+        "mean_score": 1.0,
+        "exact_rate": 1.0
+      },
+      "variable_tracking": {
+        "n": 18,
+        "mean_score": 0.9889,
+        "exact_rate": 0.9444
+      }
+    },
+    "by_fraction": {
+      "0.8": {
+        "n": 18,
+        "mean_score": 0.9833,
+        "exact_rate": 0.8889
+      },
+      "0.875": {
+        "n": 18,
+        "mean_score": 0.9278,
+        "exact_rate": 0.8333
+      },
+      "0.95": {
+        "n": 18,
+        "mean_score": 0.9278,
+        "exact_rate": 0.8333
+      }
+    },
+    "by_task_x_fraction": {
+      "common_words_extraction@0.8": {
+        "n": 6,
+        "mean_score": 0.9833,
+        "exact_rate": 0.8333
+      },
+      "common_words_extraction@0.875": {
+        "n": 6,
+        "mean_score": 0.7833,
+        "exact_rate": 0.5
+      },
+      "common_words_extraction@0.95": {
+        "n": 6,
+        "mean_score": 0.7833,
+        "exact_rate": 0.5
+      },
+      "niah@0.8": {
+        "n": 6,
+        "mean_score": 1.0,
+        "exact_rate": 1.0
+      },
+      "niah@0.875": {
+        "n": 6,
+        "mean_score": 1.0,
+        "exact_rate": 1.0
+      },
+      "niah@0.95": {
+        "n": 6,
+        "mean_score": 1.0,
+        "exact_rate": 1.0
+      },
+      "variable_tracking@0.8": {
+        "n": 6,
+        "mean_score": 0.9667,
+        "exact_rate": 0.8333
+      },
+      "variable_tracking@0.875": {
+        "n": 6,
+        "mean_score": 1.0,
+        "exact_rate": 1.0
+      },
+      "variable_tracking@0.95": {
+        "n": 6,
+        "mean_score": 1.0,
+        "exact_rate": 1.0
+      }
+    },
+    "n_infra_failures": 0,
+    "exact_match_rate": 0.8519,
+    "mean_score": 0.9463,
+    "errors": {}
+  }
+}

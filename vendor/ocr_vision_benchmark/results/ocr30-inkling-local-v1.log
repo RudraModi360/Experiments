@@ -1,0 +1,60 @@
+[1/30] chartqa_145 [chartqa/human] -> VALID (relaxed_numeric_extracted) view_image=1 rej=False pred='5 kg' (10s)
+[2/30] chartqa_221 [chartqa/human] -> VALID (exact) view_image=3 rej=False pred='Yes' (24s)
+[3/30] chartqa_402 [chartqa/human] -> INVALID (no_match) view_image=2 rej=False pred='Distrust (% of online adults who distrust The Daily Show)' (34s)
+[4/30] chartqa_457 [chartqa/human] -> VALID (relaxed_numeric_extracted) view_image=3 rej=False pred='2008 and 2010' (73s)
+[5/30] chartqa_639 [chartqa/human] -> VALID (relaxed_numeric_extracted) view_image=1 rej=False pred='2.95 thousand metric tons' (78s)
+[6/30] chartqa_1127 [chartqa/machine] -> VALID (relaxed_numeric_extracted) view_image=1 rej=False pred='1,522 billion U.S. dollars' (88s)
+[7/30] chartqa_1234 [chartqa/machine] -> VALID (relaxed_numeric) view_image=1 rej=False pred='6.3%' (93s)
+[8/30] chartqa_1317 [chartqa/machine] -> INVALID (no_match) view_image=2 rej=False pred='302' (112s)
+[9/30] chartqa_1456 [chartqa/machine] -> VALID (relaxed_numeric) view_image=1 rej=False pred='2018' (119s)
+[10/30] chartqa_1608 [chartqa/machine] -> VALID (exact) view_image=2 rej=False pred='Brazil' (189s)
+[11/30] docvqa_615 [docvqa/figure/diagram] -> VALID (anls=1.000) view_image=1 rej=False pred='TIME IN MIN' (205s)
+[12/30] docvqa_220 [docvqa/form] -> VALID (anls=1.000) view_image=2 rej=False pred='14-3006-14' (239s)
+[13/30] docvqa_302 [docvqa/form] -> VALID (anls=1.000) view_image=2 rej=False pred='6.14.74' (258s)
+[14/30] docvqa_514 [docvqa/free_text] -> VALID (anls=1.000) view_image=1 rej=False pred='Cass R. Sunstein' (272s)
+[15/30] docvqa_390 [docvqa/layout] -> VALID (anls=1.000) view_image=1 rej=False pred='18' (281s)
+[16/30] docvqa_683 [docvqa/layout] -> VALID (anls=1.000) view_image=1 rej=False pred='Preparation of the Food Homogenate' (300s)
+[17/30] docvqa_856 [docvqa/layout] -> VALID (anls=1.000) view_image=2 rej=False pred='NICOTINE RSM' (338s)
+[18/30] docvqa_163 [docvqa/table/list] -> VALID (anls=1.000) view_image=1 rej=False pred='8:15 to 8:56 a.m.' (349s)
+[19/30] docvqa_215 [docvqa/table/list] -> VALID (anls=1.000) view_image=1 rej=False pred='12427' (373s)
+[20/30] docvqa_628 [docvqa/table/list] -> VALID (anls=1.000) view_image=6 rej=False pred='9,719' (502s)
+[21/30] ocrbench_131 [ocrbench/Artistic Text Recognition] -> VALID (exact) view_image=5 rej=False pred='Willie' (583s)
+[22/30] ocrbench_236 [ocrbench/Digit String Recognition] -> VALID (exact) view_image=6 rej=False pred='1911' (672s)
+[23/30] ocrbench_610 [ocrbench/Doc-oriented VQA] -> VALID (exact) view_image=4 rej=False pred='1987' (775s)
+[llm] HTTP 503 (transient); retry 1/20 in 3s
+[llm] network error (HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries exceeded with url: /v1/chat/completions (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8000): Failed to establish a new connection: [Errno 61] Connection refused"))); retry 2/20 in 5s
+[llm] network error (HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries exceeded with url: /v1/chat/completions (Caused by ConnectTimeoutError(<HTTPConnection(host='127.0.0.1', port=8000) at 0x10b1256d0>, 'Connection to 127.0.0.1 timed out. (connect timeout=300.0)'))); retry 3/20 in 7s
+[24/30] ocrbench_176 [ocrbench/Handwriting Recognition] -> INVALID (no_match) view_image=5 rej=False pred='Stopped early (step limit reached). Current progress on disk' (1929s)
+[25/30] ocrbench_960 [ocrbench/Handwritten Mathematical Expression Recognition] -> INVALID (no_match) view_image=6 rej=False pred='The image shows the handwritten expression:\n\nP(1, -3/2) |F⃗P' (2373s)
+[26/30] ocrbench_50 [ocrbench/Irregular Text Recognition] -> VALID (exact) view_image=3 rej=False pred='JOINT' (2445s)
+[27/30] ocrbench_745 [ocrbench/Key Information Extraction] -> VALID (substring) view_image=3 rej=False pred='RM 14.20' (2547s)
+[28/30] ocrbench_275 [ocrbench/Non-Semantic Text Recognition] -> VALID (exact) view_image=5 rej=False pred='ewek' (2658s)
+[29/30] ocrbench_37 [ocrbench/Regular Text Recognition] -> VALID (exact) view_image=3 rej=False pred='CANARY' (2743s)
+[30/30] ocrbench_420 [ocrbench/Scene Text-centric VQA] -> VALID (substring) view_image=3 rej=False pred='Wallace St' (2840s)
+
+Results: /Users/rudram/Desktop/Experiments/vendor/ocr_vision_benchmark/results/ocr30-inkling-local-v1
+{
+  "n_scored": 30,
+  "accuracy": 0.8667,
+  "correct": 26,
+  "per_source": {
+    "chartqa": {
+      "n": 10,
+      "correct": 8,
+      "accuracy": 0.8
+    },
+    "docvqa": {
+      "n": 10,
+      "correct": 10,
+      "accuracy": 1.0
+    },
+    "ocrbench": {
+      "n": 10,
+      "correct": 8,
+      "accuracy": 0.8
+    }
+  },
+  "docvqa_mean_anls": 1.0,
+  "view_image_rate": 1.0,
+  "vision_rejected": 0
+}

@@ -1,0 +1,22 @@
+{
+  "run_id": "smoke4-inkling-local-v1",
+  "created_utc": "2026-12-21T05:36:12+00:00",
+  "n_selected": 4,
+  "selected_ids": [
+    "chartqa_639",
+    "docvqa_215",
+    "ocrbench_960",
+    "ocrbench_745"
+  ],
+  "provider": "llama-cpp",
+  "model": "unsloth/Inkling-2-Mini-GGUF:UD-IQ3_XXS",
+  "base_url": "http://127.0.0.1:8000/v1",
+  "api_key_env": "",
+  "num_ctx": 131072,
+  "num_predict": 8192,
+  "temperature": 0.0,
+  "max_steps": 15,
+  "timeout": 300.0,
+  "rpm": 0.0,
+  "mode": "natural-view_image"
+}
