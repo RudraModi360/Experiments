@@ -61,6 +61,8 @@ class ProcessedImage:
     mime: str
     width: int
     height: int
+    original_width: int = 0
+    original_height: int = 0
     source_format: str = ""
     first_frame_only: bool = False
     cropped: bool = False
@@ -138,6 +140,7 @@ def process_image_bytes(
                 im.seek(0)
                 first_frame_only = True
             im = ImageOps.exif_transpose(im)
+            original_width, original_height = int(im.width), int(im.height)
             has_alpha = im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info)
 
             cropped = False
@@ -180,6 +183,7 @@ def process_image_bytes(
             payload = out.getvalue()
             return ProcessedImage(
                 data=payload, mime=mime, width=int(im.width), height=int(im.height),
+                original_width=original_width, original_height=original_height,
                 source_format=source_format, first_frame_only=first_frame_only, cropped=cropped,
             )
     except ValueError:

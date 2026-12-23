@@ -61,7 +61,25 @@ class Toolbox:
         if not isinstance(args, dict):
             return ToolResult("Tool arguments must be a JSON object.", ok=False)
         if "__invalid_json__" in args:
-            return ToolResult("Tool arguments were not valid JSON. Resend the call with a valid JSON object.", ok=False)
+            err_detail = str(args.get("__invalid_json_error__") or "").strip()
+            raw_len = int(args.get("__invalid_json_len__") or 0)
+            truncated = bool(args.get("__invalid_json_truncated__"))
+            msg = "Tool arguments were not valid JSON"
+            if err_detail:
+                msg += f" ({err_detail})"
+            msg += "."
+            if truncated or raw_len >= 1500:
+                msg += (
+                    " The argument payload appears oversized or truncated. "
+                    "Do NOT retry a giant single-shot call — break the work into smaller incremental steps "
+                    "(for example, create a compact file skeleton first and add sections with smaller edits/appends)."
+                )
+            else:
+                msg += (
+                    " Check quote/backslash escaping and control characters near the reported position, "
+                    "and resend a valid JSON object."
+                )
+            return ToolResult(msg, ok=False)
         try:
             props = params["properties"]
             raw_hint = args.get("step_hint") or args.get("step_type")

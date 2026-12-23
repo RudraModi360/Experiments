@@ -15,6 +15,12 @@ class VisionTools:
     def __init__(self, ctx: ToolExecutionContext):
         self.ctx = ctx
 
+    @staticmethod
+    def _normalize_ws(name: str) -> str:
+        """Fold Unicode spaces and common UTF-8 mojibake spaces (e.g. macOS NNBSP) for fallback matching."""
+        s = name.replace("\u00e2\u0080\u00af", " ").replace("\u202f", " ").replace("\u00a0", " ")
+        return " ".join(s.split())
+
     def _resolve_image(self, path: str) -> str:
         raw = str(path or "").strip()
         if raw.startswith("attachments/"):
@@ -22,10 +28,35 @@ class VisionTools:
             if os.path.isfile(resolved):
                 return resolved
             raise self.ctx.missing(resolved)
-        return self.ctx.resolve(raw)
+        resolved = self.ctx.resolve(raw)
+        if os.path.exists(resolved):
+            return resolved
+        # Fallback: tolerate Unicode/mojibake whitespace differences in the same directory
+        # (e.g., macOS screenshot narrow no-break space \u202f corrupted to â\x80¯ or plain space).
+        parent, base = os.path.dirname(resolved), os.path.basename(resolved)
+        if parent and os.path.isdir(parent) and base:
+            target_norm = self._normalize_ws(base)
+            try:
+                matches = [
+                    os.path.join(parent, entry)
+                    for entry in os.listdir(parent)
+                    if self._normalize_ws(entry) == target_norm
+                ]
+            except OSError:
+                matches = []
+            if len(matches) == 1 and os.path.isfile(matches[0]):
+                return matches[0]
+        return resolved
 
     def view_image(self, path: str, detail: str = "auto",
-                   x: int = 0, y: int = 0, w: int = 0, h: int = 0) -> ToolResult:
+                   x: int = 0, y: int = 0, w: int = 0, h: int = 0,
+                   coord_space: str = "pixels") -> ToolResult:
+        vision_check = getattr(self.ctx, "vision_available", None)
+        if callable(vision_check) and not vision_check():
+            raise ToolError(
+                "Vision input is unavailable (disabled or rejected by the active model endpoint); "
+                "pixels cannot be shown. Do not retry view_image."
+            )
         resolved = self._resolve_image(path)
         disp = self.ctx.short_path(resolved)
         if not os.path.exists(resolved):
@@ -41,7 +72,23 @@ class VisionTools:
                             "crop it with a region or downscale it first")
         with open(resolved, "rb") as handle:
             raw = handle.read()
-        region: Optional[Dict[str, Any]] = {"x": x, "y": y, "w": w, "h": h} if (w and h) else None
+        cspace = str(coord_space or "pixels").strip().lower()
+        if cspace not in ("pixels", "rel1000"):
+            cspace = "pixels"
+        region: Optional[Dict[str, Any]] = None
+        if w and h:
+            if cspace == "rel1000":
+                import io
+                from PIL import Image as _PILImage
+                with _PILImage.open(io.BytesIO(raw)) as _im:
+                    nw, nh = _im.size
+                px_x = max(0, min(nw - 1, int(round(x * nw / 1000.0))))
+                px_y = max(0, min(nh - 1, int(round(y * nh / 1000.0))))
+                px_w = max(1, int(round(w * nw / 1000.0)))
+                px_h = max(1, int(round(h * nh / 1000.0)))
+                region = {"x": px_x, "y": px_y, "w": px_w, "h": px_h}
+            else:
+                region = {"x": x, "y": y, "w": w, "h": h}
         detail = (str(detail or "auto")).strip().lower()
         if detail not in ("auto", "high", "low"):
             detail = "auto"
@@ -59,7 +106,12 @@ class VisionTools:
                                source_name=os.path.basename(resolved), detail=detail, region=region)
         version = file_version(resolved) or ""
         region_note = f" | crop {region['x']},{region['y']} {region['w']}x{region['h']}px" if region else ""
-        header = (f"[view_image {disp} | {processed.width}x{processed.height} | {processed.mime} | "
+        orig_w, orig_h = processed.original_width, processed.original_height
+        if orig_w and orig_h and (orig_w != processed.width or orig_h != processed.height):
+            dims_note = f"shown {processed.width}x{processed.height} (native {orig_w}x{orig_h}; x/y/w/h crops use native pixels)"
+        else:
+            dims_note = f"{processed.width}x{processed.height}"
+        header = (f"[view_image {disp} | {dims_note} | {processed.mime} | "
                   f"sha {desc['sha']} | ~{desc['est_tokens']} tokens | detail {detail}{region_note}]")
         if processed.first_frame_only:
             header += "\n(animated image: showing first frame only)"

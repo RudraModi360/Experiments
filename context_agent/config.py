@@ -105,6 +105,8 @@ class Config:
     parallel_read_workers: int = 4
     loop_warn: int = 3
     loop_stop: int = 5
+    max_loop_pivots: int = 2
+    loop_pivot_reflection: bool = True
     raise_on_llm_error: bool = False
     benign_exit1_commands: Tuple[str, ...] = ("grep", "egrep", "fgrep", "rg", "diff", "cmp", "test", "[")
     step_ledger_window: int = 8
@@ -138,6 +140,10 @@ class Config:
     # strip-and-retry fallback if the endpoint rejects an image; "on"/"off"
     # force the attempt / never send pixels.
     vision: str = _env_str("AGENT_VISION", "auto")
+    # Optional separate model id used ONLY for turns that carry images (e.g.
+    # a vision-capable NIM model while the main chat model is text-only).
+    # Empty = send images to the main model (with strip-and-retry fallback).
+    vision_model: str = _env_str("AGENT_VISION_MODEL", "")
     image_detail: str = _env_str("AGENT_IMAGE_DETAIL", "auto")  # auto | high | low
     max_image_bytes: int = _env_plain_int("AGENT_MAX_IMAGE_BYTES", 10 * 1024 * 1024)
     max_image_edge_auto: int = _env_plain_int("AGENT_MAX_IMAGE_EDGE", 1568)

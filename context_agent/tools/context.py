@@ -26,6 +26,9 @@ class ToolExecutionContext:
         self._default_cap = cfg.max_tool_chars
         self._local = threading.local()
         self._spill_lock = threading.Lock()
+        # Optional callable() -> bool wired by IntelligentAgent so view_image
+        # fails honestly when vision is disabled or rejected by the endpoint.
+        self.vision_available = None
 
     @property
     def cap(self) -> int:

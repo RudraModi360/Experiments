@@ -34,6 +34,10 @@ NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
 # Used only when nobody picked a model by name (--model / AGENT_MODEL); export
 # NVIDIA_MODEL to change it without touching the command line.
 DEFAULT_NVIDIA_MODEL = "qwen/qwen4-35b-a3b"
+# Vision-capable NIM model used for image turns when the configured chat model
+# is text-only and no explicit vision model was set (cfg.vision_model /
+# AGENT_VISION_MODEL / the web Settings "Vision model" field).
+DEFAULT_NVIDIA_VISION_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 
 
 def google_api_key(cfg: Config) -> str:

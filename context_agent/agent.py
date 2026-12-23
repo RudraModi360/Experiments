@@ -199,6 +199,13 @@ class IntelligentAgent:
         # Set once an endpoint rejects image input: images are stripped to
         # text placeholders for the rest of this LLM's lifetime.
         self._vision_rejected = False
+        self.tools.context.vision_available = (
+            lambda: (not self._vision_rejected) and self.ctx._vision_enabled()
+        )
+        # Lazily-built adapter for cfg.vision_model (a separate vision-capable
+        # model used only for turns that carry images). None when unset.
+        self._vision_llm_adapter: Optional[Any] = None
+        self._vision_llm_built_for = ""
         self.last_reasoning: Optional[str] = None
         if self.cfg.num_ctx < 8192:
             print(f"[warn] num_ctx={self.cfg.num_ctx} is small; tool definitions alone use ~{self.ctx.tools_tokens} tokens.")
@@ -226,6 +233,9 @@ class IntelligentAgent:
         self.state.from_dict(data.get("state", {}))
         self.files.from_dict(data.get("files", {}))
         self.counter.scale = float(data.get("scale", 1.0))
+        # A vision rejection in a previous session must not latch forever:
+        # the resumed session gets a fresh chance at image input.
+        self._vision_rejected = False
         self.ctx.repair("restored")
         self.ctx.refresh_files()  # anything that changed while we were away becomes STALE
         self.ctx.telemetry.load(self.store.read_context_events())
@@ -297,6 +307,10 @@ class IntelligentAgent:
         self.ctx.summarizer.llm = new
         self._vision_rejected = False
         self._llm_capabilities = {}
+        # The vision adapter is built from cfg; a provider/model swap may have
+        # changed the endpoint or key it needs, so rebuild it lazily.
+        self._vision_llm_adapter = None
+        self._vision_llm_built_for = ""
         close = getattr(old, "close", None)
         if callable(close):
             try:
@@ -569,10 +583,17 @@ class IntelligentAgent:
             fn = (call or {}).get("function") or {}
             args = fn.get("arguments")
             if isinstance(args, str):
+                raw_args = args
                 try:
-                    args = json.loads(args) if args.strip() else {}
-                except json.JSONDecodeError:
-                    args = {"__invalid_json__": args[:300]}
+                    args = json.loads(raw_args) if raw_args.strip() else {}
+                except json.JSONDecodeError as exc:
+                    stripped_raw = raw_args.strip()
+                    args = {
+                        "__invalid_json__": raw_args[:300],
+                        "__invalid_json_error__": f"{exc.msg} (at char {exc.pos} of {len(raw_args)})",
+                        "__invalid_json_len__": len(raw_args),
+                        "__invalid_json_truncated__": bool(stripped_raw and not stripped_raw.endswith("}")),
+                    }
             if not isinstance(args, dict):
                 args = {}
             normalized: Dict[str, Any] = {
@@ -641,27 +662,75 @@ class IntelligentAgent:
             out.append(msg)
         return out
 
+    def _vision_adapter(self) -> Optional[Any]:
+        """Adapter for ``cfg.vision_model`` (built lazily; None when unset).
+
+        A separate vision-capable model used ONLY for turns that carry images,
+        so a text-only chat model (e.g. NVIDIA NIM's qwen) can still "see"
+        attachments. For NVIDIA, an unset vision_model falls back to a known
+        vision-capable NIM model; if that endpoint also refuses, the normal
+        strip-and-retry fallback answers the turn as text.
+        """
+        name = str(getattr(self.cfg, "vision_model", "") or "").strip()
+        if not name and (self.cfg.provider or "").strip().lower() == "nvidia":
+            from .llm.provider import DEFAULT_NVIDIA_VISION_MODEL
+            name = DEFAULT_NVIDIA_VISION_MODEL
+        if not name:
+            return None
+        if self._vision_llm_adapter is not None and self._vision_llm_built_for == name:
+            return self._vision_llm_adapter
+        try:
+            from dataclasses import replace as _replace
+            vcfg = _replace(self.cfg, model=name)
+            vcfg._explicit.add("model")
+            adapter = create_llm(vcfg)
+        except Exception:
+            return None  # unbuildable: fall through to the main model
+        self._vision_llm_adapter = adapter
+        self._vision_llm_built_for = name
+        return adapter
+
+    def _active_llm(self, messages: List[Dict[str, Any]]) -> Any:
+        """Adapter for this call: the vision model when images are attached.
+
+        A configured vision model (cfg.vision_model, or the NVIDIA default)
+        wins whenever the turn carries images: OpenAI-compatible adapters
+        declare ``supports_vision = True`` blanket-style (the endpoint only
+        accepts image parts for vision-capable models), so that flag must not
+        short-circuit the dedicated vision routing. Otherwise the main model
+        handles everything (including the stripped-image retry).
+        """
+        if self._vision_rejected:
+            return self.llm
+        if self._view_has_images(messages):
+            adapter = self._vision_adapter()
+            if adapter is not None and adapter is not self.llm:
+                return adapter
+        return self.llm
+
     def _chat_once(self, messages: List[Dict[str, Any]], tools: Optional[List[Dict[str, Any]]],
                    num_predict: Optional[int], reasoning: Optional[str],
                    on_token: Optional[Callable[[str], None]]) -> LLMReply:
+        llm = self._active_llm(messages)
+        self._last_chat_llm = llm  # web layer uses this to surface vision routing
         overrides: Dict[str, Any] = {}
         if num_predict:
             overrides["num_predict"] = num_predict
         if reasoning:
             overrides["reasoning"] = reasoning
         supported = {k: v for k, v in overrides.items() if self._llm_accepts(k)}
-        if on_token is not None and getattr(self.llm, "supports_streaming", False):
+        if on_token is not None and getattr(llm, "supports_streaming", False):
             self._last_chat_streamed = True
             stream_kwargs: Dict[str, Any] = dict(supported)
             if self._on_reasoning is not None and self._llm_accepts("on_reasoning"):
                 stream_kwargs["on_reasoning"] = self._on_reasoning
             if self._on_stats is None:
-                return self.llm.chat_stream(messages, tools, on_token=on_token, **stream_kwargs)
-            return self.llm.chat_stream(messages, tools, on_token=on_token,
-                                        on_stats=self._on_stats, **stream_kwargs)
+                return llm.chat_stream(messages, tools, on_token=on_token, **stream_kwargs)
+            return llm.chat_stream(messages, tools, on_token=on_token,
+                                   on_stats=self._on_stats, **stream_kwargs)
         if supported:
-            return self.llm.chat(messages, tools, **supported)
-        return self.llm.chat(messages, tools)
+            return llm.chat(messages, tools, **supported)
+        return llm.chat(messages, tools)
 
     def _chat(self, messages: List[Dict[str, Any]], tools: Optional[List[Dict[str, Any]]],
                   num_predict: Optional[int] = None, reasoning: Optional[str] = None) -> LLMReply:
@@ -735,10 +804,13 @@ class IntelligentAgent:
         goal_loop_on = bool(getattr(self.cfg, "enable_goal_loop", True))
         step_fail_nudge = max(2, int(getattr(self.cfg, "step_failure_nudge_threshold", 2) or 2))
         max_premature_checks = max(0, int(getattr(self.cfg, "max_premature_finish_checks", 1)))
+        max_pivots = max(0, int(getattr(self.cfg, "max_loop_pivots", 2)))
+        pivot_reflection = bool(getattr(self.cfg, "loop_pivot_reflection", True))
         steps, free_bookkeeping, empties, thinking_retries, ephemeral = 0, 0, 0, 0, None
         stalled = 0
         narrated = 0
         premature_retries = 0
+        pivots_used = 0
         last_newly_blocked = 0
         last_step_nudge_streak = 0
         turn_mutations = 0
@@ -951,21 +1023,44 @@ class IntelligentAgent:
                 self._execute_calls(calls, loop)
                 self._save()
                 term_state = loop.get("__tracker__")
+                loop_trigger_kind = ""
+                loop_trigger_reason = ""
+                loop_trigger_attempts: List[str] = []
                 if isinstance(term_state, dict) and term_state.get("terminal_reason"):
-                    # Turn-wide ledger: same empty/error/result across many
-                    # different attempts. End with an honest brief (issue +
-                    # paths explored) instead of grinding to the step cap.
-                    self._terminal_attempts = list(term_state.get("terminal_attempts") or [])
-                    reason = str(term_state["terminal_reason"])
-                    self._record_turn_outcome("terminal_ledger", reason, steps)
-                    return self._wrap_up(reason)
-                if self._loop_stop:
-                    reason = "the same call kept repeating without progress"
-                    self._record_turn_outcome("loop_stop", reason, steps)
-                    return self._wrap_up(reason)
+                    loop_trigger_kind = "terminal_ledger"
+                    loop_trigger_reason = str(term_state["terminal_reason"])
+                    loop_trigger_attempts = list(term_state.get("terminal_attempts") or [])
+                elif self._loop_stop:
+                    loop_trigger_kind = "loop_stop"
+                    loop_trigger_reason = "the same call kept repeating without progress"
+                if loop_trigger_kind:
+                    if pivots_used < max_pivots and steps + 2 <= self.cfg.max_steps_per_turn:
+                        pivots_used += 1
+                        ephemeral = self._run_approach_pivot(
+                            loop_trigger_reason,
+                            loop_trigger_attempts,
+                            pivots_used,
+                            max_pivots,
+                            loop,
+                            use_reflection=pivot_reflection,
+                        )
+                        stalled = 0
+                        last_newly_blocked = 0
+                        self._save()
+                        continue
+                    self._terminal_attempts = loop_trigger_attempts
+                    self._record_turn_outcome(loop_trigger_kind, loop_trigger_reason, steps)
+                    return self._wrap_up(loop_trigger_reason)
                 ran_calls = self.tool_stats["calls"] - prev_calls
                 newly_blocked = self.tool_stats["blocked"] - prev_blocked
                 last_newly_blocked = newly_blocked
+                if newly_blocked > 0 and ephemeral is None:
+                    ephemeral = (
+                        "[APPROACH PIVOT] Your previous tool call was blocked for repeating without progress. "
+                        "Do NOT retry a cosmetic variation of that same call. "
+                        "Switch to a genuinely different approach (different tool, different parameters/scope, "
+                        "or smaller incremental step) to move the goal forward."
+                    )
                 for _c in calls:
                     _nm = _c["function"]["name"]
                     _args = _c["function"]["arguments"]
@@ -1324,7 +1419,15 @@ class IntelligentAgent:
         """What a call is *about*, regardless of tool spelling or exact parameters."""
         if not isinstance(args, dict):
             args = {}
-        if name in ("read_file", "search_text", "write_file", "edit_file", "view_image") and args.get("path"):
+        if name == "search_text":
+            return "search_text:" + cls._canonical_path(args.get("path") or ".") + ":" + str(args.get("pattern") or "")
+        if name == "view_image" and args.get("path"):
+            base_img = "image:" + cls._canonical_path(args["path"])
+            if args.get("w") and args.get("h"):
+                cspace = str(args.get("coord_space") or "pixels").strip().lower()
+                return f"{base_img}:{args.get('x', 0)},{args.get('y', 0)},{args.get('w', 0)},{args.get('h', 0)},{cspace}"
+            return base_img
+        if name in ("read_file", "write_file", "edit_file") and args.get("path"):
             return "file:" + cls._canonical_path(args["path"])
         if name == "search_files":
             return "search:" + cls._canonical_path(args.get("path") or args.get("directory") or ".") + ":" + str(args.get("pattern") or "")
@@ -1762,6 +1865,10 @@ class IntelligentAgent:
                 epoch = 0
         elif name == "search_text" and args.get("path"):
             resolved = self._resolve_tracked(str(args["path"]))
+            epoch = f"{file_version(resolved) or ''}:{self.files.eviction_epoch(resolved)}"
+        elif name == "view_image" and args.get("path"):
+            raw_img = str(args["path"]).strip()
+            resolved = self.store.attachment_path(raw_img) if raw_img.startswith("attachments/") else self._resolve_tracked(raw_img)
             epoch = f"{file_version(resolved) or ''}:{self.files.eviction_epoch(resolved)}"
         else:
             epoch = 0
@@ -2206,7 +2313,14 @@ class IntelligentAgent:
                 if is_read_only and not empty_inspect:
                     # The inspection tool demonstrably works again.
                     ledger.pop(("empty", "*"), None)
-                if not benign_exit1:
+                silent_bash_ok = False
+                if name in _BASH_TOOLS and not is_read_only:
+                    _b = (res.text or "").strip()
+                    if _b.startswith("[bash "):
+                        _, _, _b = _b.partition("\n")
+                        _b = _b.strip()
+                    silent_bash_ok = _b in ("", "(no output)")
+                if not benign_exit1 and not silent_bash_ok:
                     ent = _ledger_add(("digest", coarse, digest), "digest")
                     if ent["count"] == 3 and len(ent["distinct"]) >= 2:
                         ledger_warn = (
@@ -2585,6 +2699,92 @@ class IntelligentAgent:
             parts.append("Notes:\n" + notes)
         parts.append("Progress is saved in context; say 'continue' to keep going.")
         return "\n\n".join(parts)
+
+    def _run_approach_pivot(
+        self,
+        reason: str,
+        attempts: List[str],
+        pivot_index: int,
+        max_pivots: int,
+        loop: Dict[str, Any],
+        use_reflection: bool = True,
+    ) -> str:
+        """Reset loop counters and steer the model onto a genuinely different approach.
+
+        When ``use_reflection`` is True, runs a single ``tools=None`` reflection
+        step so the model articulates why the repeated approach failed and what
+        alternative strategy it will take next — breaking autoregressive
+        tool-call fixation without aborting the turn mid-task.
+        """
+        self._loop_stop = False
+        tracker = loop.get("__tracker__")
+        self._clear_loop_keys(loop)
+        if isinstance(tracker, dict):
+            tracker.pop("terminal_reason", None)
+            tracker.pop("terminal_attempts", None)
+            tracker["error_sig"] = None
+            tracker["error_count"] = 0
+            tracker["empty_count"] = 0
+            tracker["last_repeat"] = 0
+            ledger = tracker.get("result_ledger")
+            if isinstance(ledger, dict):
+                ledger.clear()
+
+        recent_issues = [
+            f"- S{e['step']} {e['tool']}({e.get('target', '')}): [{e['outcome']}] {e.get('delta', '')}".rstrip()
+            for e in self.state.step_ledger[-5:]
+            if e.get("outcome") in ("failed", "blocked", "no-op")
+        ]
+        summary_lines = [
+            f"[APPROACH PIVOT {pivot_index}/{max_pivots}]",
+            f"You are stuck in a repeating loop ({reason}).",
+        ]
+        if attempts:
+            summary_lines.append("Repeated attempts:\n" + "\n".join(f"- {a}" for a in attempts[:6]))
+        elif recent_issues:
+            summary_lines.append("Recent unproductive steps:\n" + "\n".join(recent_issues))
+
+        pivot_plan = ""
+        if use_reflection:
+            reflect_prompt = "\n".join(summary_lines + [
+                "Tools are temporarily paused for this single reflection step.",
+                "In 3 concise bullets (no tool calls yet):",
+                "1. Root cause: why did the repeated approach fail or stall?",
+                "2. Different approach: what fundamentally different strategy avoids that failure "
+                "(e.g., different tool, smaller incremental steps, verifying assumptions, or changing scope/parameters)?",
+                "3. Immediate next action: what is the single smallest concrete step to execute next?",
+            ])
+            try:
+                self.ctx.maintain()
+                reply = self._chat(self.ctx.build_view(reflect_prompt), None)
+                text = strip_think(reply.message.get("content") or "")
+                text, _ignored = _parse_text_tool_calls(text)
+                cut = len(text)
+                for marker in ("<|", "<tool_call", "<invoke", "<function="):
+                    idx = text.lower().find(marker.lower())
+                    if idx != -1:
+                        cut = min(cut, idx)
+                pivot_plan = text[:cut].strip()
+                if pivot_plan:
+                    self.ctx.add({"role": "assistant", "content": pivot_plan})
+            except LLMError:
+                pivot_plan = ""
+
+        self.ctx.note(
+            "agent", "approach_pivot",
+            pivot=pivot_index, max_pivots=max_pivots, reason=reason,
+            reflected=bool(pivot_plan),
+        )
+        if pivot_plan:
+            return (
+                f"[APPROACH PIVOT {pivot_index}/{max_pivots} — EXECUTE NEW PLAN] "
+                "Tools are re-enabled. Execute step (3) of your new approach above now. "
+                "Do NOT repeat the previously failing/blocked pattern."
+            )
+        return "\n".join(summary_lines + [
+            "Do NOT repeat the failing pattern above. Choose a fundamentally different strategy "
+            "(different tool, smaller incremental steps, or different parameters/scope) and execute its first step now."
+        ])
 
     def _wrap_up(self, reason: str) -> str:
         note = (f"Stop using tools now ({reason}). Reply briefly: what is done, what remains, "

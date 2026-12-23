@@ -297,12 +297,39 @@ class LlamaCppLLM:
         # no id of its own joins that group instead of pointing at a call that
         # never existed, which is what a strict endpoint rejects.
         last_group: List[str] = []
+        # Strict OpenAI-compatible gateways (NVIDIA NIM, vLLM, OpenAI) reject
+        # image_url parts inside role="tool" messages. Keep the tool result
+        # text-only (preserving tool_call_id pairing) and attach its image
+        # parts to a user message immediately after the tool-result group.
+        deferred_image_parts: List[Dict[str, Any]] = []
+
+        def _flush_deferred_images(target_user_msg: Optional[Dict[str, Any]] = None) -> None:
+            if not deferred_image_parts:
+                return
+            parts = list(deferred_image_parts)
+            deferred_image_parts.clear()
+            if target_user_msg is not None:
+                existing = target_user_msg.get("content")
+                if isinstance(existing, list):
+                    target_user_msg["content"] = parts + existing
+                elif isinstance(existing, str) and existing.strip():
+                    target_user_msg["content"] = parts + [{"type": "text", "text": existing}]
+                else:
+                    target_user_msg["content"] = parts
+            else:
+                prepared.append({"role": "user", "content": parts})
 
         for original in messages:
             message = copy.deepcopy(original or {})
             role = message.get("role")
             meta = message.pop("_meta", None) or {}
             message["content"] = _clean_wire_parts(message.get("content"))
+
+            if role != "tool" and deferred_image_parts:
+                if role == "user":
+                    _flush_deferred_images(message)
+                else:
+                    _flush_deferred_images(None)
 
             if role == "assistant" and message.get("tool_calls"):
                 calls = []
@@ -342,14 +369,30 @@ class LlamaCppLLM:
                     # A stubbed or duplicated result: refer to the call it
                     # belongs to rather than to one that never existed.
                     call_id = last_group[-1] if last_group else self._new_id()
-                message.pop("tool_name", None)
+                tool_name = message.pop("tool_name", None) or "tool"
                 message["tool_call_id"] = call_id
+                content = message.get("content")
+                if isinstance(content, list):
+                    img_parts = [
+                        p for p in content
+                        if isinstance(p, dict) and (p.get("type") == "image_url" or "image_url" in p)
+                    ]
+                    if img_parts:
+                        if not deferred_image_parts:
+                            deferred_image_parts.append({
+                                "type": "text",
+                                "text": f"[Image(s) returned by {tool_name} tool above]",
+                            })
+                        deferred_image_parts.extend(img_parts)
+                        message["content"] = _text_of_content(content)
                 if message.get("content") is None:
                     message["content"] = ""
             elif role == "assistant" and message.get("content") is None:
                 message["content"] = ""
 
             prepared.append(message)
+
+        _flush_deferred_images(None)
         return prepared
 
     def _normalize_calls(self, raw_calls: Any) -> List[Dict[str, Any]]:
@@ -393,8 +436,37 @@ class LlamaCppLLM:
             return self._RETRY_DELAYS[attempt]
         return self._RETRY_DELAYS[-1]
 
+    @staticmethod
+    def _payload_has_images(payload: Dict[str, Any]) -> bool:
+        """True when any message carries OpenAI-style image_url content parts."""
+        for msg in payload.get("messages") or []:
+            content = msg.get("content")
+            if isinstance(content, list) and any(
+                isinstance(p, dict) and (p.get("type") == "image_url" or "image_url" in p)
+                for p in content
+            ):
+                return True
+        return False
+
+    @staticmethod
+    def _looks_image_rejection(detail: str) -> bool:
+        """Whether an error body plausibly means "this endpoint refuses images".
+
+        NVIDIA NIM answers every image request for a non-vision model with
+        ``503 content safety screening is temporarily unavailable`` â a
+        permanent condition dressed up as a transient one. Retrying it 20
+        times stalls the turn for minutes before the agent's strip-and-retry
+        fallback can even start.
+        """
+        text = (detail or "").lower()
+        return any(k in text for k in (
+            "image", "vision", "multimodal", "safety screening",
+            "content part", "unsupported content", "invalid content",
+        ))
+
     def _request(self, payload: Dict[str, Any], stream: bool) -> requests.Response:
         last_exc: Optional[LLMError] = None
+        has_images = self._payload_has_images(payload)
         for attempt in range(self._MAX_RETRIES + 1):
             try:
                 response = self._session.post(
@@ -424,6 +496,16 @@ class LlamaCppLLM:
                     detail = response.text[:500]
                 except Exception:
                     pass
+                if has_images and self._looks_image_rejection(detail):
+                    # The endpoint refuses image input (e.g. NVIDIA NIM's
+                    # "content safety screening is temporarily unavailable"
+                    # for non-vision models). Retrying cannot fix it; fail
+                    # immediately so the agent's strip-and-retry fallback
+                    # answers the turn as text instead of stalling for
+                    # minutes behind the full retry ladder.
+                    raise LLMError(
+                        f"{self.label} request failed ({response.status_code}) at {self.chat_url}: {detail}"
+                    )
                 last_exc = LLMError(
                     f"{self.label} request failed ({response.status_code}) at {self.chat_url}: {detail}"
                 )
