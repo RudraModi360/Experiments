@@ -13,6 +13,7 @@ from ..storage.session_store import SessionStore
 from ..utilities.text import head_tail, short_args
 from .context import ToolExecutionContext
 from .bash import BashTool
+from .computer import COMPUTER_TOOL_NAMES, ComputerTools
 from .filesystem import FileSystemTools
 from .memory import MemoryTools
 from .result import ToolError, ToolResult
@@ -34,16 +35,22 @@ class Toolbox:
         self.search = SearchTools(self.context)
         self.web = WebTools(self.context, self.filesystem)
         self.vision = VisionTools(self.context)
+        self.computer = ComputerTools(self.context)
         self.memory = MemoryTools(cfg, state, store)
-        self.schemas = TOOL_SPECS
+        # Computer tools are advertised only when opted in (AGENT_COMPUTER /
+        # --computer): when off they cost model tokens and must not be callable.
+        computer_on = bool(getattr(cfg, "computer_enabled", False))
+        self.schemas = [s for s in TOOL_SPECS
+                        if computer_on or s["function"]["name"] not in COMPUTER_TOOL_NAMES]
         self._cap = cfg.max_tool_chars
-        self._params = {s["function"]["name"]: s["function"]["parameters"] for s in TOOL_SPECS}
+        self._params = {s["function"]["name"]: s["function"]["parameters"] for s in self.schemas}
         self._handlers: Dict[str, Callable[..., ToolResult]] = {
             "bash": self.bash.run,
             "read_file": self.filesystem.read_file, "write_file": self.filesystem.write_file,
             "edit_file": self.filesystem.edit_file,
             "search_text": self.search.search_text, "search_files": self.search.search_files,
             "list_files": self.search.list_files, "view_image": self.vision.view_image,
+            "take_screenshot": self.computer.take_screenshot, "computer": self.computer.computer,
             "web_search": self.web.web_search, "fetch_url": self.web.fetch_url,
             "update_plan": self.memory.update_plan, "mark_milestone": self.memory.mark_milestone,
             "save_note": self.memory.save_note,
@@ -133,6 +140,10 @@ class Toolbox:
             if isinstance(value, (dict, list)):
                 return json.dumps(value, ensure_ascii=False, indent=2)
             return str(value)
+        if kind in ("array", "object"):
+            # Structured params (e.g. computer actions[]) pass through; the
+            # handler validates shape and meaning.
+            return value
         return value
 
     @staticmethod

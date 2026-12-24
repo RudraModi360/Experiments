@@ -70,6 +70,15 @@ _READ_ONLY_TOOLS = frozenset({
 })
 _WORKSPACE_WRITE_TOOLS = frozenset({"write_file", "edit_file"})
 _BASH_TOOLS = frozenset({"bash", "bash_action"})
+# Live-desktop actions change the world outside the workspace: they count as
+# turn mutations so goal checks do not nag about "no file modified" mid-UI-task.
+_UI_MUTATION_TOOLS = frozenset({"computer"})
+# Screenshots are observations whose whole point is re-checking a screen that
+# may legitimately be unchanged (loading spinners, waits). Exempt them from
+# the identical-result blockers/ledger below; stall detection (no progress on
+# an unchanged screen) still applies, so polling a static screen is nudged -
+# just not falsely "blocked" while its image must stay visible.
+_SCREENSHOT_TOOLS = frozenset({"take_screenshot"})
 
 
 def _parse_text_tool_calls(text: str) -> tuple[str, list[dict[str, Any]]]:
@@ -1064,7 +1073,7 @@ class IntelligentAgent:
                 for _c in calls:
                     _nm = _c["function"]["name"]
                     _args = _c["function"]["arguments"]
-                    if _nm in _WORKSPACE_WRITE_TOOLS or (
+                    if _nm in _WORKSPACE_WRITE_TOOLS or _nm in _UI_MUTATION_TOOLS or (
                         _nm in _BASH_TOOLS
                         and not self._is_read_only_bash(self._bash_command(_nm, _args))
                     ):
@@ -2320,7 +2329,7 @@ class IntelligentAgent:
                         _, _, _b = _b.partition("\n")
                         _b = _b.strip()
                     silent_bash_ok = _b in ("", "(no output)")
-                if not benign_exit1 and not silent_bash_ok:
+                if not benign_exit1 and not silent_bash_ok and name not in _SCREENSHOT_TOOLS:
                     ent = _ledger_add(("digest", coarse, digest), "digest")
                     if ent["count"] == 3 and len(ent["distinct"]) >= 2:
                         ledger_warn = (
@@ -2334,7 +2343,7 @@ class IntelligentAgent:
                             "same result kept recurring across multiple different attempts",
                         )
 
-            exact_blocked = count >= warn_at
+            exact_blocked = count >= warn_at and name not in _SCREENSHOT_TOOLS
             osc_blocked = osc_cycles >= 3
             osc_warned = osc_cycles == 2
             err_blocked = tracker["error_count"] >= warn_at
@@ -2352,7 +2361,7 @@ class IntelligentAgent:
                 or digest_blocked or coverage_blocked
             )
             stop_hit = (
-                count >= stop_at
+                (count >= stop_at and name not in _SCREENSHOT_TOOLS)
                 or osc_cycles >= 3
                 or tracker["error_count"] >= stop_at
                 or tracker["empty_count"] >= stop_at
@@ -2525,6 +2534,16 @@ class IntelligentAgent:
                 )
             if not blocked and ledger_warn and "[duplicate warning" not in res.text:
                 res.text += f"\n[duplicate warning: {ledger_warn}]"
+            if (
+                not blocked and name in _SCREENSHOT_TOOLS and res.ok
+                and prev_digest is not None and prev_digest == digest
+            ):
+                # Not a block: the image stays visible. Just steer the model
+                # off blind polling of a static screen.
+                res.text += (
+                    "\n[screen unchanged since the last screenshot - act on what "
+                    "you see, use a wait action inside computer(), or change approach]"
+                )
 
         if stop_hit:
             self._loop_stop = True

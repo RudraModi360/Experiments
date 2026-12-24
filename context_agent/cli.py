@@ -35,6 +35,7 @@ HELP = """Commands
   /state                show working memory and ledger
   /stats                show the last turn's telemetry
   /ctx [SIZE]           show the window, or resize it (16k, 32k, 131072, 1m)
+  /computer             show live-desktop (computer use) status; enable at launch with --computer
   /quit                 exit (/exit)
 """
 
@@ -164,7 +165,7 @@ def _setup_readline() -> None:
     except ImportError:
         return
     commands = ["/help", "/model", "/provider", "/sessions", "/resume", "/new",
-                "/compact", "/context", "/state", "/stats", "/ctx", "/quit"]
+                "/compact", "/context", "/state", "/stats", "/ctx", "/computer", "/quit"]
 
     def completer(text: str, state: int) -> Optional[str]:
         if not text.startswith("/"):
@@ -256,6 +257,28 @@ def _handle_command(agent: IntelligentAgent, text: str,
         line = format_stats(agent.last_stats)
         print(line or "No telemetry yet this session.")
         return True, False
+    if cmd == "/computer":
+        tools = getattr(agent, "tools", None)
+        computer = getattr(tools, "computer", None)
+        try:
+            status = computer.status() if computer is not None else {}
+        except Exception as exc:  # status must never crash the REPL
+            status = {"enabled": bool(getattr(agent.cfg, "computer_enabled", False)),
+                      "backend_ok": False, "hint": str(exc)}
+        enabled = "on" if status.get("enabled") else "off"
+        ok = "ok" if status.get("backend_ok") else "NOT ready"
+        lines = [f"computer: {enabled} (backend {ok})",
+                 f"  {status.get('hint') or ''}".rstrip()]
+        last = status.get("last_screenshot") or {}
+        if last:
+            lines.append(
+                f"  last screenshot: id={last.get('id')} shown={last.get('shown')} "
+                f"native={last.get('native')} logical={last.get('logical')}")
+        if not status.get("enabled"):
+            lines.append("  enable with: --computer (or AGENT_COMPUTER=1), then restart; "
+                         "also needs vision on (AGENT_VISION=on or a vision provider/model)")
+        print("\n".join(lines))
+        return True, False
     if cmd == "/ctx":
         if not arg:
             lim = agent.ctx.limits()
@@ -279,7 +302,8 @@ def _banner(cfg: Config, agent: IntelligentAgent, renderer: Optional[TurnRendere
     lines = [
         "Intelligent Agent v2 - type /help for commands, /quit to exit.",
         f"model={cfg.model} num_ctx={cfg.num_ctx} num_predict={cfg.num_predict}"
-        f"{provider_detail} session={agent.store.sid}",
+        f"{provider_detail} session={agent.store.sid}"
+        f" computer={'on' if getattr(cfg, 'computer_enabled', False) else 'off'}",
         "Enter submits · Esc+Enter = new line · Ctrl-C cancels the line · Ctrl-D exits",
     ]
     if renderer is not None:
@@ -317,6 +341,9 @@ def main() -> None:
     parser.add_argument("--no-stream", action="store_true", help="wait for the full reply before printing it")
     parser.add_argument("--no-tui", action="store_true",
                         help="disable the Rich/prompt_toolkit TUI (plain input() + line streaming)")
+    parser.add_argument("--computer", action="store_true",
+                        help="enable live-desktop computer use (take_screenshot + batched mouse/keyboard; macOS). "
+                             "Needs Screen Recording + Accessibility permission for the launching app")
     parser.add_argument("--query", metavar="TEXT", help="run one query and exit (useful for quick tests)")
     parser.add_argument("--image", action="append", dest="images", metavar="PATH",
                         help="attach an image to the query (repeatable; needs a vision-capable model)")
@@ -347,6 +374,8 @@ def main() -> None:
         cfg.base_url = args.endpoint
     if args.api_key:
         cfg.api_key = args.api_key
+    if args.computer:
+        cfg.computer_enabled = True
     cfg.verbose = not args.quiet
     cfg.show_tools = not args.no_tools
     cfg.show_context = not args.no_context

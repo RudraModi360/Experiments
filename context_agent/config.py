@@ -42,6 +42,13 @@ def _env_str(name: str, default: str) -> str:
     return (os.environ.get(name) or "").strip().lower() or default
 
 
+def _env_bool(name: str, default: bool = False) -> bool:
+    val = (os.environ.get(name) or "").strip().lower()
+    if not val:
+        return default
+    return val in ("1", "true", "yes", "on")
+
+
 def _default_home() -> str:
     """Where session state/transcripts live by default.
 
@@ -151,6 +158,21 @@ class Config:
     max_images_per_message: int = _env_plain_int("AGENT_MAX_IMAGES", 4)
     max_image_ratio: float = 0.25   # share of prompt_limit one message's images may use
     image_jpeg_quality: int = _env_plain_int("AGENT_IMAGE_QUALITY", 82)
+
+    # --- computer use (live desktop control; OFF unless opted in) ---
+    # AGENT_COMPUTER=1 or the CLI --computer flag. When off, the computer
+    # specs are not advertised to the model at all (token + safety).
+    computer_enabled: bool = _env_bool("AGENT_COMPUTER", False)
+    computer_screenshot_detail: str = _env_str("AGENT_COMPUTER_DETAIL", "auto")
+    computer_max_actions: int = _env_plain_int("AGENT_COMPUTER_MAX_ACTIONS", 20)
+    computer_batch_timeout: int = _env_plain_int("AGENT_COMPUTER_TIMEOUT", 60)
+    computer_action_delay_ms: int = _env_plain_int("AGENT_COMPUTER_DELAY_MS", 120)
+    computer_key_delay_ms: int = _env_plain_int("AGENT_COMPUTER_KEY_DELAY_MS", 8)
+    computer_paste_threshold: int = _env_plain_int("AGENT_COMPUTER_PASTE_THRESHOLD", 80)
+    computer_focus_timeout_s: int = _env_plain_int("AGENT_COMPUTER_FOCUS_TIMEOUT_S", 5)
+    computer_abort_on_focus_loss: bool = _env_bool("AGENT_COMPUTER_ABORT_ON_FOCUS_LOSS", True)
+    computer_keep_recent_screenshots: int = _env_plain_int("AGENT_COMPUTER_KEEP_SCREENSHOTS", 2)
+    computer_max_type_chars: int = _env_plain_int("AGENT_COMPUTER_MAX_TYPE_CHARS", 5000)
 
     # --- storage ---
     home: str = field(default_factory=_default_home)
